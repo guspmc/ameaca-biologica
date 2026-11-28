@@ -243,7 +243,9 @@ function req(metodo, caminho, corpo, token) {
     await req('POST', `/api/mesas/${mesa3}/configurar`, { limiteNivel: 2, nivelMarco: 1 }, tokMestre);
 
     // Valores de jogo da Ficha Ativa que devem sobreviver à evolução.
-    await req('PUT', `/api/mesas/${mesa3}/fichas/${idImp}`, { jogo: { pv: 3, sa: 1, bi: 2, condicoes: ['cego'] }, moedas: 2, anotacoes: 'jogando' }, tokAna);
+    await req('PUT', `/api/mesas/${mesa3}/fichas/${idImp}`, { jogo: { pv: 3, sa: 1, bi: 2, condicoes: ['cego'] }, moedas: 2, anotacoes: 'jogando', receitas: ['esteroide', 'nao-existe', 'verde-azul'] }, tokAna);
+    const fReceitas = await lerFicha(mesa3, idImp);
+    confere('Ficha Ativa salva Receitas conhecidas (ids inválidos caem)', JSON.stringify(fReceitas.dados.receitas) === '["esteroide","verde-azul"]', JSON.stringify(fReceitas.dados.receitas));
     const rEvo = await req('POST', `/api/mesas/${mesa3}/fichas/${idImp}/evoluir`, {}, tokAna);
     confere('Evoluir Ficha Ativa: novo rascunho (201)', rEvo.status === 201);
     const idEvo = rEvo.corpo.id;
@@ -281,7 +283,7 @@ function req(metodo, caminho, corpo, token) {
     confere('Evolução aprovada: a Ficha antiga some e fica só a de Nível 2 Ativa', depois.length === 1 && depois[0].id === idEvo && depois[0].estado === 'ativa' && depois[0].dados.nivel === 2);
     const dNova = depois[0].dados;
     confere('Evolução aprovada: moedas, anotações e condições vêm do jogo; PV e SA voltam ao máximo; BI mantida',
-      dNova.moedas === 2 && dNova.anotacoes === 'jogando' && dNova.jogo.condicoes.includes('cego') && dNova.jogo.pv === null && dNova.jogo.sa === null && dNova.jogo.bi === 2, JSON.stringify(dNova.jogo));
+      dNova.moedas === 2 && dNova.anotacoes === 'jogando' && dNova.receitas.length === 2 && dNova.jogo.condicoes.includes('cego') && dNova.jogo.pv === null && dNova.jogo.sa === null && dNova.jogo.bi === 2, JSON.stringify(dNova.jogo));
     const rLiberarItens = await req('POST', `/api/mesas/${mesa3}/configurar`, { itensLiberados: ['lemi', 'nao-existe', 'erva-verde'] }, tokMestre);
     const mesaItens = (await req('GET', `/api/mesas/${mesa3}`, null, tokAna)).corpo.mesa;
     confere('Mestre libera itens do catálogo (ids inválidos são descartados) e o Jogador vê a lista', rLiberarItens.status === 200 && JSON.stringify(mesaItens.itensLiberados) === JSON.stringify(['lemi', 'erva-verde']), JSON.stringify(mesaItens.itensLiberados));

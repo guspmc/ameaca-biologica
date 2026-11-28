@@ -189,6 +189,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
           municoes: e.municoes && typeof e.municoes === 'object' ? e.municoes : f.dados.municoes,
           kendo: e.kendo && typeof e.kendo === 'object' ? e.kendo : f.dados.kendo,
           anotacoes: e.anotacoes !== undefined ? e.anotacoes : f.dados.anotacoes,
+          receitas: Array.isArray(e.receitas) ? e.receitas : f.dados.receitas,
         });
         // Garante que pv/sa não passam do máximo atual.
         if (novo.jogo.pv !== null) novo.jogo.pv = Math.min(novo.jogo.pv, atual.pvMax);
@@ -323,7 +324,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
         if (antiga && mesmo(antiga.usuario, f.usuario)) {
           const o = antiga.dados;
           f.dados = REGRAS.normalizar({
-            ...f.dados, itens: o.itens, municoes: o.municoes, kendo: o.kendo, moedas: o.moedas, anotacoes: o.anotacoes,
+            ...f.dados, itens: o.itens, municoes: o.municoes, kendo: o.kendo, moedas: o.moedas, anotacoes: o.anotacoes, receitas: o.receitas,
             jogo: { ...o.jogo, pv: null, sa: null },
           });
           delete fichas[mesaId][antiga.id];

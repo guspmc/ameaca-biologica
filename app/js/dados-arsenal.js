@@ -103,7 +103,7 @@
     // ----- Armas Especiais (sem Grau; adquiridas por exploração) -----
     W('besta', 'Besta', 'especial', null, '1d8', 19, 2, 1, CMD, '2', 1, 1, 1, null, { municao: 'virotes', props: 'Muito silenciosa. Virotes recuperáveis com Investigação DT 10. Recarga: Movimento. Engate Triplo: dispara até 3 virotes, cada um com um Teste de Ataque.' }),
     W('gm-79', 'GM 79', 'especial', null, '4d6', 20, 4, 1, 'Médio', '2', 2, 1, 3, null, { municao: 'gm79', props: 'Tiro único. Cartuchos Incendiário, Ácido e Explosivo (cada um com sua regra). Disparo em Área não tem Teste de Ataque nem Acerto Crítico. Recarga: Movimento.' }),
-    W('lanca-chamas-quimico', 'Lança-Chamas Químico', 'especial', null, '3d6', 20, 2, 100, 'Cone 4,5 m', '2', 2, 1, 1, null, { municao: 'combustivel', consumo: 10, props: 'Consome 10 de Combustível por Ataque. Chama Contínua: começa em 3d6; se no turno seguinte não usar Movimento e continuar atacando, +1d6 cumulativo até 6d6. Falha ou mover encerra a acumulação. Reabastecer: Movimento.' }),
+    W('lanca-chamas-quimico', 'Lança-Chamas Químico', 'especial', null, '3d6', 20, 2, 100, 'Cone 4,5 m', '2', 2, 1, 1, null, { municao: 'combustivel', consumo: 10, continuado: true, props: 'Consome 10 de Combustível por Ataque. Chama Contínua: começa em 3d6; se no turno seguinte não usar Movimento e continuar atacando, +1d6 cumulativo até 6d6. Falha ou mover encerra a acumulação. Reabastecer: Movimento.' }),
     W('redemption', 'Redemption', 'especial', null, '1d12', 20, 4, 1, CMD, '1', 1, 0, 1, null, { municao: 'rifle', props: 'Tiro único. Usa munição de Rifle. Forte Coice narrativo; utilizável com 1 mão. Recarga: Ação Bônus.' }),
     W('rpg-7', 'RPG-7', 'especial', null, null, 20, 1, 1, 'Curto/Médio/Longo', '2', 2, 0, 1, null, { municao: 'foguete', mortal: true, props: 'Morte Instantânea (Perseguidores, Chefes e criaturas com regra própria podem avançar de fase). Após o disparo, a arma fica vazia. Recarga: Movimento.' }),
     W('spark-shot', 'Spark Shot', 'especial', null, '1d4', 20, 2, 7, CMD, '2', 2, 1, 1, null, { municao: 'cargas', carregado: { consumo: 3, dano: '4d4' }, props: 'Bateria padrão 7 Cargas. Normal: 1 Carga, 1d4. Carregado: Ação Completa, 3 Cargas, 4d4. Alvo e criaturas a até 1,5 m: Fortitude DT 15; falha = Atordoado + Imobilizado por 1d4 rodadas. Recarga: Movimento.' }),
@@ -169,7 +169,7 @@
     P('coronha-gm79', 'Coronha GM 79', 'especifica', { armas: ['gm-79'] }, 'Adiciona alcance Curto: passa a Curto/Médio.', null),
     P('coronha-matilda', 'Coronha Matilda', 'especifica', { armas: ['matilda'] }, 'Habilita Disparo Cadenciado (3 cartuchos em vez de 5). Utilizável com 1 mão; não permite Coronhada nem Aparar; passa a 2 Espaços.', null, { espacosArma: 2, habilitaCadenciado: true, consumoCadenciado: 3 }),
     P('empunhadura-pesada', 'Empunhadura Pesada', 'especifica', { armas: ['requiem'] }, 'Reduz em 1 o resultado natural necessário para Crítico.', null, { crit: 1 }),
-    P('engate-triplo', 'Engate Triplo', 'especifica', { armas: ['besta'] }, 'Consome 3 virotes e permite dispará-los simultaneamente; um Teste de Ataque para cada virote.', null),
+    P('engate-triplo', 'Engate Triplo', 'especifica', { armas: ['besta'] }, 'Consome 3 virotes e permite dispará-los simultaneamente; um Teste de Ataque para cada virote.', null, { capacidade: 2, habilitaEngate: true }),
     P('protetor-de-cano', 'Protetor de Cano', 'especifica', { armas: ['requiem'] }, '+2 dados do mesmo tipo: 4d6 → 6d6.', null, { danoDados: 2 }),
     P('valvula-acao-rapida', 'Válvula de Ação Rápida', 'especifica', { armas: ['lanca-chamas-quimico'] }, 'Cone 4,5 m → 6 m.', null),
   ];
@@ -185,14 +185,38 @@
     { id: 'cargas', nome: 'Cargas (Spark Shot)', porEspaco: 10, lote: null, preco: null },
     { id: 'gm79', nome: 'Cartuchos GM 79', porEspaco: 10, lote: null, preco: null },
     // Variantes: o livro as trata como munição própria. Os Cartuchos GM 79 especiais dividem a mesma pilha (10 por Espaço).
-    { id: 'gm79-acido', nome: 'Cartucho GM 79 — Ácido', porEspaco: 10, lote: null, preco: null, grupo: 'gm79' },
-    { id: 'gm79-explosivo', nome: 'Cartucho GM 79 — Explosivo', porEspaco: 10, lote: null, preco: null, grupo: 'gm79' },
-    { id: 'gm79-incendiario', nome: 'Cartucho GM 79 — Incendiário', porEspaco: 10, lote: null, preco: null, grupo: 'gm79' },
-    { id: '9mm-alto-impacto', nome: '9 mm Alto Impacto (+1d6 de Dano em acerto)', porEspaco: 30, lote: null, preco: null, grupo: '9mm' },
-    { id: 'calibre12-incendiaria', nome: 'Calibre 12 Incendiária (Queimadura 1 turno)', porEspaco: 15, lote: null, preco: null, grupo: 'calibre12' },
+    { id: 'gm79-acido', nome: 'Cartucho GM 79 — Ácido', porEspaco: 10, lote: null, preco: null, grupo: 'gm79', aviso: 'Ácido: em acerto, quem está a 1,5 m do alvo faz Reflexos DT 10 (falha: 1d6 de respingo). Disparo em Área e metades de Dano ficam com o Mestre.' },
+    { id: 'gm79-explosivo', nome: 'Cartucho GM 79 — Explosivo', porEspaco: 10, lote: null, preco: null, grupo: 'gm79', aviso: 'Explosivo: disparo em Área (raio 3 m), sem Teste de Ataque; Reflexos DT 10. O Mestre aplica a metade do Dano.' },
+    { id: 'gm79-incendiario', nome: 'Cartucho GM 79 — Incendiário', porEspaco: 10, lote: null, preco: null, grupo: 'gm79', aviso: 'Incendiário: em acerto, o alvo faz Fortitude DT 10; em falha, Queimadura de 1d6 por 1 turno.' },
+    { id: '9mm-alto-impacto', nome: '9 mm Alto Impacto (+1d6 de Dano em acerto)', porEspaco: 30, lote: null, preco: null, grupo: '9mm', danoExtra: '1d6' },
+    { id: 'calibre12-incendiaria', nome: 'Calibre 12 Incendiária (Queimadura 1 turno)', porEspaco: 15, lote: null, preco: null, grupo: 'calibre12', aviso: 'Incendiária: em acerto, aplica Queimadura por 1 turno além do Dano normal.' },
     { id: 'virotes', nome: 'Virotes', porEspaco: 10, lote: null, preco: null },
     { id: 'combustivel', nome: 'Combustível', porEspaco: 100, lote: null, preco: null },
     { id: 'foguete', nome: 'Foguete', porEspaco: 1, lote: null, preco: null },
+  ];
+
+  // ---------- Receitas (capítulo 3, "Fabricação e Receitas") ----------
+  // Só a lista para o Jogador marcar as que conhece; a fabricação em si é narrada na mesa.
+  const MED = 'Medicina DT 12 (sem Teste com Medicina Treinada)';
+  const KIT = 'Sala de Descanso ou Kit de Primeiros Socorros';
+  const BAL = 'Sala de Descanso ou Kit de Ferramentas';
+  const R = (id, nome, categoria, ingredientes, teste, tempo, resultado, requisito) => ({ id, nome, categoria, ingredientes, teste, tempo, resultado, requisito });
+  const RECEITAS = [
+    R('verde-verde', 'Verde + Verde', 'Mistura', 'Erva Verde + Erva Verde', MED, '30 min', 'Recupera 2d8 PV.', KIT),
+    R('verde-verde-verde', 'Verde + Verde + Verde', 'Mistura', '3× Erva Verde', MED, '30 min', 'Recupera 3d8 PV.', KIT),
+    R('verde-vermelha', 'Verde + Vermelha', 'Mistura', 'Erva Verde + Erva Vermelha', MED, '30 min', 'Recupera 3d8 PV.', KIT),
+    R('verde-amarela', 'Verde + Amarela', 'Mistura', 'Erva Verde + Erva Amarela', MED, '30 min', 'Recupera 1d8 PV e reduz BI em 1d6.', KIT),
+    R('verde-azul', 'Verde + Azul', 'Mistura', 'Erva Verde + Erva Azul', MED, '30 min', 'Recupera 1d8 PV e remove Intoxicação.', KIT),
+    R('verde-vermelha-amarela', 'Verde + Vermelha + Amarela', 'Mistura', 'Erva Verde + Erva Vermelha + Erva Amarela', MED, '30 min', 'Recupera 3d8 PV e reduz BI em 1d6.', KIT),
+    R('verde-vermelha-azul', 'Verde + Vermelha + Azul', 'Mistura', 'Erva Verde + Erva Vermelha + Erva Azul', MED, '30 min', 'Recupera 3d8 PV e remove Intoxicação.', KIT),
+    R('estabilizador', 'Estabilizador', 'Item especial', 'Injetor + Erva Azul + Fluido Estéril', MED, '30 min', 'Produz 1 Estabilizador preparado no Injetor.', KIT),
+    R('esteroide', 'Esteroide', 'Item especial', 'Injetor + Erva Amarela + Fluido Estéril', MED, '30 min', 'Produz 1 Esteroide preparado no Injetor.', KIT),
+    R('neurotoxina', 'Neurotoxina', 'Item medicinal', 'Erva Azul + Fluido Estéril', MED, '30 min', 'Produz 1 dose de Neurotoxina.', KIT),
+    R('agente-reestruturante', 'Agente Reestruturante', 'Composto', 'Erva Verde + Fluido Estéril', MED, '30 min', 'Produz 1 Agente Reestruturante.', KIT),
+    R('composto-necrotico', 'Composto Necrótico', 'Composto', 'Sangue Contaminado + Fluido Estéril', 'Medicina DT 15', '1 hora', 'Produz Composto Necrótico com Dano de 1d6 por ponto de Medicina do criador, máximo 10d6.', 'Requer Coletor para obter Sangue Contaminado; Sala de Descanso ou Kit de Primeiros Socorros. A aplicação exige Injetor.'),
+    R('bomba-de-fumaca', 'Bomba de Fumaça', 'Item', 'Composto Balístico + Fluido Estéril', 'AST DT 18', '30 min', 'Produz 1 Bomba de Fumaça.', BAL),
+    R('9mm-alto-impacto', 'Munição 9 mm Alto Impacto', 'Composto Balístico', '1 dose de Composto Balístico + 1 cartucho 9 mm', 'AST DT 18', '30 min', 'Produz 1 cartucho 9 mm de Alto Impacto; em acerto, causa +1d6 de Dano.', BAL),
+    R('calibre12-incendiario', 'Calibre 12 Incendiário', 'Composto Balístico', '1 dose de Composto Balístico + 1 cartucho Calibre 12', 'AST DT 15', '30 min', 'Produz 1 cartucho Calibre 12 Incendiário; em acerto, aplica Queimadura por 1 turno além do Dano normal.', BAL),
   ];
 
   // ---------- Consumíveis, ferramentas e expansões ----------
@@ -272,7 +296,7 @@
   ];
 
   return {
-    FAMILIAS, GRAUS, ALCANCES, ARMAS, ATAQUES_BASICOS, PROTECOES, KENDO, PECAS, MUNICOES, CONSUMIVEIS, EXPANSOES, CATEGORIAS,
+    FAMILIAS, GRAUS, ALCANCES, ARMAS, ATAQUES_BASICOS, PROTECOES, KENDO, PECAS, MUNICOES, RECEITAS, CONSUMIVEIS, EXPANSOES, CATEGORIAS,
     itemPorId, armaPorId, pecaPorId, municaoPorId, itemPorNome, pecaServe, pecasDaArma, semAcento,
   };
 });

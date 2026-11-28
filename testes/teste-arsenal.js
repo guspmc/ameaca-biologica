@@ -177,7 +177,7 @@ confere('Margem 19–20 (Albert): 19 vira "crítico se acertar"', res.escolhido 
 
 // ---- Munição e recarga
 d = ficha({ itens: [arma('sentinel-nine', { mun: 5 })], municoes: { '9mm': 30 } });
-confere('Recarregar: pente 5 → 19, reserva 30 → 16', R.recarregar(d, d.itens[0]) === 14 && d.itens[0].mun === 19 && d.municoes['9mm'] === 16, JSON.stringify([d.itens[0].mun, d.municoes]));
+confere('Recarregar: pente 5 → 19, reserva 30 → 16', R.recarregar(d, d.itens[0]).n === 19 && d.itens[0].mun === 19 && d.municoes['9mm'] === 16, JSON.stringify([d.itens[0].mun, d.municoes]));
 d = ficha({ itens: [arma('sentinel-nine', { mun: 15 })], municoes: { '9mm': 2 } });
 R.recarregar(d, d.itens[0]);
 confere('Recarregar com pouca reserva usa só o que há', d.itens[0].mun === 17 && !d.municoes['9mm']);
@@ -230,6 +230,84 @@ for (const classe of ['agente', 'autodidata', 'operador']) {
     confere(`Equipamento ${classe} ${op}: Espaços válidos e sem erro de Inventário`, Number.isFinite(R.calcular(dd).inventarioUsado) && !R.validar(dd).erros.some((x) => x.includes('Inventário')));
   }
 }
+
+// ---- v0.10: modos, Rajada sem AGI, Engate Triplo, Lança-Chamas, munição variante, Receitas, Descansos
+const ids = (d0, i) => R.modosDaArma(d0, i).map((x) => x.id).join(',');
+d = ficha({ classe: 'operador', atributos: { AGI: 3 }, itens: [arma('hk-mp5', { mun: 35 }), arma('sentinel-nine', { mun: 19 }), arma('chicago-sweeper', { mun: 50 }), arma('tmp', { mun: 30 })] });
+confere('Botões: MP5 (Operador) = Atacar, Cadenciado, Rajada', ids(d, d.itens[0]) === 'normal,cadenciado,rajada', ids(d, d.itens[0]));
+confere('Botões: pistola = só Atacar', ids(d, d.itens[1]) === 'normal');
+confere('Botões: Chicago Sweeper = só Rajada', ids(d, d.itens[2]) === 'rajada');
+confere('Botões: TMP = Atacar e Cadenciado (sem Rajada)', ids(d, d.itens[3]) === 'normal,cadenciado');
+let dag = ficha({ classe: 'agente', itens: [arma('gal', { mun: 40 }), arma('hk-mp5', { mun: 35 })] });
+confere('Agente: Gal (Militar) tem Cadenciado e Rajada; MP5 (Militar) também', ids(dag, dag.itens[0]) === 'normal,cadenciado,rajada' && ids(dag, dag.itens[1]) === 'normal,cadenciado,rajada');
+let dau = ficha({ classe: 'autodidata', itens: [arma('gal', { mun: 40 })] });
+confere('Autodidata sem Proficiência na Gal (Militar): só Atacar', ids(dau, dau.itens[0]) === 'normal', ids(dau, dau.itens[0]));
+d = ficha({ classe: 'operador', atributos: { AGI: 3 }, itens: [arma('hk-mp5', { mun: 35 })] });
+m = montar(d, d.itens[0], { modo: 'rajada' });
+confere('Rajada: Dano base sem somar AGI (2d4)', m.formula === '2d4' && m.fixo === 0, m.formula);
+m = montar(d, d.itens[0]);
+confere('Ataque normal continua somando AGI (2d4+3)', m.formula === '2d4+3', m.formula);
+m = montar(d, d.itens[0], { modo: 'cadenciado' });
+confere('Cadenciado soma AGI normalmente (4d4+3)', m.formula === '4d4+3', m.formula);
+d = ficha({ classe: 'operador', habilidades: ['armamento-especial'], atributos: { AGI: 2 }, itens: [arma('gm-79', { mun: 1 })] });
+m = montar(d, d.itens[0]);
+confere('Arma Especial funciona como as demais: GM 79 soma AGI (4d6+2)', m.formula === '4d6+2', m.formula);
+
+// Besta + Engate Triplo
+d = ficha({ classe: 'operador', habilidades: ['armamento-especial'], atributos: { AGI: 2 }, itens: [arma('besta', { mun: 3, pecas: ['engate-triplo'] })], municoes: { virotes: 10 } });
+confere('Engate Triplo: carregador da Besta passa a 3', R.capacidadeDaArma(d.itens[0]) === 3);
+m = montar(d, d.itens[0]);
+confere('Besta com Engate: Atacar consome 3 virotes e faz 3 Testes', m.consumo === 3 && m.disparos === 3);
+res = R.resolverAtaque(m, seq(0.5, 0.5, 0.2, 0.5, 0.9, 0.5));
+confere('Engate: 3 resultados com d20 e Dano próprios', res.multi && res.multi.length === 3 && res.multi.every((x) => x.d20.length === 1 && x.dano), JSON.stringify(res.multi && res.multi.map((x) => x.escolhido)));
+d.itens[0].mun = 2;
+m = montar(d, d.itens[0]);
+confere('Engate com 2 virotes: dispara os 2 que há', m.consumo === 2 && m.disparos === 2);
+d = ficha({ classe: 'operador', habilidades: ['armamento-especial'], itens: [arma('besta', { mun: 1 })] });
+m = montar(d, d.itens[0]);
+confere('Besta sem Engate: 1 virote, 1 Teste', m.consumo === 1 && m.disparos === 1);
+
+// Lança-Chamas
+d = ficha({ classe: 'operador', habilidades: ['armamento-especial'], atributos: { AGI: 1 }, itens: [arma('lanca-chamas-quimico', { mun: 100 })] });
+confere('Lança-Chamas: botões Atacar e Ataque Continuado', ids(d, d.itens[0]) === 'normal,continuado', ids(d, d.itens[0]));
+const dc = (n) => montar(d, d.itens[0], { modo: 'continuado', acumulo: n });
+confere('Chama Contínua: 3d6 → 4d6 → 5d6 → 6d6 (teto)', dc(0).dados === '3d6' && dc(1).dados === '4d6' && dc(2).dados === '5d6' && dc(3).dados === '6d6' && dc(9).dados === '6d6', [0, 1, 2, 3, 9].map((n) => dc(n).dados).join(' '));
+confere('Ataque Continuado consome 10 de Combustível', dc(1).consumo === 10);
+
+// Munição variante
+d = ficha({ itens: [arma('sentinel-nine', { mun: 5 })], municoes: { '9mm': 20, '9mm-alto-impacto': 4 } });
+confere('Tipos de munição da pistola: comum e Alto Impacto', R.tiposDeMunicao(A.itemPorId('sentinel-nine')).map((t) => t.id).join() === '9mm,9mm-alto-impacto');
+let rc = R.recarregar(d, d.itens[0], '9mm-alto-impacto');
+confere('Recarregar com Alto Impacto: 5 do pente voltam à reserva, entram os 4 especiais', rc.n === 4 && d.itens[0].mun === 4 && d.itens[0].munTipo === '9mm-alto-impacto' && d.municoes['9mm'] === 25 && !d.municoes['9mm-alto-impacto'], JSON.stringify([d.itens[0], d.municoes]));
+m = montar(d, d.itens[0]);
+confere('Com Alto Impacto: dano ganha +1d6 e o consumo continua 1', /1d6/.test(m.formula) && m.consumo === 1 && /Alto Impacto/.test(m.municaoNome), m.formula);
+rc = R.recarregar(d, d.itens[0], '9mm');
+confere('Voltar à munição comum: enche o pente (19) e limpa o tipo', d.itens[0].mun === 19 && !d.itens[0].munTipo && d.municoes['9mm'] === 6 && d.municoes['9mm-alto-impacto'] === 4, JSON.stringify([d.itens[0], d.municoes]));
+confere('Recarregar com munição que não serve na arma dá erro', !!R.recarregar(d, d.itens[0], 'rifle').erro);
+d = ficha({ itens: [arma('gm-79', { mun: 0 })], municoes: { gm79: 3, 'gm79-explosivo': 2 } });
+rc = R.recarregar(d, d.itens[0], 'gm79-explosivo');
+m = montar(d, d.itens[0]);
+confere('GM 79 com Explosivo: carrega 1 e mostra o aviso do Cartucho', d.itens[0].mun === 1 && d.itens[0].munTipo === 'gm79-explosivo' && m.avisos.some((a) => /raio 3 m/.test(a)), JSON.stringify(m.avisos));
+d = ficha({ atributos: { FOR: 0 }, itens: [arma('sentinel-nine', { mun: 6 }), arma('colete-leve'), arma('erva-verde')], municoes: { '9mm': 30, '9mm-alto-impacto': 1 } });
+const antes = JSON.stringify([d.itens[0], d.municoes]);
+const cheio = R.calcular(d);
+confere('Inventário normalizado mantém tipo só se válido', R.normalizar({ ...d, itens: [{ ...d.itens[0], munTipo: 'rifle' }] }).itens[0].munTipo === undefined);
+
+// Receitas
+d = ficha({ receitas: ['esteroide', 'inexistente', 'esteroide', 'verde-verde'] });
+confere('Receitas: só ids válidos e sem repetição', JSON.stringify(d.receitas) === '["esteroide","verde-verde"]', JSON.stringify(d.receitas));
+confere('Receitas do livro: 15 e ids únicos', A.RECEITAS.length === 15 && new Set(A.RECEITAS.map((r) => r.id)).size === 15);
+
+// Descansos
+d = ficha({ classe: 'operador', atributos: { VIG: 1 }, nivel: 3, jogo: { pv: 5, sa: 0, pvTemp: 4, bi: 3, condicoes: ['cego'] } });
+rel = R.descansoParcial(d, { rng: seq(0.99, 0.0, 0.5) }); // 3d12: 12 + 1 + 7
+confere('Descanso Parcial (Operador N3): 3d12 em PV, sem SA, sem mexer em Condições/BI/PV Temp', rel.expr === '3d12' && rel.total === 20 && d.jogo.pv === 25 && d.jogo.sa === 0 && d.jogo.pvTemp === 4 && d.jogo.bi === 3 && d.jogo.condicoes.includes('cego'), JSON.stringify([rel, d.jogo]));
+rel = R.descansoParcial(d, { manual: 999 });
+confere('Descanso Parcial: não passa do PV máximo (volta a "cheio")', d.jogo.pv === null && R.calcular(d).pv === R.calcular(d).pvMax);
+dag = ficha({ classe: 'agente', nivel: 2, jogo: { pv: 1 } });
+confere('Descanso Parcial: Agente rola d10 e Autodidata d8', R.descansoParcial(dag, { manual: 3 }).expr === '2d10' && R.descansoParcial(ficha({ classe: 'autodidata', nivel: 4, jogo: { pv: 1 } }), { manual: 3 }).expr === '4d8');
+R.descansoCompleto(d);
+confere('Descanso Completo: PV e SA cheios, PV Temporários zerados; BI e Condições ficam', d.jogo.pv === null && d.jogo.sa === null && d.jogo.pvTemp === 0 && d.jogo.bi === 3 && d.jogo.condicoes.includes('cego'), JSON.stringify(d.jogo));
 
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTUDO OK');
 process.exit(falhas ? 1 : 0);

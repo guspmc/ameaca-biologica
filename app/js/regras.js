@@ -68,6 +68,7 @@
         mun: inteiro(i && i.mun, 0, 999, 0),
         pecas: pecas.slice(0, 3),
         equip: !!(cat && cat.tipo === 'protecao' && i.equip),
+        ...(i && cat && cat.tipo === 'arma' && i.munTipo && i.munTipo !== cat.municao && tiposDeMunicao(cat).some((m) => m.id === i.munTipo) ? { munTipo: i.munTipo } : {}),
         ...(i && i.mestreId ? { mestreId: texto(i.mestreId, 40) } : {}), // item publicado pelo Mestre (imagem e texto vêm do Painel)
       };
     });
@@ -104,6 +105,7 @@
       kendo: { placas: inteiro(d.kendo && d.kendo.placas, 0, 3, 0) },
       moedas: inteiro(d.moedas, 0, 99, 0),
       anotacoes: texto(d.anotacoes, 3000),
+      receitas: (Array.isArray(d.receitas) ? d.receitas : []).filter((id, k, a) => ARSENAL.RECEITAS.some((r) => r.id === id) && a.indexOf(id) === k),
       // Valores de jogo (mudam durante a partida). null = "cheio" (igual ao máximo).
       jogo: {
         pv: j.pv == null ? null : inteiro(j.pv, 0, 999, 0),
@@ -186,6 +188,12 @@
   // Bolsa e Pochete não acumulam: vale a maior.
   const bonusExpansao = (d) =>
     d.itens.reduce((m, i) => { const c = catalogo(i); return c && c.tipo === 'expansao' ? Math.max(m, c.bonus) : m; }, 0);
+
+  // Munição comum da arma + variantes (mesma pilha/grupo): ex.: 9 mm comum e 9 mm Alto Impacto.
+  function tiposDeMunicao(cat) {
+    if (!cat || !cat.municao) return [];
+    return ARSENAL.MUNICOES.filter((m) => m.id === cat.municao || m.grupo === cat.municao);
+  }
 
   // Capacidade máxima do carregador (base + Peças).
   function capacidadeDaArma(item) {
@@ -350,9 +358,25 @@
 
   const DESV_CONDICOES = { cego: 'Cego', caido: 'Caído', imobilizado: 'Imobilizado', intoxicado: 'Intoxicado' };
 
+  // Modos de ataque que a arma da Ficha oferece a esta personagem (arma + Peças + Proficiência).
+  // Devolve [{ id, rotulo }]; o primeiro é o ataque comum (a Chicago Sweeper só tem Rajada).
+  function modosDaArma(d, item) {
+    const cat = catalogo(item);
+    if (!cat || cat.tipo !== 'arma') return [{ id: 'normal', rotulo: 'Atacar' }];
+    const pecas = pecasDoItem(item);
+    const prof = temProficiencia(d, cat);
+    const lista = [];
+    if (!cat.soRajada) lista.push({ id: 'normal', rotulo: 'Atacar' });
+    if (prof && !cat.soRajada && (cat.cadenciado || pecas.some((p) => p.mods.habilitaCadenciado))) lista.push({ id: 'cadenciado', rotulo: 'Disparo Cadenciado' });
+    if (prof && cat.rajada) lista.push({ id: 'rajada', rotulo: 'Rajada' });
+    if (cat.carregado) lista.push({ id: 'carregado', rotulo: 'Disparo Carregado' });
+    if (cat.continuado) lista.push({ id: 'continuado', rotulo: 'Ataque Continuado' });
+    return lista;
+  }
+
   /*
    * Monta o ataque sem rolar nada. fonte = item da Ficha (arma do Arsenal) ou o id de um ataque básico.
-   * op = { modo: 'normal'|'cadenciado'|'rajada'|'carregado', arremesso, mirar, vantagem, desvantagem }
+   * op = { modo: 'normal'|'cadenciado'|'rajada'|'carregado'|'continuado', acumulo (Lança-Chamas: 0 a 3), arremesso, mirar, vantagem, desvantagem }
    */
   function montarAtaque(d, c, fonte, op = {}) {
     const basico = typeof fonte === 'string' ? ARSENAL.ATAQUES_BASICOS.find((a) => a.id === fonte) : null;
@@ -368,19 +392,25 @@
     const atributo = aCorpo ? 'FOR' : 'AGI';
 
     // Modo
-    let modo = ['cadenciado', 'rajada', 'carregado'].includes(op.modo) ? op.modo : 'normal';
+    let modo = ['cadenciado', 'rajada', 'carregado', 'continuado'].includes(op.modo) ? op.modo : 'normal';
     const proficiente = temProficiencia(d, cat);
     const habilitaCad = pecas.some((p) => p.mods.habilitaCadenciado);
     if (cat.soRajada) modo = 'rajada';
     if (modo === 'cadenciado' && !(cat.cadenciado || habilitaCad)) { modo = 'normal'; avisos.push('Esta arma não permite Disparo Cadenciado.'); }
     if (modo === 'rajada' && !cat.rajada) { modo = 'normal'; avisos.push('Esta arma não permite Rajada.'); }
     if (modo === 'carregado' && !cat.carregado) modo = 'normal';
+    if (modo === 'continuado' && !cat.continuado) modo = 'normal';
     if ((modo === 'cadenciado' || modo === 'rajada') && !proficiente) { modo = 'normal'; avisos.push('Sem Proficiência não há Rajada nem Disparo Cadenciado.'); }
 
     // Consumo de munição
     let consumo = 0;
+    let disparos = 1; // Engate Triplo da Besta: um Teste de Ataque por virote
     if (!corpo) {
       consumo = cat.consumo || 1;
+      if (modo === 'normal' && pecas.some((p) => p.mods.habilitaEngate)) {
+        disparos = Math.max(1, Math.min(3, item.mun));
+        consumo = disparos;
+      }
       if (modo === 'cadenciado') consumo = habilitaCad && cat.id === 'matilda' ? 3 : 5;
       if (modo === 'rajada') consumo = 10;
       if (modo === 'carregado') consumo = cat.carregado.consumo;
@@ -390,13 +420,21 @@
     let dados = cat.dano;
     if (modo === 'carregado') dados = cat.carregado.dano;
     if (modo === 'cadenciado') dados = somaDados(dados, 2);
+    // Chama Contínua do Lança-Chamas: 3d6 e +1d6 cumulativo por ataque seguido, até 6d6.
+    const acumulo = modo === 'continuado' ? Math.max(0, Math.min(3, Math.trunc(Number(op.acumulo) || 0))) : 0;
+    if (modo === 'continuado') dados = somaDados(dados, acumulo);
+    // Munição variante carregada na arma (ex.: 9 mm Alto Impacto +1d6; avisos de efeito).
+    const munVar = item && item.munTipo ? ARSENAL.municaoPorId(item.munTipo) : null;
     for (const p of pecas) if (p.mods.danoDados) dados = somaDados(dados, p.mods.danoDados);
     const extras = [];
+    if (munVar && munVar.danoExtra) extras.push(munVar.danoExtra);
+    if (munVar && munVar.aviso) avisos.push(munVar.aviso);
     for (const p of pecas) if (p.mods.danoExtra) extras.push(p.mods.danoExtra);
     if (!corpo && d.habilidades.includes('armeira-autodidata')) for (let i = 0; i < pecas.length; i++) extras.push('1d4');
     const fase = c.faseBI.fase;
     if (aCorpo && fase === 4) extras.push('1d4');
-    const fixo = cat.mortal ? 0 : d.atributos[atributo];
+    // Rajada usa o Dano base da arma, sem somar o Atributo (decisão do dono da mesa).
+    const fixo = cat.mortal || modo === 'rajada' ? 0 : d.atributos[atributo];
     const semDano = !!cat.mortal || !dados;
     const formula = semDano ? '' : [dados, ...extras, ...(fixo ? [String(fixo)] : [])].join('+');
 
@@ -426,12 +464,13 @@
     const municaoAtual = item ? item.mun : 0;
     const semMunicao = !corpo && consumo > municaoAtual;
     return {
-      nome: cat.nome, familia: cat.familia, modo, arremesso, proficiente, avisos,
+      nome: cat.nome, familia: cat.familia, modo, arremesso, proficiente, avisos, disparos, acumulo,
+      municaoNome: munVar ? munVar.nome : null,
       pericia: periciaId, partes, bonus,
       vantagem, motivosDesv, dados, extras, fixo, formula, semDano,
       crit, mult: cat.mult, explode: !!cat.explode,
       rolaAtaque: modo !== 'rajada' && !cat.mortal,
-      salvamento: modo === 'rajada' ? 'Rajada em Cone de 4,5 m: Reflexos DT 12 (sucesso sofre metade).' : '',
+      salvamento: modo === 'rajada' ? 'Rajada (Ação Completa), Cone de 4,5 m: todos na área, aliados inclusive, fazem Reflexos DT 12. O Dano abaixo é o total: o Mestre aplica a metade em quem passar.' : '',
       consumo, municaoAtual, semMunicao, municaoId: cat.municao || null,
       mortal: !!cat.mortal,
     };
@@ -439,6 +478,8 @@
 
   // Rola o ataque montado. Devolve tudo o que a tela precisa mostrar.
   function resolverAtaque(m, rng = Math.random) {
+    // Engate Triplo: um Teste de Ataque (e um Dano) por virote.
+    if (m.disparos > 1) return { multi: Array.from({ length: m.disparos }, () => resolverAtaque({ ...m, disparos: 1 }, rng)) };
     if (!m.rolaAtaque) {
       const area = m.semDano ? null : rolarExpressao(m.formula, rng, m.explode);
       return { d20: [], escolhido: null, total: null, critico: false, critSeAcertar: false, dano: area, danoCritico: null };
@@ -462,17 +503,55 @@
     return true;
   }
 
-  // Recarrega a arma com a munição da reserva. Devolve quantas unidades entraram.
-  function recarregar(d, item) {
+  // Recarrega a arma. tipo = id da munição (comum ou variante); sem tipo, mantém a que já está na arma.
+  // Regra do livro: ao recarregar antes de esvaziar, o que sobrou volta à reserva e a arma é preenchida a partir dela.
+  // Devolve { n, tipo } ou { erro } (nada muda se der erro).
+  function recarregar(d, item, tipo) {
     const cat = catalogo(item);
-    if (!cat || cat.pente == null || !cat.municao) return 0;
+    if (!cat || cat.pente == null || !cat.municao) return { erro: 'Esta arma não usa carregador.' };
+    const atual = item.munTipo || cat.municao;
+    const novo = tipo || atual;
+    if (!tiposDeMunicao(cat).some((m) => m.id === novo)) return { erro: 'Esta munição não serve nesta arma.' };
+    const copia = { mun: item.mun, munTipo: item.munTipo, reserva: { ...d.municoes } };
+    const usadoAntes = calcular(d).inventarioUsado;
+    const devolve = item.mun;
+    if (devolve > 0) d.municoes[atual] = (d.municoes[atual] || 0) + devolve;
+    item.mun = 0;
+    const apos = calcular(d);
+    if (devolve > 0 && apos.inventarioUsado > apos.inventarioMax && apos.inventarioUsado > usadoAntes) {
+      item.mun = copia.mun; d.municoes = copia.reserva;
+      return { erro: 'Sem Espaço no Inventário para guardar a munição que sai da arma. Libere um Espaço e tente de novo.' };
+    }
     const falta = Math.max(0, capacidadeDaArma(item) - item.mun);
-    const reserva = d.municoes[cat.municao] || 0;
+    const reserva = d.municoes[novo] || 0;
     const n = Math.min(falta, reserva);
     item.mun += n;
-    const resto = reserva - n;
-    if (resto > 0) d.municoes[cat.municao] = resto; else delete d.municoes[cat.municao];
-    return n;
+    if (reserva - n > 0) d.municoes[novo] = reserva - n; else delete d.municoes[novo];
+    if (novo === cat.municao) delete item.munTipo; else item.munTipo = novo;
+    return { n, tipo: novo };
+  }
+
+  // Descanso Completo (1 h): recupera todos os PV e SA; PV Temporários terminam. BI e Condições não mudam sozinhos.
+  function descansoCompleto(d) {
+    d.jogo.pv = null;
+    d.jogo.sa = null;
+    d.jogo.pvTemp = 0;
+  }
+
+  // Descanso Parcial (30 min): rola Nível dados de Vida (d8 Autodidata, d10 Agente, d12 Operador) e recupera o total em PV.
+  // Não recupera SA nem pausa Condições. manual = total rolado fora do app (Modo Manual).
+  function descansoParcial(d, opcoes = {}) {
+    const classe = classePorId(d.classe);
+    if (!classe) return null;
+    const c = calcular(d);
+    const lado = classe.pvPorNivel;
+    let rolagem = null;
+    let total;
+    if (opcoes.manual != null) total = Math.max(0, Math.trunc(Number(opcoes.manual)) || 0);
+    else { rolagem = rolarExpressao(`${d.nivel}d${lado}`, opcoes.rng || Math.random); total = rolagem.total; }
+    const novo = Math.min(c.pvMax, c.pv + total);
+    d.jogo.pv = novo >= c.pvMax ? null : novo;
+    return { expr: `${d.nivel}d${lado}`, dados: rolagem ? rolagem.partes[0].dados : null, total, ganho: novo - c.pv };
   }
 
   // Usa um consumível de cura. manual = { cura, bi, pvTemp } (valores rolados fora do app). Remove o item.
@@ -752,8 +831,8 @@
   return {
     LIMITES, novaFicha, normalizar, calcular, validar, vagasDeHabilidade, equipamentoInicial,
     nivelPorMissoes, ganhosDoNivel, fotoBase, travarEvolucao, validarEvolucao, blocosInventario, ajustarAosLimites,
-    espacosDoItem, capacidadeDaArma, protecaoEquipada, temProficiencia, armasDaFicha, montarAtaque, resolverAtaque,
-    gastarMunicao, recarregar, usarConsumivel, rolarExpressao, somaDados,
+    espacosDoItem, capacidadeDaArma, tiposDeMunicao, protecaoEquipada, temProficiencia, armasDaFicha, modosDaArma, montarAtaque, resolverAtaque,
+    gastarMunicao, recarregar, descansoCompleto, descansoParcial, usarConsumivel, rolarExpressao, somaDados,
     origemPorId, classePorId, habilidadePorId, periciasGratuitas, outraPericiaDaOrigem,
   };
 });

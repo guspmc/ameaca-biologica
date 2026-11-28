@@ -214,4 +214,9 @@ input[type="checkbox"], input[type="radio"] { width: auto; }
 .municao-item { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border: 1px solid var(--borda); border-radius: 10px; color: var(--texto); }
 .opcoes-ataque { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .opcoes-ataque select { width: auto; }
-.cartao-ataque .botao.primario { width: 100%; }
+.cartao-ataque .botao.primario { flex: 1 1 auto; }
+.escolha-municao { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+.escolha-municao .dica { flex-basis: 100%; margin: 0; }
+.receitas .receita { margin-bottom: 8px; }
+.receitas .receita .dica { margin: 2px 0 0 26px; }
+.descanso .acoes-ataque { margin-bottom: 6px; }

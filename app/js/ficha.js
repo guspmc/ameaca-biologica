@@ -586,6 +586,8 @@ function secaoCombate(d) {
       h('div', { class: 'stat-linha' }, h('span', {}, 'Iniciativa'), h('strong', {}, String(calc.iniciativa))),
       h('div', { class: 'stat-linha' }, h('span', {}, 'Movimento'), h('strong', {}, calc.movimento + ' m'))),
 
+    painelDescanso(d),
+
     h('h3', {}, 'Ataques'),
     painelAtaques(d),
 
@@ -604,6 +606,29 @@ function secaoCombate(d) {
     condicoesEl,
 
     recolher('rolador', 'Rolador de Perícias', painelRolagem(calc.pericias), false));
+}
+
+/* ---------- Receitas conhecidas (capítulo 3, "Fabricação e Receitas") ---------- */
+
+function secaoReceitas(d) {
+  const sabidas = d.receitas;
+  const alternar = (id, marcado) => {
+    const i = sabidas.indexOf(id);
+    if (marcado && i < 0) sabidas.push(id);
+    if (!marcado && i >= 0) sabidas.splice(i, 1);
+    agendarSalvarFicha();
+    redesenhar();
+  };
+  return h('div', { id: 'secao-receitas', class: 'secao' },
+    recolher('receitas', `Receitas conhecidas (${sabidas.length}/${ARSENAL.RECEITAS.length})`,
+      h('div', { class: 'receitas' },
+        h('p', { class: 'dica' }, 'Marque as Receitas que a personagem conhece. A fabricação é narrada na mesa.'),
+        ...ARSENAL.RECEITAS.map((r) => h('div', { class: 'receita' },
+          h('label', { class: 'cond-label' + (sabidas.includes(r.id) ? ' ativa' : '') },
+            h('input', { type: 'checkbox', checked: sabidas.includes(r.id), onchange: (e) => alternar(r.id, e.target.checked) }),
+            ' ', h('strong', {}, r.nome), h('span', { class: 'etiqueta' }, r.categoria)),
+          h('p', { class: 'dica' }, `${r.ingredientes} · ${r.teste} · ${r.tempo}. ${r.resultado} ${r.requisito}.`)))),
+      false));
 }
 
 /* ---------- Seção: Inventário ---------- */
@@ -668,7 +693,7 @@ async function salvarFichaAgora() {
   if (!fichaAtual || (!estado.mesaId && !fichasOffline)) return;
   const dd = fichaAtual.dados;
   const corpo = fichaAtual.estado === 'ativa'
-    ? { jogo: dd.jogo, itens: dd.itens, municoes: dd.municoes, kendo: dd.kendo, moedas: dd.moedas, anotacoes: dd.anotacoes }
+    ? { jogo: dd.jogo, itens: dd.itens, municoes: dd.municoes, kendo: dd.kendo, moedas: dd.moedas, anotacoes: dd.anotacoes, receitas: dd.receitas }
     : fichaAtual.dados;
   try {
     await apiFichas('/fichas/' + encodeURIComponent(fichaAtual.id), 'PUT', corpo);
@@ -795,7 +820,7 @@ function renderizarEditor() {
 
       // Duas colunas no PC (Identificação + Atributos | Combate + Inventário); uma só no celular.
       h('div', { class: 'ficha-colunas' },
-        h('div', { class: 'ficha-coluna' }, emEvolucao() ? cartaoEvolucao(d) : null, cartaoMissoes(d), travar(secaoIdentificacao(d)), travarAtiva(secaoAtributos(d))),
+        h('div', { class: 'ficha-coluna' }, emEvolucao() ? cartaoEvolucao(d) : null, cartaoMissoes(d), travar(secaoIdentificacao(d)), travarEvolucao(secaoReceitas(d)), travarAtiva(secaoAtributos(d))),
         h('div', { class: 'ficha-coluna' }, travarEvolucao(secaoCombate(d)), travarEvolucao(secaoInventario(d))))),
 
     // Barra inferior (atalhos de seção).
@@ -818,7 +843,6 @@ async function abrirEditorFicha(id) {
   try {
     const r = await apiFichas('/fichas/' + encodeURIComponent(id));
     fichaAtual = r.ficha;
-    janelaSA = 0;
     secaoAtual = 'identificacao';
     renderizarEditor();
   } catch (e) {
