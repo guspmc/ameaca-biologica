@@ -220,3 +220,108 @@ input[type="checkbox"], input[type="radio"] { width: auto; }
 .receitas .receita { margin-bottom: 8px; }
 .receitas .receita .dica { margin: 2px 0 0 26px; }
 .descanso .acoes-ataque { margin-bottom: 6px; }
+/* Painel do Mestre · iniciativa e turnos */
+.painel-combate{border-color:#365a43}
+.combate-resumo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0}
+.combate-rodada{color:var(--acento);font-weight:700}
+.combate-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.combate-form label{margin:4px 0 0}
+.combate-form input,.combate-form select{min-width:0;width:100%}
+.combate-form label:first-child,.combate-form input:first-of-type,.combate-form button{grid-column:1/-1}
+.combate-acoes{flex-wrap:wrap}
+.combate-lista{padding-left:24px}
+.combate-participante{display:grid;grid-template-columns:minmax(0,1fr) auto 76px auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--borda)}
+.combate-participante:last-child{border-bottom:0}
+.combate-participante.turno-atual{background:var(--acento-escuro);border-radius:8px;padding-left:8px;padding-right:8px}
+.combate-identidade,.combate-dados{display:flex;flex-direction:column;min-width:0}
+.combate-identidade strong{overflow-wrap:anywhere}
+.combate-dados{text-align:right}
+.combate-dados strong{font-size:1.25rem;color:var(--acento)}
+.combate-participante input{min-width:0;width:76px;padding:8px}
+.combate-participante .botao{padding:7px 9px}
+@media(max-width:430px){
+  .combate-form{grid-template-columns:minmax(0,1fr)}
+  .combate-form>*{grid-column:1/-1;min-width:0}
+  .combate-form input,.combate-form select{min-height:44px}
+  .combate-participante{grid-template-columns:minmax(0,1fr) auto}
+  .combate-participante input{grid-column:1;width:100%;min-height:44px}
+  .combate-participante .botao{grid-column:2;grid-row:2;min-height:40px}
+  .combate-dados{grid-column:2;grid-row:1}
+  .combate-acoes .botao{flex:1 1 100%;min-height:44px}
+  .condicao-seletor{width:100%;min-height:44px}
+  .condicao-combate .botao{min-height:36px}
+}
+
+
+/* Conteúdo e ferramentas do Painel do Mestre */
+.painel-conteudo { margin-top: 14px; }
+.subpainel-mestre { border-top: 1px solid var(--borda); margin-top: 18px; padding-top: 14px; }
+.subpainel-mestre h3 { color: var(--texto); margin-top: 0; }
+.form-encontro-mestre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.form-encontro-mestre label { grid-column: 1 / -1; margin-bottom: -5px; }
+.form-encontro-mestre input, .form-encontro-mestre select, .form-encontro-mestre textarea { grid-column: 1 / -1; width: 100%; }
+.form-encontro-mestre button, .form-encontro-mestre p { grid-column: 1 / -1; }
+.form-encontro-mestre select, .form-encontro-mestre textarea {
+  color: var(--texto); background: var(--fundo); border: 1px solid var(--borda);
+  border-radius: 10px; padding: 11px 12px; font: inherit;
+}
+.form-encontro-mestre textarea, #anotacoes-mestre { width: 100%; resize: vertical; }
+#doc-visivel { width: auto; margin-right: 8px; vertical-align: middle; }
+.registro-mestre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--borda); }
+.registro-mestre strong, .registro-mestre p { flex: 1 1 100%; margin: 0; overflow-wrap: anywhere; }
+.registro-mestre .botao { margin-left: auto; }
+@media (min-width: 760px) {
+  #app { max-width: 900px; }
+  .painel-conteudo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .painel-conteudo > h2, .painel-conteudo > #conteudo-msg { grid-column: 1 / -1; }
+  .painel-conteudo > .subpainel-mestre { margin: 0; }
+}
+
+.combate-condicoes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; grid-column: 1 / -1; }
+.condicao-combate { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 8px; border: 1px solid var(--aviso); border-radius: 8px; color: var(--texto); font-size: .82rem; overflow-wrap: anywhere; }
+.condicao-combate .botao { min-height: 28px; padding: 2px 8px; line-height: 1; }
+
+#item-publicar { width: auto; margin-right: 8px; vertical-align: middle; }
+
+.condicao-seletor{max-width:100%;min-width:0;padding:8px;border:1px solid var(--borda);border-radius:8px;background:var(--fundo);color:var(--texto);font:inherit}
+.condicao-referencia{flex:1 1 100%;padding:8px 10px;border-left:3px solid var(--acento);background:var(--painel-2);border-radius:0 8px 8px 0;overflow-wrap:anywhere}
+.condicao-referencia p{margin:4px 0}
+
+/* Formulário de condições do combate */
+.combate-condicoes label{flex:1 1 100%;margin-top:4px;font-size:.9rem;color:var(--suave)}
+.combate-condicoes input,.combate-condicoes textarea{box-sizing:border-box;width:100%;min-width:0;flex:1 1 100%;padding:9px 10px;border:1px solid var(--borda);border-radius:8px;background:var(--fundo);color:var(--texto);font:inherit}
+.combate-condicoes textarea{resize:vertical}
+
+.condicao-combate{flex-wrap:wrap}
+.condicao-combate>span{flex:1 1 auto;min-width:0}
+.condicao-edicao{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;padding-top:6px}
+.condicao-edicao input,.condicao-edicao textarea{flex:1 1 100%;min-width:0;width:100%;padding:8px 10px;font:inherit;color:var(--texto);background:var(--fundo);border:1px solid var(--borda);border-radius:8px}
+.condicao-edicao textarea{resize:vertical}
+
+.editor-encontro-mestre{display:grid;gap:8px;margin-top:10px;padding:10px;border:1px solid var(--borda);border-radius:10px;background:var(--painel-2)}
+.editor-encontro-mestre label{display:grid;gap:4px}
+.editor-encontro-mestre input,.editor-encontro-mestre select{width:100%;min-width:0;padding:9px 10px;font:inherit;color:var(--texto);background:var(--fundo);border:1px solid var(--borda);border-radius:8px}
+.editor-encontro-mestre[hidden]{display:none}
+
+
+/* Navegação das ferramentas narrativas e mídia de itens/documentos */
+.menu-conteudo-mestre{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding-bottom:10px;border-bottom:1px solid var(--borda)}
+.menu-conteudo-mestre [role="tab"][aria-selected="true"]{border-color:var(--acento);outline:2px solid var(--acento);outline-offset:1px}
+.item-imagem-mestre{display:block;max-width:min(100%,280px);max-height:220px;object-fit:contain;margin:10px 0;border:1px solid var(--borda);border-radius:8px;background:var(--fundo)}
+#item-imagem-preview[hidden]{display:none}
+
+
+/* Bestiário do Painel do Mestre */
+.lista-bestiario{display:grid;gap:10px;margin-top:12px}
+.bestiario-criatura{border:1px solid var(--borda);border-radius:8px;padding:10px;background:var(--fundo)}
+.bestiario-criatura summary{cursor:pointer;font-weight:700}
+.bestiario-criatura p{margin:8px 0;white-space:pre-wrap}
+#bestiario-busca{width:100%;margin-top:8px}
+
+.composicao-manual-mestre{border:1px solid var(--borda);border-radius:8px;padding:12px;margin:12px 0}
+.composicao-manual-linha{display:flex;gap:8px;align-items:center;margin:8px 0}
+.composicao-manual-linha select{flex:1;min-width:0}
+.composicao-manual-linha input{width:76px}
+
+/* Régua visual da Fase de Perseguição */
+.regua-perseguidor{grid-column:1/-1;width:100%;padding:12px;background:var(--painel-2);border:1px solid var(--borda);border-radius:12px}.regua-perseguidor>strong{display:block;margin-bottom:8px}.regua-legenda{display:flex;justify-content:space-between;gap:8px;color:var(--suave);font-size:.7rem;font-weight:700;letter-spacing:.06em}.regua-trilho{display:grid;place-items:center;min-height:30px;margin:8px 0;border:1px solid rgba(0,0,0,.28);border-radius:999px;overflow:hidden;transition:background-color .22s ease,color .22s ease;box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}.regua-valor{font-size:.88rem;line-height:1.2;font-weight:800;letter-spacing:.04em;text-shadow:0 1px 1px rgba(0,0,0,.12)}.regua-estado{margin:4px 0 8px;font-size:.88rem;color:var(--texto)}.regua-controles{display:flex;gap:8px;flex-wrap:wrap}.regua-controles .botao{flex:1}

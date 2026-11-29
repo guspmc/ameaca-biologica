@@ -199,7 +199,9 @@ function criarFichas({ carregar, salvar, infoMesa }) {
 
       f.atualizadaEm = new Date().toISOString();
       gravar();
-      return { ok: true, status: 200, id: fichaId };
+      // Ficha Ativa: o Painel do Mestre (somente leitura) acompanha PV/SA/BI e Condições em tempo real.
+      const avisar = f.estado === 'ativa' ? [r.info.mestre] : undefined;
+      return { ok: true, status: 200, id: fichaId, avisar };
     },
 
     excluir(mesaId, usuario, fichaId) {

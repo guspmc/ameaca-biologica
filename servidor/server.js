@@ -19,6 +19,10 @@ const { spawn } = require('child_process');
 const { qrSvg } = require('./qr');
 const { criarMesas } = require('./mesas');
 const { criarFichas } = require('./fichas');
+const { criarPainelMestre } = require('./painel-mestre');
+const { criarConteudoMestre } = require('./painel-mestre-conteudo');
+const { criarResumoFichasMestre } = require('./painel-mestre-fichas');
+const { criarArquivosMestre } = require('./arquivos-mestre');
 
 const NOME_DO_JOGO = 'Ameaça Biológica';
 // Porta preferida. Se estiver ocupada, o servidor tenta as seguintes (até 11 portas: 3000 a 3010).
@@ -44,8 +48,8 @@ const TIPOS = {
 // Permite que o app, aberto de outro endereço, converse com este servidor.
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-File-Name',
   'Access-Control-Allow-Private-Network': 'true',
 };
 
@@ -236,6 +240,56 @@ const mesas = criarMesas({
   salvar: (dados) => salvarDados('mesas.json', dados),
 });
 
+// Dados operacionais do Mestre ficam separados dos dados e das Fichas dos Jogadores.
+const painelMestre = criarPainelMestre({
+  carregar: () => lerDados('painel-mestre.json', {}),
+  salvar: (dados) => salvarDados('painel-mestre.json', dados),
+  ehMestre: (usuario, id) => {
+    const r = mesas.detalhe(usuario, id);
+    return Boolean(r.ok && r.mesa && r.mesa.papel === 'mestre');
+  },
+});
+
+const conteudoMestre = criarConteudoMestre({
+  carregar: () => lerDados('painel-mestre-conteudo.json', {}),
+  salvar: (dados) => salvarDados('painel-mestre-conteudo.json', dados),
+  ehMestre: (usuario, id) => {
+    const r = mesas.detalhe(usuario, id);
+    return Boolean(r.ok && r.mesa && r.mesa.papel === 'mestre');
+  },
+});
+
+const arquivosMestre = criarArquivosMestre({ pasta: path.join(PASTA_DADOS, 'arquivos-mesas') });
+
+function lerArquivoUpload(req, limite) {
+  return new Promise((resolve, reject) => {
+    const partes = [];
+    let total = 0;
+    req.on('data', parte => {
+      total += parte.length;
+      if (total > limite) {
+        reject(Object.assign(new Error('Arquivo grande demais.'), { status: 413 }));
+        req.destroy();
+        return;
+      }
+      partes.push(parte);
+    });
+    req.on('end', () => resolve(Buffer.concat(partes)));
+    req.on('error', reject);
+  });
+}
+ 
+// Projeção operacional: somente dados necessários ao Mestre, nunca a Ficha completa.
+const REGRAS = require('../app/js/regras.js');
+const CONDICOES = require('../app/js/dados-livro.js').CONDICOES;
+const resumoFichasMestre = criarResumoFichasMestre({
+  carregar: () => lerDados('fichas.json', {}),
+  infoMesa: (mesaId) => mesas.info(mesaId),
+  calcular: REGRAS.calcular,
+  condicoesCatalogo: CONDICOES,
+});
+
+
 // Rotas: GET/POST /api/mesas, POST /api/mesas/entrar, GET /api/mesas/:id e ações do Mestre/Jogador.
 async function rotasMesas(req, res, url) {
   const usuario = sessoes.get((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
@@ -258,7 +312,12 @@ async function rotasMesas(req, res, url) {
     else if (acao === 'novo-codigo') r = mesas.novoCodigo(usuario, id);
     else if (acao === 'encerrar') {
       r = mesas.encerrar(usuario, id);
-      if (r && r.ok) fichas.purgar(id);
+      if (r && r.ok) {
+        fichas.purgar(id);
+        painelMestre.apagar(id);
+        conteudoMestre.apagar(id);
+        arquivosMestre.apagarMesa(id);
+      }
     }
     else if (acao === 'sair') r = mesas.sair(usuario, id);
   } else if (partes.length === 4 && partes[1] === 'jogadores' && metodo === 'POST') {
@@ -365,6 +424,92 @@ const servidor = http.createServer(async (req, res) => {
 
     if (url.pathname === '/api/eventos' && req.method === 'GET') {
       return abrirEventos(req, res, url);
+    }
+
+    if (url.pathname.startsWith('/api/painel-mestre/')) {
+      const usuario = sessoes.get((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+      if (!usuario) return json(res, 401, { erro: 'Sessão inválida. Entre novamente.' });
+      const partesPainel = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+      if (partesPainel.length !== 4 || partesPainel[1] !== 'painel-mestre' || !['combate', 'conteudo', 'fichas'].includes(partesPainel[3])) {
+        return json(res, 404, { erro: 'Rota do Painel do Mestre não encontrada.' });
+      }
+      if (partesPainel[3] === 'fichas') {
+        if (req.method !== 'GET') return json(res, 405, { erro: 'Método não permitido.' });
+        const resultado = resumoFichasMestre.listar(partesPainel[2], usuario);
+        if (!resultado.ok) return json(res, resultado.status, { erro: resultado.erro });
+        return json(res, 200, { fichas: resultado.fichas });
+      }
+      const corpoPainel = req.method === 'PUT' ? await lerCorpo(req) : undefined;
+      const modulo = partesPainel[3] === 'combate' ? painelMestre : conteudoMestre;
+      const resultadoPainel = modulo.atender(usuario, req.method, partesPainel[2], corpoPainel);
+      if (resultadoPainel.status === 200 && req.method === 'PUT') {
+        const destinatarios = partesPainel[3] === 'conteudo'
+          ? [usuario, ...(mesas.detalhe(usuario, partesPainel[2]).mesa?.jogadores || []).filter(j => j.status === 'aprovado').map(j => j.usuario)]
+          : [usuario];
+        avisarUsuarios(destinatarios, 'mesa', { id: partesPainel[2] });
+      }
+      return json(res, resultadoPainel.status, resultadoPainel.dados);
+    }
+
+    if (url.pathname.startsWith('/api/mesas/') && url.pathname.includes('/arquivos')) {
+      const usuario = sessoes.get((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+      if (!usuario) return json(res, 401, { erro: 'Sessão inválida. Entre novamente.' });
+      const partesArquivo = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+      if (partesArquivo.length < 4 || partesArquivo.length > 5 || partesArquivo[0] !== 'api' || partesArquivo[1] !== 'mesas' || partesArquivo[3] !== 'arquivos') {
+        return json(res, 404, { erro: 'Rota de arquivos não encontrada.' });
+      }
+      const mesaId = partesArquivo[2];
+      const acesso = mesas.detalhe(usuario, mesaId);
+      if (!acesso.ok) return json(res, acesso.status || 403, { erro: acesso.erro || 'Você não faz parte desta Mesa.' });
+      if (acesso.mesa.papel === 'jogador' && acesso.mesa.status !== 'aprovado') return json(res, 403, { erro: 'Aguarde a aprovação do Mestre.' });
+
+      if (partesArquivo.length === 4 && req.method === 'POST') {
+        if (acesso.mesa.papel !== 'mestre') return json(res, 403, { erro: 'Somente o Mestre pode enviar arquivos.' });
+        const tamanho = Number(req.headers['content-length'] || 0);
+        if (tamanho > arquivosMestre.MAX_BYTES) return json(res, 413, { erro: 'O arquivo excede o limite de 10 MB.' });
+        const buffer = await lerArquivoUpload(req, arquivosMestre.MAX_BYTES);
+        const salvo = arquivosMestre.salvar(mesaId, decodeURIComponent(String(req.headers['x-file-name'] || 'arquivo')), req.headers['content-type'], buffer);
+        if (!salvo.ok) return json(res, salvo.status, { erro: salvo.erro });
+        return json(res, 201, { arquivo: salvo.arquivo, nome: salvo.nome, tamanho: salvo.tamanho, url: '/api/mesas/' + encodeURIComponent(mesaId) + '/arquivos/' + encodeURIComponent(salvo.arquivo) });
+      }
+
+      if (partesArquivo.length === 5 && req.method === 'GET') {
+        const arquivo = arquivosMestre.ler(mesaId, partesArquivo[4]);
+        if (!arquivo) return json(res, 404, { erro: 'Arquivo não encontrado.' });
+        if (acesso.mesa.papel === 'jogador') {
+          const publicacoes = conteudoMestre.publicacoes(mesaId);
+          const publicados = [...publicacoes.documentos.map(doc => doc.arquivoUrl), ...publicacoes.itens.map(item => item.imagemUrl)];
+          const rota = '/api/mesas/' + encodeURIComponent(mesaId) + '/arquivos/' + encodeURIComponent(partesArquivo[4]);
+          const protocolo = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
+          const origemRequisicao = protocolo + '://' + String(req.headers.host || '');
+          const autorizado = publicados.some(urlArquivo => {
+            if (typeof urlArquivo !== 'string') return false;
+            if (urlArquivo === rota) return true;
+            try {
+              const publicada = new URL(urlArquivo);
+              return publicada.origin === origemRequisicao && publicada.pathname === rota &&
+                !publicada.search && !publicada.hash;
+            } catch { return false; }
+          });
+          if (!autorizado) return json(res, 404, { erro: 'Arquivo não encontrado.' });
+        }
+        res.writeHead(200, { 'Content-Type': arquivo.mime, 'Content-Length': arquivo.dados.length, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Disposition': 'inline', ...CORS });
+        return res.end(arquivo.dados);
+      }
+      return json(res, 405, { erro: 'Método não permitido.' });
+    }
+
+    if (url.pathname.startsWith('/api/mesas/') && url.pathname.endsWith('/publicacoes') && req.method === 'GET') {
+      const usuario = sessoes.get((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+      if (!usuario) return json(res, 401, { erro: 'Sessão inválida. Entre novamente.' });
+      const partesPublicacoes = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+      if (partesPublicacoes.length !== 4 || partesPublicacoes[0] !== 'api' || partesPublicacoes[1] !== 'mesas') {
+        return json(res, 404, { erro: 'Rota de publicações não encontrada.' });
+      }
+      const acesso = mesas.detalhe(usuario, partesPublicacoes[2]);
+      if (!acesso.ok) return json(res, acesso.status || 403, { erro: acesso.erro || 'Você não faz parte desta Mesa.' });
+      if (acesso.mesa.papel === 'jogador' && acesso.mesa.status !== 'aprovado') return json(res, 403, { erro: 'Aguarde a aprovação do Mestre para acessar as publicações da Mesa.' });
+      return json(res, 200, conteudoMestre.publicacoes(partesPublicacoes[2]));
     }
 
     // Fichas: /api/mesas/:mesaId/fichas[/...] ou /api/mesas/:mesaId/solicitacoes-fichas[/...]

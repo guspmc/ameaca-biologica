@@ -4,7 +4,7 @@
  * Estratégia: rede primeiro (pega atualizações quando há servidor) e cache como reserva.
  * Aumente VERSAO sempre que mudar a lista de ARQUIVOS.
  */
-const VERSAO = 'ab-lab-v9';
+const VERSAO = 'ab-lab-v22';
 const ARQUIVOS = [
   './',
   'index.html',
@@ -20,6 +20,9 @@ const ARQUIVOS = [
   'js/inventario-ui.js',
   'js/progressao-mesa.js',
   'js/fichas-offline.js',
+  'js/painel-mestre.js',
+  'js/painel-mestre-conteudo.js',
+  'dados/bestiario.json',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',

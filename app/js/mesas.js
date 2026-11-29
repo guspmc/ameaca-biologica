@@ -54,6 +54,7 @@ async function aoConectar() {
 function aoEventoDeMesa(dados) {
   carregarMesas();
   if (estado.tela === 'mesa' && estado.mesaId === dados.id) carregarMesaAtual();
+  if (typeof fichaAtual !== 'undefined' && fichaAtual && estado.mesaId === dados.id && typeof carregarItensDaMesa === 'function') carregarItensDaMesa();
 }
 
 async function carregarMesas() {

@@ -18,6 +18,37 @@ let invExame = null;         // índice do item sendo examinado (Itens especiais
 let itensPersonalizadosMesa = [];
 const itensPersonalizadosDaMesa = () => (fichasOffline ? [] : itensPersonalizadosMesa);
 
+// Busca os itens que o Mestre publicou (rota de publicações da Mesa). Chamado ao abrir a Ficha e a cada evento da Mesa.
+async function carregarItensDaMesa() {
+  if (fichasOffline || estado.modo !== 'local' || !estado.mesaId || !estado.token) return;
+  const mesaId = estado.mesaId;
+  try {
+    const r = await buscar(estado.base + '/api/mesas/' + encodeURIComponent(mesaId) + '/publicacoes', {
+      headers: { Authorization: 'Bearer ' + estado.token },
+    });
+    if (mesaId !== estado.mesaId) return;
+    const novos = Array.isArray(r.itens) ? r.itens : [];
+    if (JSON.stringify(novos) === JSON.stringify(itensPersonalizadosMesa)) return;
+    itensPersonalizadosMesa = novos;
+    const ativo = document.activeElement;
+    const digitando = ativo && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ativo.tagName);
+    if (fichaAtual && !digitando) redesenhar();
+  } catch { /* sem rede ou sem permissão: mantém a lista anterior */ }
+}
+
+// Imagens guardadas no servidor exigem o token da sessão, que um <img src> comum não envia: baixa e mostra como blob.
+const imagensDaMesa = new Map();
+function imagemDoMestre(url, alt, classe) {
+  const img = h('img', { class: classe, alt });
+  if (!url.startsWith('/')) { img.src = url; return img; }
+  if (imagensDaMesa.has(url)) { img.src = imagensDaMesa.get(url); return img; }
+  fetch(estado.base + url, { headers: { Authorization: 'Bearer ' + estado.token } })
+    .then((r) => (r.ok ? r.blob() : Promise.reject()))
+    .then((b) => { const o = URL.createObjectURL(b); imagensDaMesa.set(url, o); img.src = o; })
+    .catch(() => {});
+  return img;
+}
+
 // null = todos os itens do livro.
 function idsLiberados() {
   if (fichasOffline) return null;
@@ -69,7 +100,7 @@ function categoriasDoSeletor(d, livres) {
   if (extras.length) {
     cats.push({ id: 'mestre', nome: 'Do Mestre', entradas: extras.map((i) => ({
       chave: 'mestre-' + i.id, nome: i.nome, detalhe: i.categoria || '', espacos: Math.max(0, Number(i.espacos ?? 1) || 0),
-      aoEscolher: () => d.itens.push({ nome: i.nome, espacos: Math.max(0, Number(i.espacos ?? 1) || 0), nota: [i.efeito, i.descricao].filter(Boolean).join(' — ').slice(0, 200), ref: '', mun: 0, pecas: [], equip: false, mestreId: String(i.id) }),
+      aoEscolher: () => d.itens.push({ mestreId: String(i.id), nome: i.nome, espacos: Math.max(0, Number(i.espacos ?? 1) || 0), nota: [i.efeito, i.descricao].filter(Boolean).join(' — ').slice(0, 200), ref: '', mun: 0, pecas: [], equip: false, mestreId: String(i.id) }),
     })) });
   }
   if (fichasOffline) {
@@ -321,11 +352,10 @@ function painelItensEspeciais(d) {
 function janelaDeExame(item) {
   const def = definicaoDoMestre(item);
   const fechar = () => { invExame = null; redesenhar(); };
-  let url = def && def.imagemUrl ? String(def.imagemUrl) : '';
-  if (url.startsWith('/') && estado.base) url = estado.base + url;
+  const url = def && def.imagemUrl ? String(def.imagemUrl) : '';
   return h('div', { class: 'exame-fundo', onclick: (e) => { if (e.target === e.currentTarget) fechar(); } },
     h('div', { class: 'exame', role: 'dialog', 'aria-label': 'Examinar ' + item.nome },
       h('div', { class: 'balao-topo' }, h('strong', {}, item.nome), h('button', { type: 'button', class: 'botao pequeno', onclick: fechar }, 'Fechar')),
-      url ? h('img', { class: 'exame-imagem', src: url, alt: item.nome }) : null,
+      url ? imagemDoMestre(url, item.nome, 'exame-imagem') : null,
       ...descricaoDoItem(item).map((t) => h('p', {}, t)),));
 }

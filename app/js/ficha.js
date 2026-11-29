@@ -845,6 +845,7 @@ async function abrirEditorFicha(id) {
     fichaAtual = r.ficha;
     secaoAtual = 'identificacao';
     renderizarEditor();
+    carregarItensDaMesa();
   } catch (e) {
     mensagem($('aviso-mesa'), e.message, 'erro');
   }
