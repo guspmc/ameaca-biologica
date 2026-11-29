@@ -233,7 +233,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
 
       // Validar segundo as regras do livro + limite de nível da Mesa.
       const info = r.info;
-      const v = REGRAS.validar(f.dados, { limiteNivel: info.limiteNivel });
+      const v = REGRAS.validar(f.dados, { limiteNivel: info.limiteNivel, semEquipamentoInicial: !!f.base });
       if (f.base) v.erros.push(...REGRAS.validarEvolucao(f.dados, f.base));
       if (f.dados.nivel > info.nivelLiberado) v.erros.push(`O Mestre ainda não liberou o Nível ${f.dados.nivel}.`);
       if (v.erros.length > 0 || v.pendencias.length > 0) {
@@ -298,7 +298,13 @@ function criarFichas({ carregar, salvar, infoMesa }) {
 
       const lista = Object.values(porMesa(mesaId))
         .filter((f) => f.estado === 'pendente')
-        .map((f) => ({ id: f.id, usuario: f.usuario, personagem: f.dados.nome, evolucao: !!f.substitui, enviadaEm: f.atualizadaEm }));
+        .map((f) => {
+          // Resumo para o Mestre decidir: só Nível, Classe e Origem (o resto da Ficha continua privado).
+          const o = REGRAS.origemPorId(f.dados.origem);
+          const c = REGRAS.classePorId(f.dados.classe);
+          return { id: f.id, usuario: f.usuario, personagem: f.dados.nome, evolucao: !!f.substitui, enviadaEm: f.atualizadaEm,
+            resumo: { nivel: f.dados.nivel, classe: c ? c.nome : '', origem: o ? o.nome : '' } };
+        });
       return { ok: true, status: 200, solicitacoes: lista };
     },
 

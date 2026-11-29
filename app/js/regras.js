@@ -35,6 +35,9 @@
     return normalizar({});
   }
 
+  // Operário: armas corpo a corpo "semelhantes a ferramenta" (o livro não traz a lista; escolha do projeto).
+  const ARMAS_OPERARIO = ['cutelo', 'machadinha', 'martelo', 'machado', 'machete', 'marreta', 'motosserra'];
+
   function normalizar(entrada) {
     const d = entrada && typeof entrada === 'object' ? entrada : {};
     const origem = dentro(d.origem, LIVRO.ORIGENS.map((o) => o.id));
@@ -53,7 +56,8 @@
       if (habilidadePorId(id) && !habilidades.includes(id)) habilidades.push(id);
     }
 
-    const itens = (Array.isArray(d.itens) ? d.itens : []).slice(0, LIMITES.itens).map((i) => {
+    // Itens do Mestre não ocupam o Inventário: aparecem na seção "Itens do Mestre" (vêm das publicações da Mesa).
+    const itens = (Array.isArray(d.itens) ? d.itens : []).filter((i) => !(i && i.mestreId)).slice(0, LIMITES.itens).map((i) => {
       const ref = i && ARSENAL.itemPorId(i.ref) ? i.ref : '';
       const cat = ref ? ARSENAL.itemPorId(ref) : null;
       const pecas = [];
@@ -69,7 +73,7 @@
         pecas: pecas.slice(0, 3),
         equip: !!(cat && cat.tipo === 'protecao' && i.equip),
         ...(i && cat && cat.tipo === 'arma' && i.munTipo && i.munTipo !== cat.municao && tiposDeMunicao(cat).some((m) => m.id === i.munTipo) ? { munTipo: i.munTipo } : {}),
-        ...(i && i.mestreId ? { mestreId: texto(i.mestreId, 40) } : {}), // item publicado pelo Mestre (imagem e texto vêm do Painel)
+        ...(i && i.inicial ? { inicial: true } : {}), // veio do equipamento inicial (pode ser trocado enquanto é rascunho)
       };
     });
 
@@ -92,6 +96,7 @@
       origem,
       origemPericias,
       origemTreino: dentro(d.origemTreino, PERICIA_IDS),
+      origemArma: dentro(d.origemArma, ARMAS_OPERARIO), // Operário: a arma-ferramenta escolhida
       classe: dentro(d.classe, LIVRO.CLASSES.map((c) => c.id)),
       nivel: inteiro(d.nivel, 1, LIMITES.nivelMax, 1),
       atributos,
@@ -113,6 +118,9 @@
         sa: j.sa == null ? null : inteiro(j.sa, 0, 99, 0),
         bi: inteiro(j.bi, 0, 999, 0),
         condicoes,
+        // Usos de benefícios da Origem (1/Descanso Completo etc.): { academico: true, ... }
+        usosOrigem: Object.fromEntries(Object.entries(j.usosOrigem && typeof j.usosOrigem === 'object' ? j.usosOrigem : {})
+          .filter(([k, v]) => /^[a-z-]{1,24}$/.test(k) && v === true)),
       },
     };
   }
@@ -374,6 +382,21 @@
     return lista;
   }
 
+  // "Sobe uma categoria de dado": d4 → d6 → d8 → d10 → d12 (só o primeiro termo de uma fórmula como '1d4').
+  function subirDado(expr) {
+    const ordem = [4, 6, 8, 10, 12];
+    return String(expr).replace(/^(\d+)d(\d+)/, (t, n, f) => { const k = ordem.indexOf(Number(f)); return k < 0 || k === ordem.length - 1 ? t : `${n}d${ordem[k + 1]}`; });
+  }
+
+  // Desgarrado: ao aumentar a BI, recebe PV Temporários = metade da BI atual (arredondada para baixo).
+  // Devolve o texto do aviso ou ''. Não soma com PV Temporários que já existam: vale o maior.
+  function aoAumentarBI(d, biAntes) {
+    if (d.origem !== 'desgarrado' || d.jogo.bi <= biAntes) return '';
+    const ganho = Math.floor(d.jogo.bi / 2);
+    if (ganho > d.jogo.pvTemp) d.jogo.pvTemp = ganho;
+    return `Desgarrado: ${ganho} PV Temporários pela BI ${d.jogo.bi}.`;
+  }
+
   /*
    * Monta o ataque sem rolar nada. fonte = item da Ficha (arma do Arsenal) ou o id de um ataque básico.
    * op = { modo: 'normal'|'cadenciado'|'rajada'|'carregado'|'continuado', acumulo (Lança-Chamas: 0 a 3), arremesso, mirar, vantagem, desvantagem }
@@ -418,6 +441,13 @@
 
     // Dano
     let dados = cat.dano;
+    // Lutador (Origem) e Casca-Grossa (Habilidade): Ataque Desarmado sobe uma categoria de dado (acumulam);
+    // Arma Improvisada só sobe com o Lutador. Não vale para Arremesso (a Improvisada arremessada usa a regra normal da arma).
+    if (basico && basico.id === 'desarmado') {
+      if (d.origem === 'lutador') dados = subirDado(dados);
+      if (d.habilidades.includes('casca-grossa')) dados = subirDado(dados);
+    }
+    if (basico && basico.id === 'improvisada' && d.origem === 'lutador') dados = subirDado(dados);
     if (modo === 'carregado') dados = cat.carregado.dano;
     if (modo === 'cadenciado') dados = somaDados(dados, 2);
     // Chama Contínua do Lança-Chamas: 3d6 e +1d6 cumulativo por ataque seguido, até 6d6.
@@ -434,7 +464,11 @@
     const fase = c.faseBI.fase;
     if (aCorpo && fase === 4) extras.push('1d4');
     // Rajada usa o Dano base da arma, sem somar o Atributo (decisão do dono da mesa).
-    const fixo = cat.mortal || modo === 'rajada' ? 0 : d.atributos[atributo];
+    // Operário: com a arma-ferramenta escolhida, soma 2 × FOR (o FOR adicional não é multiplicado no crítico) e +1 no Ataque.
+    const operario = !!(item && d.origem === 'operario' && d.origemArma && item.ref === d.origemArma && corpo);
+    const fixoBase = cat.mortal || modo === 'rajada' ? 0 : d.atributos[atributo];
+    const fixoSemMult = operario && fixoBase ? d.atributos.FOR : 0;
+    const fixo = fixoBase + fixoSemMult;
     const semDano = !!cat.mortal || !dados;
     const formula = semDano ? '' : [dados, ...extras, ...(fixo ? [String(fixo)] : [])].join('+');
 
@@ -444,6 +478,7 @@
     if (fase === 4) partes.push({ nome: 'BI Fase 4', valor: 3 });
     if (d.habilidades.includes('armeiro') && pecas.length) partes.push({ nome: 'Armeiro', valor: pecas.length });
     if (op.mirar && !corpo) partes.push({ nome: 'Mirar', valor: 2 });
+    if (operario) partes.push({ nome: 'Operário', valor: 1 });
     const bonus = partes.reduce((s, p) => s + p.valor, 0);
 
     const motivosDesv = [];
@@ -452,7 +487,9 @@
     if (cat.desvantagem) motivosDesv.push(cat.nome);
     if (fase === 5) motivosDesv.push('BI Fase 5');
     for (const [id, nome] of Object.entries(DESV_CONDICOES)) if (d.jogo.condicoes.includes(id)) motivosDesv.push(nome);
-    const vant = !!op.vantagem;
+    // Militar: depois de matar um inimigo com arma de fogo, o primeiro Ataque com arma de fogo do turno seguinte tem Vantagem.
+    const militar = d.origem === 'militar' && !corpo && !!(d.jogo.usosOrigem && d.jogo.usosOrigem.militar);
+    const vant = !!op.vantagem || militar;
     const desv = motivosDesv.length > 0;
     const vantagem = vant && !desv ? 'vantagem' : desv && !vant ? 'desvantagem' : 'normal';
     if (d.jogo.condicoes.some((x) => ['atordoado', 'incapacitado', 'desorientado'].includes(x))) avisos.push('Uma Condição da Ficha impede Atacar.');
@@ -467,7 +504,7 @@
       nome: cat.nome, familia: cat.familia, modo, arremesso, proficiente, avisos, disparos, acumulo,
       municaoNome: munVar ? munVar.nome : null,
       pericia: periciaId, partes, bonus,
-      vantagem, motivosDesv, dados, extras, fixo, formula, semDano,
+      vantagem, motivosDesv, dados, extras, fixo, fixoSemMult, formula, semDano, militar, operario,
       crit, mult: cat.mult, explode: !!cat.explode,
       rolaAtaque: modo !== 'rajada' && !cat.mortal,
       salvamento: modo === 'rajada' ? 'Rajada (Ação Completa), Cone de 4,5 m: todos na área, aliados inclusive, fazem Reflexos DT 12. O Dano abaixo é o total: o Mestre aplica a metade em quem passar.' : '',
@@ -492,7 +529,7 @@
     const critSeAcertar = !critico && m.crit < 20 && escolhido >= m.crit;
     return {
       d20, escolhido, total: escolhido + m.bonus, critico, critSeAcertar, dano,
-      danoCritico: dano ? dano.total * m.mult : null,
+      danoCritico: dano ? (dano.total - (m.fixoSemMult || 0)) * m.mult + (m.fixoSemMult || 0) : null,
     };
   }
 
@@ -536,6 +573,7 @@
     d.jogo.pv = null;
     d.jogo.sa = null;
     d.jogo.pvTemp = 0;
+    d.jogo.usosOrigem = {}; // benefícios "1/Descanso Completo" voltam
   }
 
   // Descanso Parcial (30 min): rola Nível dados de Vida (d8 Autodidata, d10 Agente, d12 Operador) e recupera o total em PV.
@@ -596,6 +634,34 @@
     return { itens, moedas: escolha.moedas };
   }
 
+  // Aplica (ou troca) o equipamento inicial no rascunho: tira o da opção anterior e põe o da nova.
+  function aplicarEquipamentoInicial(d, opcao) {
+    const novo = equipamentoInicial(d.classe, opcao);
+    if (!novo) return false;
+    const antigo = d.equipamentoInicial ? equipamentoInicial(d.classe, d.equipamentoInicial) : null;
+    if (d.itens.some((i) => i.inicial)) d.itens = d.itens.filter((i) => !i.inicial);
+    else if (antigo) { // Fichas antigas, sem a marca: tira o primeiro item de mesmo nome de cada item da opção anterior
+      for (const a of antigo.itens) { const k = d.itens.findIndex((i) => i.nome === a.nome); if (k >= 0) d.itens.splice(k, 1); }
+    }
+    d.itens = [...novo.itens.map((i) => ({ ...i, inicial: true })), ...d.itens];
+    d.moedas = Math.min(99, Math.max(0, d.moedas - (antigo ? antigo.moedas : 0)) + novo.moedas);
+    d.equipamentoInicial = opcao;
+    return true;
+  }
+
+  // Nomes dos itens do equipamento inicial escolhido que não estão mais no Inventário.
+  function equipamentoInicialFaltando(d) {
+    const eq = d.equipamentoInicial ? equipamentoInicial(d.classe, d.equipamentoInicial) : null;
+    if (!eq) return [];
+    const restantes = d.itens.map((i) => i.nome);
+    const falta = [];
+    for (const i of eq.itens) {
+      const k = restantes.indexOf(i.nome);
+      if (k >= 0) restantes.splice(k, 1); else falta.push(i.nome);
+    }
+    return falta;
+  }
+
   /* ---------- Subir de Nível (capítulo 1, "Progressão de Personagem"; capítulo 6, "Progressão e Nível") ---------- */
 
   // Maior Nível liberado pela contagem opcional de Missões Completadas.
@@ -616,7 +682,7 @@
   // Foto da Ficha no Nível anterior: é o que a evolução não pode mudar.
   function fotoBase(d) {
     return JSON.parse(JSON.stringify({
-      nivel: d.nivel, origem: d.origem, origemPericias: d.origemPericias, origemTreino: d.origemTreino, classe: d.classe,
+      nivel: d.nivel, origem: d.origem, origemPericias: d.origemPericias, origemTreino: d.origemTreino, origemArma: d.origemArma, classe: d.classe,
       atributos: d.atributos, pericias: d.pericias, habilidades: d.habilidades, treinoExtra: d.treinoExtra,
     }));
   }
@@ -624,7 +690,7 @@
   // Na evolução, Identificação e Nível não são editáveis: volta ao valor da foto (+1 Nível).
   function travarEvolucao(d, base) {
     d.nivel = base.nivel + 1;
-    d.origem = base.origem; d.origemPericias = base.origemPericias.slice(); d.origemTreino = base.origemTreino; d.classe = base.classe;
+    d.origem = base.origem; d.origemPericias = base.origemPericias.slice(); d.origemTreino = base.origemTreino; d.origemArma = base.origemArma; d.classe = base.classe;
     return d;
   }
 
@@ -634,7 +700,7 @@
     if (!base) return erros;
     if (d.nivel !== base.nivel + 1) erros.push(`Uma evolução sobe exatamente 1 Nível (de ${base.nivel} para ${base.nivel + 1}).`);
     if (d.origem !== base.origem || d.classe !== base.classe || d.origemTreino !== base.origemTreino
-      || d.origemPericias.join() !== base.origemPericias.join()) erros.push('Origem e Classe não mudam ao subir de Nível.');
+      || d.origemArma !== base.origemArma || d.origemPericias.join() !== base.origemPericias.join()) erros.push('Origem e Classe não mudam ao subir de Nível.');
     const g = ganhosDoNivel(d.nivel);
     let ganhoAtr = 0;
     for (const id of ATRIBUTO_IDS) {
@@ -751,6 +817,7 @@
         if (!duas[0] || !duas[1]) pendencias.push('Amnésico: escolha duas Perícias.');
         else if (duas[0] === duas[1]) erros.push('Amnésico: as duas Perícias devem ser diferentes.');
       }
+      if (origem.id === 'operario' && !d.origemArma) pendencias.push('Operário: escolha a arma-ferramenta da Origem.');
       if (!d.origemTreino) pendencias.push('Escolha qual Perícia da Origem recebe Treinamento gratuito.');
       else if (!duas.includes(d.origemTreino)) erros.push('O Treinamento gratuito deve ser uma das Perícias da Origem.');
     }
@@ -808,6 +875,15 @@
       }
     }
 
+    // Equipamento inicial (só na criação: evolução e Ficha livre ficam de fora)
+    if (classe && !opcoes.semEquipamentoInicial) {
+      if (!d.equipamentoInicial) pendencias.push('Escolha o equipamento inicial da Classe (Inventário).');
+      else {
+        const falta = equipamentoInicialFaltando(d);
+        if (falta.length) pendencias.push(`Equipamento inicial incompleto: falta ${falta.join(', ')}.`);
+      }
+    }
+
     // Arsenal: Peças compatíveis e em número permitido, carregador, colete e Espaços
     for (const item of d.itens) {
       const cat = catalogo(item);
@@ -834,5 +910,6 @@
     espacosDoItem, capacidadeDaArma, tiposDeMunicao, protecaoEquipada, temProficiencia, armasDaFicha, modosDaArma, montarAtaque, resolverAtaque,
     gastarMunicao, recarregar, descansoCompleto, descansoParcial, usarConsumivel, rolarExpressao, somaDados,
     origemPorId, classePorId, habilidadePorId, periciasGratuitas, outraPericiaDaOrigem,
+    ARMAS_OPERARIO, aplicarEquipamentoInicial, equipamentoInicialFaltando, subirDado, aoAumentarBI,
   };
 });

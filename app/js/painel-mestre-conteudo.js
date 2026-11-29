@@ -60,6 +60,27 @@ function conteudoMestreOfflinePendente() { return envelopeConteudoMestreOffline(
 
 // Caminhos internos ("/api/...") ganham o endereço do servidor atual; links externos ficam como estão.
 function resolverUrl(u) { return typeof u === 'string' && u.startsWith('/') ? estado.base + u : u; }
+// Imagens de itens: reduz para no máximo 640 px no lado maior (WebP/JPEG) antes de enviar.
+// Economiza espaço no servidor e a imagem cabe na tela do celular. Imagem já pequena vai como está.
+const IMAGEM_LADO_MAX = 640;
+async function reduzirImagem(arquivo) {
+  if (!/^image\/(png|jpeg|webp)$/.test(arquivo.type)) return arquivo;
+  let bitmap;
+  try { bitmap = await createImageBitmap(arquivo); } catch { throw new Error('Não foi possível ler esta imagem. Use PNG, JPG ou WebP.'); }
+  const escala = Math.min(1, IMAGEM_LADO_MAX / Math.max(bitmap.width, bitmap.height));
+  if (escala === 1 && arquivo.size <= 200 * 1024) { bitmap.close(); return arquivo; }
+  const tela = document.createElement('canvas');
+  tela.width = Math.max(1, Math.round(bitmap.width * escala));
+  tela.height = Math.max(1, Math.round(bitmap.height * escala));
+  tela.getContext('2d').drawImage(bitmap, 0, 0, tela.width, tela.height);
+  bitmap.close();
+  let blob = await new Promise((ok) => tela.toBlob(ok, 'image/webp', 0.85));
+  if (!blob || blob.type !== 'image/webp') blob = await new Promise((ok) => tela.toBlob(ok, 'image/jpeg', 0.85)); // navegador sem WebP
+  if (!blob) return arquivo;
+  const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+  return new File([blob], arquivo.name.replace(/\.[^.]+$/, '') + '.' + ext, { type: blob.type });
+}
+
 async function enviarArquivoMestre(arquivo) {
   if (!arquivo) throw new Error('Selecione um arquivo.');
   if (arquivo.size > 10 * 1024 * 1024) throw new Error('O arquivo excede o limite de 10 MB.');
@@ -602,25 +623,29 @@ function montarConteudoMestre() {
   const [lid, descItem] = campoConteudo('Descrição', 'item-descricao', 'textarea'); descItem.rows = 3;
   const [lie, efeitoItem] = campoConteudo('Efeito / regra', 'item-efeito', 'textarea'); efeitoItem.rows = 3;
   const [les, espacosItem] = campoConteudo('Espaços no Inventário (0 a 20)', 'item-espacos', 'input', '1'); espacosItem.type = 'number'; espacosItem.min = '0'; espacosItem.max = '20'; espacosItem.step = '1';
-  const [lim, imagemItem] = campoConteudo('Imagem do item (URL)', 'item-imagem');
-  imagemItem.type = 'url'; imagemItem.placeholder = 'https://… ou envie uma imagem';
-  const uploadImagem = elemento('input'); uploadImagem.type = 'file'; uploadImagem.accept = '.png,.jpg,.jpeg,.webp';
-  const enviarImagem = elemento('button', 'Enviar imagem', 'botao pequeno'); enviarImagem.type = 'button';
-  enviarImagem.addEventListener('click', async () => {
-    const arquivo = uploadImagem.files?.[0]; if (!arquivo) { mensagem(msg, 'Selecione uma imagem para enviar.', 'aviso'); return; }
-    enviarImagem.disabled = true; enviarImagem.textContent = 'Enviando…';
-    try { imagemItem.value = await enviarArquivoMestre(arquivo); atualizarPreviewImagemItem(); mensagem(msg, 'Imagem enviada.', 'info'); }
+  const [lim, imagemItem] = campoConteudo('Imagem do item: endereço (URL) ou arquivo do computador', 'item-imagem');
+  // type "text": o envio de arquivo devolve um caminho do servidor (/api/...), que um campo type="url" recusaria.
+  imagemItem.type = 'text'; imagemItem.inputMode = 'url'; imagemItem.placeholder = 'https://… (ou escolha um arquivo abaixo)';
+  const uploadImagem = elemento('input'); uploadImagem.type = 'file'; uploadImagem.accept = '.png,.jpg,.jpeg,.webp'; uploadImagem.id = 'item-imagem-arquivo';
+  let enviandoImagem = false;
+  // Escolher o arquivo já envia (reduzida) e preenche o campo: não precisa de outro botão.
+  uploadImagem.addEventListener('change', async () => {
+    const arquivo = uploadImagem.files?.[0]; if (!arquivo) return;
+    enviandoImagem = true; guardarItemBtn().disabled = true; mensagem(msg, 'Preparando e enviando a imagem…', 'info');
+    try { imagemItem.value = await enviarArquivoMestre(await reduzirImagem(arquivo)); atualizarPreviewImagemItem(); mensagem(msg, 'Imagem enviada (reduzida para até ' + IMAGEM_LADO_MAX + ' px).', 'info'); }
     catch (erro) { mensagem(msg, erro.message, 'erro'); }
-    finally { enviarImagem.disabled = false; enviarImagem.textContent = 'Enviar imagem'; }
+    finally { enviandoImagem = false; guardarItemBtn().disabled = false; uploadImagem.value = ''; }
   });
+  const guardarItemBtn = () => document.getElementById('item-guardar');
   const previewItem = elemento('img'); previewItem.id = 'item-imagem-preview'; previewItem.alt = 'Prévia da imagem do item'; previewItem.hidden = true; previewItem.loading = 'lazy'; previewItem.referrerPolicy = 'no-referrer';
   imagemItem.addEventListener('input', atualizarPreviewImagemItem);
   const publicarItem = elemento('input'); publicarItem.type = 'checkbox'; publicarItem.id = 'item-publicar';
   const labelPublicarItem = elemento('label', 'Compartilhar item com os Jogadores'); labelPublicarItem.prepend(publicarItem);
   const guardarItem = elemento('button', 'Salvar item', 'botao'); guardarItem.type = 'submit'; guardarItem.id = 'item-guardar';
   const cancelarItem = elemento('button', 'Cancelar edição', 'botao pequeno'); cancelarItem.type = 'button'; cancelarItem.id = 'item-cancelar'; cancelarItem.hidden = true; cancelarItem.addEventListener('click', cancelarEdicaoItem);
-  fi.append(li, nomeItem, lic, catItem, lid, descItem, lie, efeitoItem, les, espacosItem, lim, imagemItem, uploadImagem, enviarImagem, previewItem, labelPublicarItem, guardarItem, cancelarItem);
+  fi.append(li, nomeItem, lic, catItem, lid, descItem, lie, efeitoItem, les, espacosItem, lim, imagemItem, uploadImagem, previewItem, labelPublicarItem, guardarItem, cancelarItem);
   fi.addEventListener('submit', e => { e.preventDefault(); if (!nomeItem.value.trim()) return;
+    if (enviandoImagem) { mensagem(msg, 'Aguarde o envio da imagem terminar.', 'aviso'); return; }
     const espacos = Number(espacosItem.value);
     if (!Number.isInteger(espacos) || espacos < 0 || espacos > 20) { mensagem(msg, 'Os Espaços devem ser um número inteiro entre 0 e 20.', 'aviso'); espacosItem.focus(); return; }
     const dados = { nome: nomeItem.value.trim(), categoria: catItem.value, descricao: descItem.value, efeito: efeitoItem.value, espacos, imagemUrl: imagemItem.value.trim(), visivel: publicarItem.checked };
@@ -645,7 +670,7 @@ function liberarImagensPublicasMesa() {
   urlsImagemPublicaMesa.clear();
 }
 async function carregarDocumentosPublicos() {
-  if (!estado.mesaId || estado.modo !== 'local' || estado.mesaAtual?.papel !== 'jogador' || carregandoDocumentosPublicos) return;
+  if (!estado.mesaId || estado.modo !== 'local' || estado.mesaAtual?.papel !== 'jogador' || estado.mesaAtual?.status !== 'aprovado' || carregandoDocumentosPublicos) return; // jogador pendente ainda não acessa as publicações
   carregandoDocumentosPublicos = true;
   try {
     const r = await buscar(estado.base + '/api/mesas/' + encodeURIComponent(estado.mesaId) + '/publicacoes', {

@@ -55,7 +55,7 @@ c = R.calcular(R.normalizar({ classe: 'operador', jogo: { pv: 0 } }));
 confere('0 PV = Desacordado', c.desacordado === true);
 
 // Validação de criação
-let v = R.validar(base({ atributos: { FOR: 1, AGI: 3, VIG: 2, AST: 1 }, pericias: { furtividade: 1, reflexos: 1, percepcao: 1, luta: 1 }, habilidades: ['rolamento'] }), { limiteNivel: 1 });
+let v = R.validar(base({ atributos: { FOR: 1, AGI: 3, VIG: 2, AST: 1 }, pericias: { furtividade: 1, reflexos: 1, percepcao: 1, luta: 1 }, habilidades: ['rolamento'], equipamentoInicial: 'A', itens: R.equipamentoInicial('agente', 'A').itens }), { limiteNivel: 1 });
 confere('Agente completo e correto: sem erros nem pendências', v.erros.length === 0 && v.pendencias.length === 0, JSON.stringify(v));
 v = R.validar(base({ atributos: { FOR: 3, AGI: 3, VIG: 3, AST: 1 } }));
 confere('Atributos acima do total: erro', v.erros.some((e) => e.includes('Atributos demais')));
@@ -70,6 +70,7 @@ confere('Pontos de Perícia demais: erro (5 > 4)', v.erros.some((e) => e.include
 v = R.validar(base({ atributos: { FOR: 1, AGI: 3, VIG: 2, AST: 1 }, pericias: { medicina: 1, furtividade: 1, reflexos: 1, percepcao: 1 } }));
 confere('Perícia fora da lista da Classe: erro (Medicina para Agente)', v.erros.some((e) => e.includes('Medicina')));
 v = R.validar(R.normalizar({ nome: 'Leon', origem: 'militar', origemTreino: 'percepcao', classe: 'agente', atributos: { FOR: 1, AGI: 3, VIG: 2, AST: 1 }, pericias: { pontaria: 1, furtividade: 1, reflexos: 1, luta: 1 }, habilidades: ['rolamento'] }));
+v = R.validar(R.normalizar({ nome: 'Leon', origem: 'militar', origemTreino: 'percepcao', classe: 'agente', atributos: { FOR: 1, AGI: 3, VIG: 2, AST: 1 }, pericias: { pontaria: 1, furtividade: 1, reflexos: 1, luta: 1 }, habilidades: ['rolamento'] }), { semEquipamentoInicial: true });
 confere('A outra Perícia da Origem entra na lista (Militar: Pontaria)', v.erros.length === 0 && v.pendencias.length === 0, JSON.stringify(v));
 
 // Habilidades: vagas e pré-requisitos
@@ -149,7 +150,46 @@ confere('Ajuste: Habilidades dentro das vagas do Nível 4 (2 Básicas, 1 Avança
 dAj.classe = 'operador'; R.ajustarAosLimites(dAj);
 confere('Ajuste: trocar a Classe remove Habilidades da outra Classe', dAj.habilidades.length === 0);
 const dMestre = R.normalizar({ itens: [{ nome: 'Chave do Porão', espacos: 1, nota: 'x', mestreId: 'abc123' }, { nome: 'Faca', ref: 'faca' }] });
-confere('Item do Mestre guarda mestreId; item do livro não ganha o campo', dMestre.itens[0].mestreId === 'abc123' && !('mestreId' in dMestre.itens[1]));
+confere('Itens do Mestre não entram no Inventário da Ficha (ficam na seção própria)', dMestre.itens.length === 1 && dMestre.itens[0].ref === 'faca');
+
+// v0.12: equipamento inicial editável no rascunho
+const dEq = R.normalizar({ nome: 'Eq', classe: 'agente' });
+confere('Sem equipamento inicial: pendência', R.validar(dEq).pendencias.some((p) => /equipamento inicial/i.test(p)));
+R.aplicarEquipamentoInicial(dEq, 'A');
+confere('Equipamento A aplicado e marcado como inicial', dEq.itens.length === 4 && dEq.itens.every((i) => i.inicial) && dEq.equipamentoInicial === 'A');
+confere('Equipamento inicial completo: sem pendência dele', !R.validar(dEq).pendencias.some((p) => /equipamento inicial/i.test(p)));
+dEq.itens.push({ nome: 'Faca', espacos: 1, nota: '', ref: 'faca', mun: 0, pecas: [], equip: false });
+R.aplicarEquipamentoInicial(dEq, 'B');
+confere('Trocar A por B tira o A, põe o B e mantém o item extra', !dEq.itens.some((i) => i.nome === 'Sentinel Nine') && dEq.itens.some((i) => i.ref === 'faca') && dEq.equipamentoInicial === 'B', JSON.stringify(dEq.itens.map((i) => i.nome)));
+const semUm = R.equipamentoInicial('agente', 'B').itens[2].nome;
+dEq.itens = dEq.itens.filter((i) => i.nome !== semUm);
+confere('Remover item do equipamento inicial: pendência com o nome', R.validar(dEq).pendencias.some((p) => p.includes(semUm)));
+confere('Evolução não exige o equipamento inicial', !R.validar(dEq, { semEquipamentoInicial: true }).pendencias.some((p) => /equipamento inicial/i.test(p)));
+
+// v0.12: benefícios de Origem
+const dOp = R.normalizar({ nome: 'Op', origem: 'operario', origemArma: 'machado', classe: 'agente', atributos: { FOR: 3, AGI: 1, VIG: 2, AST: 1 },
+  itens: [{ nome: 'Machado', ref: 'machado' }, { nome: 'Martelo', ref: 'martelo' }] });
+const cOp = R.calcular(dOp);
+const mMachado = R.montarAtaque(dOp, cOp, dOp.itens[0]);
+const mMartelo = R.montarAtaque(dOp, cOp, dOp.itens[1]);
+confere('Operário: +1 no Ataque e 2×FOR no Dano só com a arma escolhida', mMachado.bonus === mMartelo.bonus + 1 && mMachado.fixo === 6 && mMartelo.fixo === 3 && /\+6$/.test(mMachado.formula), JSON.stringify([mMachado.formula, mMartelo.formula]));
+const crit = R.resolverAtaque(mMachado, () => 0.99);
+confere('Operário: o FOR adicional não é multiplicado no crítico', crit.danoCritico === (crit.dano.total - 3) * mMachado.mult + 3, JSON.stringify(crit));
+confere('Operário sem arma escolhida: pendência', R.validar(R.normalizar({ nome: 'Op', origem: 'operario', classe: 'agente' })).pendencias.some((p) => /Operário/.test(p)));
+confere('origemArma inválida é descartada', R.normalizar({ origemArma: 'sentinel-nine' }).origemArma === '');
+const dLut = R.normalizar({ nome: 'L', origem: 'lutador', classe: 'operador', habilidades: [] });
+confere('Lutador: Desarmado 1d4 → 1d6 e Improvisada 1d6 → 1d8', R.montarAtaque(dLut, R.calcular(dLut), 'desarmado').dados === '1d6' && R.montarAtaque(dLut, R.calcular(dLut), 'improvisada').dados === '1d8');
+const dCasca = R.normalizar({ nome: 'L', origem: 'lutador', classe: 'operador', nivel: 4, habilidades: ['casca-grossa'] });
+confere('Lutador + Casca-Grossa acumulam no Desarmado (1d4 → 1d8)', R.montarAtaque(dCasca, R.calcular(dCasca), 'desarmado').dados === '1d8');
+const dDesg = R.normalizar({ nome: 'D', origem: 'desgarrado', classe: 'agente' });
+dDesg.jogo.bi = 5;
+confere('Desgarrado: BI 5 dá 2 PV Temporários; BI menor não dá', R.aoAumentarBI(dDesg, 4) !== '' && dDesg.jogo.pvTemp === 2 && R.aoAumentarBI(dDesg, 6) === '');
+dDesg.jogo.usosOrigem = { criminoso: true };
+R.descansoCompleto(dDesg);
+confere('Descanso Completo devolve os usos 1/Descanso das Origens', Object.keys(dDesg.jogo.usosOrigem).length === 0);
+const dMil = R.normalizar({ nome: 'M', origem: 'militar', classe: 'agente', itens: [{ nome: 'Sentinel Nine', ref: 'sentinel-nine', mun: 15 }] });
+dMil.jogo.usosOrigem = { militar: true };
+confere('Militar: marcou abate, o ataque com arma de fogo ganha Vantagem', R.montarAtaque(dMil, R.calcular(dMil), dMil.itens[0]).vantagem === 'vantagem');
 
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTUDO OK');
 process.exit(falhas ? 1 : 0);

@@ -11,7 +11,8 @@ let invSeletorAberto = false;
 let invCategoria = '';
 let invBusca = '';
 let invBalao = null;         // balão aberto: 'i<idx>' (item), 'm<grupo>' (munição) ou 'moedas'
-let invExame = null;         // índice do item sendo examinado (Itens especiais)
+let invMestre = null;        // id do item do Mestre com o balão aberto (seção "Itens do Mestre")
+let invExame = null;         // id do item do Mestre aberto em tamanho maior (imagem + texto)
 
 // Itens personalizados que o Mestre publicou (Painel do Mestre): [{ id, nome, categoria, descricao, efeito, espacos? }].
 // Quem carrega a lista (painel-mestre-conteudo) preenche esta variável; sem Painel, fica vazia.
@@ -21,6 +22,7 @@ const itensPersonalizadosDaMesa = () => (fichasOffline ? [] : itensPersonalizado
 // Busca os itens que o Mestre publicou (rota de publicações da Mesa). Chamado ao abrir a Ficha e a cada evento da Mesa.
 async function carregarItensDaMesa() {
   if (fichasOffline || estado.modo !== 'local' || !estado.mesaId || !estado.token) return;
+  if (estado.mesaAtual && estado.mesaAtual.papel === 'jogador' && estado.mesaAtual.status !== 'aprovado') return;
   const mesaId = estado.mesaId;
   try {
     const r = await buscar(estado.base + '/api/mesas/' + encodeURIComponent(mesaId) + '/publicacoes', {
@@ -96,13 +98,6 @@ function categoriasDoSeletor(d, livres) {
   };
   cats.push({ id: 'municao', nome: 'Munição', entradas: municoes });
   cats.push({ id: 'moedas', nome: 'Moedas Antigas', entradas: [moeda(1), moeda(3)] });
-  const extras = itensPersonalizadosDaMesa();
-  if (extras.length) {
-    cats.push({ id: 'mestre', nome: 'Do Mestre', entradas: extras.map((i) => ({
-      chave: 'mestre-' + i.id, nome: i.nome, detalhe: i.categoria || '', espacos: Math.max(0, Number(i.espacos ?? 1) || 0),
-      aoEscolher: () => d.itens.push({ mestreId: String(i.id), nome: i.nome, espacos: Math.max(0, Number(i.espacos ?? 1) || 0), nota: [i.efeito, i.descricao].filter(Boolean).join(' — ').slice(0, 200), ref: '', mun: 0, pecas: [], equip: false, mestreId: String(i.id) }),
-    })) });
-  }
   if (fichasOffline) {
     cats.push({ id: 'livre', nome: 'Item livre', entradas: [{
       chave: 'livre', nome: 'Item livre (você define nome e Espaços)', detalhe: '', espacos: 0,
@@ -161,8 +156,7 @@ const TEXTO_MUNICAO = {
 };
 const TEXTO_MOEDAS = 'Moeda estranha encontrada em áreas afetadas pelos incidentes: tesouro físico usado em mecanismos, Armários e Gaiolas e para comprar equipamento. Até 3 por Espaço.';
 
-// Itens que o Mestre publicou (imagem e texto vêm do Painel); sem Painel, só a nota do item.
-const definicaoDoMestre = (item) => (item.mestreId ? itensPersonalizadosMesa.find((x) => String(x.id) === item.mestreId) || null : null);
+const textosDoItemMestre = (def) => [def.categoria, def.descricao, def.efeito].filter(Boolean);
 
 function descricaoDoItem(item) {
   const cat = ARSENAL.itemPorId(item.ref);
@@ -178,8 +172,6 @@ function descricaoDoItem(item) {
     } else if (cat.efeito) linhas.push(cat.efeito);
     return linhas;
   }
-  const def = definicaoDoMestre(item);
-  if (def) return [def.categoria, def.descricao, def.efeito].filter(Boolean);
   return [item.nota || 'Item sem descrição.'];
 }
 
@@ -241,20 +233,21 @@ function balaoDoInventario(d, blocos) {
     ...corpo);
 }
 
-// Põe o balão logo abaixo do bloco tocado, sem sair da largura da grade.
+// Põe o balão logo abaixo do bloco tocado, sem sair da largura da grade (Inventário e Itens do Mestre).
 function posicionarBalao() {
   requestAnimationFrame(() => {
-    const raiz = document.querySelector('.inventario-espacos');
-    const balao = raiz && raiz.querySelector('.balao');
-    const ancora = raiz && raiz.querySelector('[data-ancora]');
-    if (!balao || !ancora) return;
-    const r = raiz.getBoundingClientRect();
-    const a = ancora.getBoundingClientRect();
-    const largura = balao.offsetWidth;
-    const esquerda = Math.max(0, Math.min(a.left - r.left, r.width - largura));
-    balao.style.top = (a.bottom - r.top + 6) + 'px';
-    balao.style.left = esquerda + 'px';
-    balao.style.setProperty('--seta', Math.max(8, Math.min(largura - 24, a.left - r.left + a.width / 2 - esquerda - 6)) + 'px');
+    document.querySelectorAll('.inventario-espacos').forEach((raiz) => {
+      const balao = raiz.querySelector('.balao');
+      const ancora = raiz.querySelector('[data-ancora]');
+      if (!balao || !ancora) return;
+      const r = raiz.getBoundingClientRect();
+      const a = ancora.getBoundingClientRect();
+      const largura = balao.offsetWidth;
+      const esquerda = Math.max(0, Math.min(a.left - r.left, r.width - largura));
+      balao.style.top = (a.bottom - r.top + 6) + 'px';
+      balao.style.left = esquerda + 'px';
+      balao.style.setProperty('--seta', Math.max(8, Math.min(largura - 24, a.left - r.left + a.width / 2 - esquerda - 6)) + 'px');
+    });
   });
 }
 
@@ -308,9 +301,6 @@ function painelEspacos(d) {
   const detalhe = itemAberto
     ? (itemAberto.ref
       ? linhaItemArsenal(itemAberto, invSelecionado, () => remover(invSelecionado))
-      : itemAberto.mestreId
-      ? h('div', { class: 'item-linha' }, h('strong', {}, itemAberto.nome), h('span', { class: 'dica' }, 'Item do Mestre'),
-        h('button', { type: 'button', class: 'botao pequeno perigo', onclick: () => remover(invSelecionado), 'aria-label': 'Remover item' }, '✕'))
       : h('div', { class: 'item-linha' },
         h('input', { class: 'item-nome', type: 'text', placeholder: 'Nome do item', value: itemAberto.nome, maxlength: '60',
           oninput: (e) => { itemAberto.nome = e.target.value; agendarSalvarFicha(); } }),
@@ -318,7 +308,8 @@ function painelEspacos(d) {
           onchange: (e) => { itemAberto.espacos = Math.max(0, Number(e.target.value) || 0); mudouArsenal(); } }),
         h('input', { class: 'item-nota', type: 'text', placeholder: 'Nota', value: itemAberto.nota, maxlength: '200',
           oninput: (e) => { itemAberto.nota = e.target.value; agendarSalvarFicha(); } }),
-        h('button', { type: 'button', class: 'botao pequeno perigo', onclick: () => remover(invSelecionado), 'aria-label': 'Remover item' }, '✕')))
+        botaoLixeira('Remover item', () => remover(invSelecionado), `Remover "${itemAberto.nome || 'item'}" do Inventário?`),
+        h('button', { type: 'button', class: 'botao pequeno', onclick: () => { invSelecionado = null; redesenhar(); } }, 'Fechar')))
     : null;
 
   if (invBalao) posicionarBalao();
@@ -335,27 +326,43 @@ function painelEspacos(d) {
     detalhe);
 }
 
-/* ---------- Itens especiais: itens do Mestre e itens livres, com "Examinar" ---------- */
+/* ---------- Itens do Mestre: blocos como os do Inventário, sem botão de adicionar ---------- */
 
-function painelItensEspeciais(d) {
-  const lista = d.itens.map((item, idx) => ({ item, idx })).filter((x) => !x.item.ref);
-  const aberto = invExame != null ? d.itens[invExame] : null;
-  return h('div', { class: 'itens-especiais' },
-    lista.length
-      ? h('ul', { class: 'lista-especiais' }, ...lista.map(({ item, idx }) => h('li', {},
-          h('span', {}, item.nome || 'Item sem nome'),
-          h('button', { type: 'button', class: 'botao pequeno', onclick: () => { invExame = idx; redesenhar(); } }, 'Examinar'))))
-      : h('p', { class: 'dica' }, 'Nenhum item especial. Os itens que o Mestre publicar (e itens livres) aparecem aqui.'),
-    aberto ? janelaDeExame(aberto) : null);
+// Os itens que o Mestre publica na Mesa aparecem aqui sozinhos (não ocupam Espaços do Inventário).
+// Toque no bloco: balão com a descrição e a imagem reduzida; toque na imagem: tamanho maior.
+function painelItensDoMestre() {
+  const lista = itensPersonalizadosDaMesa();
+  if (!lista.length) return null;
+  const aberto = lista.find((i) => String(i.id) === invMestre) || null;
+  const blocos = lista.map((i) => {
+    const sel = String(i.id) === invMestre;
+    return h('button', { type: 'button', class: 'bloco bloco-mestre' + (sel ? ' selecionado' : ''), title: i.nome,
+      'data-ancora': sel ? '1' : null,
+      onclick: () => { invMestre = sel ? null : String(i.id); redesenhar(); } },
+      h('span', { class: 'bloco-nome' }, i.nome), i.categoria ? h('span', { class: 'bloco-sub' }, i.categoria) : null);
+  });
+  let balao = null;
+  if (aberto) {
+    balao = h('div', { class: 'balao', role: 'dialog', 'aria-label': aberto.nome },
+      h('div', { class: 'balao-topo' }, h('strong', {}, aberto.nome),
+        h('button', { type: 'button', class: 'botao pequeno', 'aria-label': 'Fechar', onclick: () => { invMestre = null; redesenhar(); } }, '✕')),
+      aberto.imagemUrl ? h('button', { type: 'button', class: 'miniatura', title: 'Ver em tamanho maior', onclick: () => { invExame = String(aberto.id); redesenhar(); } },
+        imagemDoMestre(String(aberto.imagemUrl), aberto.nome, 'balao-imagem')) : null,
+      ...textosDoItemMestre(aberto).map((t) => h('p', {}, t)));
+    posicionarBalao();
+  }
+  const examinado = lista.find((i) => String(i.id) === invExame) || null;
+  return h('div', { id: 'itens-do-mestre' },
+    h('h3', {}, `Itens do Mestre (${lista.length})`),
+    h('div', { class: 'inventario-espacos' }, h('div', { class: 'grade-espacos' }, ...blocos), balao),
+    examinado ? janelaDeExame(examinado) : null);
 }
 
-function janelaDeExame(item) {
-  const def = definicaoDoMestre(item);
+function janelaDeExame(def) {
   const fechar = () => { invExame = null; redesenhar(); };
-  const url = def && def.imagemUrl ? String(def.imagemUrl) : '';
   return h('div', { class: 'exame-fundo', onclick: (e) => { if (e.target === e.currentTarget) fechar(); } },
-    h('div', { class: 'exame', role: 'dialog', 'aria-label': 'Examinar ' + item.nome },
-      h('div', { class: 'balao-topo' }, h('strong', {}, item.nome), h('button', { type: 'button', class: 'botao pequeno', onclick: fechar }, 'Fechar')),
-      url ? imagemDoMestre(url, item.nome, 'exame-imagem') : null,
-      ...descricaoDoItem(item).map((t) => h('p', {}, t)),));
+    h('div', { class: 'exame', role: 'dialog', 'aria-label': 'Examinar ' + def.nome },
+      h('div', { class: 'balao-topo' }, h('strong', {}, def.nome), h('button', { type: 'button', class: 'botao pequeno', onclick: fechar }, 'Fechar')),
+      def.imagemUrl ? imagemDoMestre(String(def.imagemUrl), def.nome, 'exame-imagem') : null,
+      ...textosDoItemMestre(def).map((t) => h('p', {}, t))));
 }

@@ -2,7 +2,9 @@
 
 Aplicativo (PWA) para jogar **Ameaça Biológica RPG**: fichas de personagem, Painel do Mestre e Mesas, tudo ligado por um servidor local no computador do Mestre. Gratuito, sem internet e sem bibliotecas externas.
 
-> **Etapa atual (v0.7):** **Subir de Nível** (a Ficha Ativa gera um rascunho de Nível +1; quando o Mestre aprova, ele substitui a antiga), **Duplicar**, **Exportar/Importar Ficha** em arquivo `.json` e **Fichas Offline** (guardadas só no aparelho, sem servidor, Mesa ou aprovação; até 30).
+> **Etapa atual (v0.12):** ajustes pedidos após o teste da v0.11: Origens com efeito real (Operário escolhe a arma-ferramenta, Lutador, Desgarrado, usos 1/Descanso, botões de SA), equipamento inicial editável no rascunho, avisos abaixo dos botões e limpos ao enviar, lixeira no lugar do ✕, resumo (Nível/Classe/Origem) no pedido do Mestre, imagens de itens reduzidas a 640 px, "Itens do Mestre" em blocos na Ficha, Ficha enxuta (Resumo no topo, Ataques com seletor de arma, seções recolhidas, sem Perícias Passivas), **modo Manual/Auto**, barra superior com folga para o entalhe da câmera, marcador da barra inferior acompanha a rolagem e **Exportar PDF** da Ficha Ativa. As Fichas Offline foram removidas: a Ficha só existe dentro de uma Mesa; depois de aprovada, dá para exportar em PDF (somente leitura) e, para jogar sem aparelhos, há a ficha imprimível nas últimas páginas do Arquivo do Jogador.
+>
+> **Antes (v0.7):** **Subir de Nível** (a Ficha Ativa gera um rascunho de Nível +1; quando o Mestre aprova, ele substitui a antiga), **Duplicar**, **Exportar/Importar Ficha** em arquivo `.json` e **Fichas Offline** (guardadas só no aparelho, sem servidor, Mesa ou aprovação; até 30).
 >
 > **Antes (v0.6):** nova **identidade visual "Dossiê"** (papel escuro, vermelho-carimbo, números em fonte de máquina de escrever, carimbos), **Ficha compacta** (Perícias em seletor de 3 botões, Atributos alinhados) e **telas largas** (Ficha e Laboratório em 2 colunas no PC). O tema fica em `app/css/tema-dossie.css`.
 >

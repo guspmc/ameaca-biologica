@@ -4,6 +4,7 @@
  * Sobe um servidor em porta isolada, cria uma Mesa e testa o ciclo completo.
  */
 
+const R = require('../app/js/regras.js');
 const http = require('http');
 const fs = require('fs');
 const os = require('os');
@@ -131,6 +132,7 @@ function req(metodo, caminho, corpo, token) {
       pericias: { furtividade: 1, reflexos: 1, percepcao: 1, luta: 1 },
       habilidades: ['rolamento'],
       equipamentoInicial: 'A',
+      itens: R.equipamentoInicial('agente', 'A').itens,
     };
     const rSalvar = await req('PUT', `/api/mesas/${mesaId}/fichas/${fichaId}`, dadosValidos, tokAna);
     confere('Salvar rascunho (200)', rSalvar.status === 200, JSON.stringify(rSalvar.corpo));

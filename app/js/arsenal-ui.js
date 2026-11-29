@@ -23,6 +23,22 @@ function mudouArsenal(aviso = '') {
 }
 
 const sinal = (n) => (n >= 0 ? '+' : '') + n;
+
+// Ícone de lixeira (SVG montado por código, sem innerHTML). Remover = lixeira; o "✕" fica só para fechar janelas.
+function iconeLixeira() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '18'); svg.setAttribute('height', '18'); svg.setAttribute('aria-hidden', 'true');
+  const caminho = document.createElementNS(ns, 'path');
+  caminho.setAttribute('d', 'M9 3h6l1 2h4v2H4V5h4l1-2zM6 9h12l-1 12H7L6 9zm4 2v8h2v-8h-2zm4 0v8h2v-8h-2z');
+  caminho.setAttribute('fill', 'currentColor');
+  svg.append(caminho);
+  return svg;
+}
+function botaoLixeira(rotulo, aoConfirmar, pergunta) {
+  return h('button', { type: 'button', class: 'botao pequeno perigo lixeira', title: rotulo, 'aria-label': rotulo,
+    onclick: () => { if (!pergunta || confirm(pergunta)) aoConfirmar(); } }, iconeLixeira());
+}
 const textoCrit = (m) => (m.crit < 20 ? `${m.crit}–20` : '20') + ` ×${m.mult}`;
 
 /* ---------- Inventário ---------- */
@@ -55,8 +71,7 @@ function linhaItemArsenal(item, idx, remover) {
         h('span', { class: 'dica' }, `Peças Extras (${instaladas.length}/${cat.pecas}):`),
         ...instaladas.map((p) => h('div', { class: 'peca-linha' },
           h('span', {}, h('strong', {}, p.nome), ' · ', p.efeito),
-          h('button', { type: 'button', class: 'botao pequeno perigo', 'aria-label': 'Remover Peça',
-            onclick: () => { item.pecas = item.pecas.filter((x) => x !== p.id); mudouArsenal(); } }, '✕'))),
+          botaoLixeira('Remover Peça', () => { item.pecas = item.pecas.filter((x) => x !== p.id); mudouArsenal(); }, `Remover a Peça "${p.nome}"?`))),
         instaladas.length < cat.pecas && livres.length
           ? h('select', { class: 'sel-peca', 'aria-label': 'Instalar Peça Extra',
               onchange: (e) => { if (e.target.value) { item.pecas.push(e.target.value); mudouArsenal(); } } },
@@ -91,10 +106,11 @@ function linhaItemArsenal(item, idx, remover) {
     h('div', { class: 'item-topo' },
       h('strong', {}, item.nome),
       h('span', { class: 'etiqueta' }, `${esp} Esp.`),
-      h('button', { type: 'button', class: 'botao pequeno perigo', onclick: remover, 'aria-label': 'Remover item' }, '✕')),
+      botaoLixeira('Remover item', remover, `Remover "${item.nome}" do Inventário?`)),
     ...partes,
     h('input', { class: 'item-nota', type: 'text', placeholder: 'Nota', value: item.nota, maxlength: '200',
-      oninput: (e) => { item.nota = e.target.value; agendarSalvarFicha(); } }));
+      oninput: (e) => { item.nota = e.target.value; agendarSalvarFicha(); } }),
+    h('button', { type: 'button', class: 'botao pequeno', onclick: () => { invSelecionado = null; redesenhar(); } }, 'Fechar'));
 }
 
 // Usa um consumível: Manual pergunta o resultado rolado na mesa; Automático rola sozinho.
@@ -102,7 +118,7 @@ function usarItem(idx) {
   const d = fichaAtual.dados;
   const cat = ARSENAL.itemPorId(d.itens[idx].ref);
   const manual = {};
-  if (modoRolagem !== 'automatico') {
+  if (!modoAuto()) {
     for (const [chave, expr] of [['cura', cat.cura], ['bi', cat.bi], ['pvTemp', cat.pvTemp]]) {
       if (!expr) continue;
       const r = window.prompt(`${cat.nome}: role ${expr} e informe o resultado.`, '');
@@ -120,15 +136,37 @@ const avisoDoArsenal = () => (avisoArsenal ? h('div', { class: 'mensagem aviso' 
 
 /* ---------- Combate: ataques ---------- */
 
+// Arma escolhida em cada campo (chave do ataque). Trocar de arma é decisão de jogo: o Jogador escolhe no seletor.
+const armaEscolhida = { corpo: '', distancia: '' };
+const NOME_BASICO = { desarmado: 'Ataque Desarmado', improvisada: 'Arma Improvisada' };
+
 function painelAtaques(d) {
-  const fontes = [
-    ...REGRAS.armasDaFicha(d).map((a) => ({ chave: 'i' + a.idx, item: a.item, cat: a.cat })),
-    { chave: 'b-desarmado', basico: 'desarmado' },
-    { chave: 'b-improvisada', basico: 'improvisada' },
-  ];
+  const armas = REGRAS.armasDaFicha(d).map((a) => ({ chave: 'i' + a.idx, item: a.item, cat: a.cat }));
+  const corpo = [...armas.filter((f) => f.cat.familia === 'corpo'),
+    { chave: 'b-desarmado', basico: 'desarmado' }, { chave: 'b-improvisada', basico: 'improvisada' }];
+  const distancia = armas.filter((f) => f.cat.familia !== 'corpo');
+
+  // Nome no seletor; repetidos ganham número (Faca 1, Faca 2).
+  const nomeDe = (f, lista) => {
+    const nome = f.basico ? NOME_BASICO[f.basico] : f.item.nome;
+    const iguais = lista.filter((x) => !x.basico && !f.basico && x.item.nome === nome);
+    return iguais.length > 1 ? `${nome} ${iguais.indexOf(f) + 1}` : nome;
+  };
+  const campo = (id, titulo, lista) => {
+    if (!lista.length) return h('p', { class: 'dica' }, `${titulo}: nenhuma arma no Inventário.`);
+    let atual = lista.find((f) => f.chave === armaEscolhida[id]);
+    if (!atual) { atual = lista[0]; armaEscolhida[id] = atual.chave; }
+    return h('div', { class: 'campo-ataque', id: 'ataque-' + id },
+      h('div', { class: 'campo-ataque-topo' },
+        h('h4', {}, titulo),
+        lista.length > 1 ? h('select', { class: 'sel-arma', id: 'arma-' + id, 'aria-label': 'Arma de ' + titulo,
+          onchange: (e) => { armaEscolhida[id] = e.target.value; redesenhar(); } },
+          ...lista.map((f) => h('option', { value: f.chave, selected: f.chave === atual.chave }, nomeDe(f, lista)))) : null),
+      cartaoAtaque(d, atual));
+  };
   return h('div', { class: 'ataques-bloco' },
-    h('div', { class: 'ataques' }, fontes.map((f) => cartaoAtaque(d, f))),
-    recolher('manobras', 'Manobras de SA', painelManobras(d), true));
+    h('div', { class: 'ataques' }, campo('corpo', 'Corpo a Corpo', corpo), campo('distancia', 'À Distância', distancia)),
+    recolher('manobras', 'Manobras de SA', painelManobras(d), false));
 }
 
 /* ---------- Combate: Manobras que usam SA (capítulo 4: "SA e Esforço", "Ações e Manobras Universais") ---------- */
@@ -158,7 +196,7 @@ function painelManobras(d) {
     ...MANOBRAS_SA.map((m) => h('div', { class: 'manobra' },
       h('div', {}, h('strong', {}, m.nome), h('span', { class: 'etiqueta' }, `${m.custo} SA`), h('span', { class: 'dica' }, m.texto)),
       m.semBotao ? null : h('button', { type: 'button', class: 'botao pequeno', disabled: calc.sa < m.custo,
-        onclick: () => gastarSA(m.custo, m.nome) }, `Gastar ${m.custo} SA`))),
+        onclick: () => gastarSA(m.custo, m.nome) }, `−${m.custo} SA`))),
     linhas.length ? h('div', { class: 'resultado-rolagem' }, ...linhas.map((l) => h('div', {}, l))) : null);
 }
 
@@ -185,12 +223,15 @@ function cartaoAtaque(d, f) {
   const temMiraLaser = pecas.some((p) => p.id === 'mira-laser');
   const cap = f.item ? REGRAS.capacidadeDaArma(f.item) : 0;
 
-  const botoesModo = modos.map((md, k) => {
+  // Modo Manual: os dados são físicos. Só armas de fogo mantêm "Atacar", para descontar a munição.
+  const semAtacar = !modoAuto() && (!f.item || cat.familia === 'corpo');
+  const botoesModo = (semAtacar ? [] : modos).map((md, k) => {
     const mm = montar(md.id);
     const principal = k === 0;
     const extra = md.id === 'continuado' ? ` (${mm.dados})` : mm.consumo > 1 && md.id !== 'normal' ? ` (−${mm.consumo})` : '';
-    const rotulo = md.id === 'normal' && mm.disparos > 1 ? `Atacar (${mm.disparos} virotes)` : (mm.semMunicao ? `${md.rotulo}: sem munição` : md.rotulo + extra);
-    return h('button', { type: 'button', class: 'botao' + (principal ? ' primario' : ''), disabled: mm.semMunicao,
+    const nomeModo = md.rotulo.replace('Disparo ', '');
+    const rotulo = md.id === 'normal' && mm.disparos > 1 ? `Atacar (${mm.disparos} virotes)` : (mm.semMunicao ? `${nomeModo}: sem munição` : nomeModo + extra);
+    return h('button', { type: 'button', class: 'botao pequeno' + (principal ? ' primario' : ''), disabled: mm.semMunicao,
       onclick: () => atacar(d, f, mm, op) }, rotulo);
   });
   const dicasModos = modos.filter((md) => md.id !== 'normal').map((md) => {
@@ -255,13 +296,13 @@ function botaoRecarregar(d, f, cap) {
   if (!f.item || !cat || cat.pente == null || !cat.municao) return null;
   const reservaTotal = REGRAS.tiposDeMunicao(cat).reduce((s, t) => s + (d.municoes[t.id] || 0), 0);
   const cheio = f.item.mun >= cap;
-  return h('button', { type: 'button', class: 'botao recarregar', disabled: cheio || reservaTotal === 0,
+  return h('button', { type: 'button', class: 'botao pequeno recarregar', disabled: cheio || reservaTotal === 0,
     title: cheio ? 'O carregador já está cheio.' : reservaTotal === 0 ? 'Sem munição na reserva do Inventário.' : '',
     onclick: () => {
       const op = opcoesDeMunicao(d, f.item);
       if (op.length > 1) { escolhaRecarga[f.chave] = true; redesenhar(); }
       else recarregarCom(d, f, op.length ? op[0].id : undefined);
-    } }, `Recarregar (reserva ${reservaTotal})`);
+    } }, `Recarregar (${reservaTotal})`);
 }
 
 function painelEscolhaMunicao(d, f) {
@@ -300,11 +341,12 @@ function atacar(d, f, m, op) {
   }
   if (mirou && !miraLaser) d.jogo.sa = calc.sa - 1;
   if (f.item && m.consumo) REGRAS.gastarMunicao(f.item, m.consumo);
+  if (m.militar) delete d.jogo.usosOrigem.militar; // a Vantagem do Militar vale para um Ataque
 
   const linhas = [];
   const vant = m.vantagem === 'vantagem' ? ' (Vantagem)' : m.vantagem === 'desvantagem' ? ' (Desvantagem)' : '';
   if (m.modo !== 'normal') linhas.push(`${ROTULO_MODO[m.modo]}:`);
-  if (modoRolagem === 'automatico') {
+  if (modoAuto()) {
     const r = REGRAS.resolverAtaque(m);
     if (r.multi) r.multi.forEach((x, k) => linhas.push(...linhasAutomaticas(m, x, vant).map((l, j) => (j === 0 ? `Virote ${k + 1}: ` : '   ') + l)));
     else linhas.push(...linhasAutomaticas(m, r, vant));
@@ -346,7 +388,7 @@ function painelDescanso(d) {
     if (!classe) return;
     const expr = `${d.nivel}d${classe.pvPorNivel}`;
     const opcoes = {};
-    if (modoRolagem !== 'automatico') {
+    if (!modoAuto()) {
       const r = window.prompt(`Descanso Parcial: role ${expr} e informe o total recuperado em PV.`, '');
       if (r === null) return;
       opcoes.manual = r;
@@ -360,8 +402,8 @@ function painelDescanso(d) {
   return h('div', { class: 'descanso' },
     h('h3', {}, 'Descanso'),
     h('div', { class: 'acoes-ataque' },
-      h('button', { type: 'button', id: 'descanso-parcial', class: 'botao', disabled: !classe, onclick: parcial }, 'Descanso Parcial'),
-      h('button', { type: 'button', id: 'descanso-completo', class: 'botao primario', onclick: completo }, 'Descanso Completo')),
+      h('button', { type: 'button', id: 'descanso-parcial', class: 'botao pequeno', disabled: !classe, onclick: parcial }, 'Parcial'),
+      h('button', { type: 'button', id: 'descanso-completo', class: 'botao pequeno primario', onclick: completo }, 'Completo')),
     h('p', { class: 'dica' }, classe
       ? `Parcial (30 min): ${d.nivel}d${classe.pvPorNivel} em PV, sem SA. Completo (1 h): todos os PV e SA. Só em Sala de Descanso ou Sala Segura (Completo: só Sala de Descanso).`
       : 'Escolha a Classe para usar o Descanso Parcial.'),

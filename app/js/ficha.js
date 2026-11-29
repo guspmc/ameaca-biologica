@@ -16,7 +16,6 @@
 /* ---------- API ---------- */
 
 function apiFichas(rota, metodo = 'GET', corpo) {
-  if (fichasOffline) return apiFichasOffline(rota, metodo, corpo); // Fichas deste aparelho (fichas-offline.js)
   if (!estado.base || !estado.token || estado.modo !== 'local') {
     throw new Error('Conecte-se a um servidor local primeiro.');
   }
@@ -36,7 +35,7 @@ function apiFichas(rota, metodo = 'GET', corpo) {
 // Fichas do Jogador (array) ou solicitações do Mestre (array) — carregadas ao entrar na Mesa.
 let fichasDoJogador = [];
 // true enquanto o Jogador usa as Fichas Offline (guardadas só neste aparelho, sem Mesa nem aprovação).
-let fichasOffline = false;
+let fichasOffline = false; // sempre false: as Fichas Offline foram removidas na v0.12 (Ficha só na Mesa; Exportar PDF depois de aprovada)
 // Ficha sendo editada agora.
 let fichaAtual = null; // { id, estado, dados }
 let secaoAtual = 'identificacao';
@@ -48,6 +47,16 @@ let modoRolagem = (() => {
 })();
 // Timer de debounce para salvar jogo automaticamente.
 let timerSalvarJogo = null;
+
+// Ficha Manual (dados físicos na mesa: sem roladores) ou Automática (com roladores e Rolagem Avulsa).
+const modoAuto = () => modoRolagem === 'automatico';
+function definirModoRolagem(modo) {
+  modoRolagem = modo;
+  try { localStorage.setItem('ab-modo-rolagem', modoRolagem); } catch {}
+  redesenhar();
+}
+// Em edição livre (rascunho ou Ficha Offline) as seções começam abertas; depois da aprovação, recolhidas.
+const emEdicaoLivre = () => !!fichaAtual && (fichaAtual.estado === 'rascunho' || fichaAtual.estado === 'offline');
 
 /* ---------- Helpers de DOM ---------- */
 
@@ -94,6 +103,14 @@ function atualizarBarraSuperior() {
     if (rot) rot.textContent = fase.colapso ? 'BI · Colapso' : `BI · Fase ${fase.fase}`;
     biEl.closest && biEl.closest('.indicador') && biEl.closest('.indicador').classList.toggle('colapso', fase.colapso);
   }
+
+  // Painel de resumo (mesmos valores, em texto)
+  const texto = (id, t) => { const e = $(id); if (e) e.textContent = t; };
+  texto('res-pv', pv + '/' + calc.pvMax);
+  texto('res-pvtemp', String(fichaAtual.dados.jogo.pvTemp));
+  texto('res-sa', sa + '/' + calc.saMax);
+  texto('res-bi', bi + '/' + calc.biMax);
+  texto('res-bi-rotulo', calc.faseBI.colapso ? 'BI · Colapso' : `BI · Fase ${calc.faseBI.fase}`);
 }
 
 function criarBarraSuperior() {
@@ -119,8 +136,10 @@ function criarBarraSuperior() {
     const atual = d.jogo.bi;
     const novo = Math.min(Math.max(calc.biMax, 0), Math.max(0, atual + delta));
     fichaAtual.dados.jogo.bi = novo;
+    const aviso = delta > 0 ? REGRAS.aoAumentarBI(fichaAtual.dados, atual) : ''; // Desgarrado: PV Temporários
     calc = REGRAS.calcular(fichaAtual.dados);
     atualizarBarraSuperior();
+    if (aviso && typeof avisoOrigem === 'function') avisoOrigem(aviso);
     agendarSalvarJogo();
   }
 
@@ -165,6 +184,28 @@ function criarBarraInferior() {
       }, s.label)));
 }
 
+// O atalho destacado acompanha a seção que está na tela enquanto a pessoa rola a Ficha.
+const SECOES_ATALHO = ['identificacao', 'atributos', 'combate', 'inventario'];
+function atualizarAtalhoAtivo() {
+  if (!document.getElementById('ficha-barra-inferior')) return;
+  const corte = window.innerHeight * 0.4;
+  let ativo = SECOES_ATALHO[0];
+  for (const id of SECOES_ATALHO) {
+    const el = document.getElementById('secao-' + id);
+    if (el && el.getBoundingClientRect().top <= corte) ativo = id;
+  }
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) ativo = SECOES_ATALHO[SECOES_ATALHO.length - 1];
+  if (ativo === secaoAtual) return;
+  secaoAtual = ativo;
+  document.querySelectorAll('#ficha-barra-inferior .atalho').forEach((b) => b.classList.toggle('ativo', b.id === 'atalho-' + ativo));
+}
+let rastreioAgendado = false;
+window.addEventListener('scroll', () => {
+  if (rastreioAgendado) return;
+  rastreioAgendado = true;
+  requestAnimationFrame(() => { rastreioAgendado = false; atualizarAtalhoAtivo(); });
+}, { passive: true });
+
 function irParaSecao(id) {
   secaoAtual = id;
   // Atualiza estado visual dos atalhos.
@@ -179,21 +220,7 @@ function irParaSecao(id) {
 /* ---------- Rolador de Dados ---------- */
 
 function painelRolagem(pericias) {
-  const modo = h('div', { class: 'linha' },
-    h('label', {},
-      h('input', {
-        type: 'checkbox',
-        id: 'chk-rolagem-auto',
-        checked: modoRolagem === 'automatico',
-        onchange: (e) => {
-          modoRolagem = e.target.checked ? 'automatico' : 'manual';
-          try { localStorage.setItem('ab-modo-rolagem', modoRolagem); } catch {}
-        },
-      }),
-      ' Rolar automaticamente'));
-
   const resultado = h('div', { id: 'resultado-rolagem', class: 'resultado-rolagem', hidden: true });
-
   const linhas = LIVRO.PERICIAS.map((p) => {
     const val = pericias[p.id];
     return h('div', { class: 'linha-pericia' },
@@ -201,20 +228,32 @@ function painelRolagem(pericias) {
       h('span', { class: 'per-val' }, (val >= 0 ? '+' : '') + val),
       h('button', { type: 'button', class: 'botao pequeno', onclick: () => rolar(p.nome, val, resultado) }, 'Rolar'));
   });
-
-  return h('div', { class: 'painel-rolagem' }, modo, resultado, ...linhas);
+  return h('div', { class: 'painel-rolagem' }, resultado, ...linhas);
 }
 
 function rolar(nome, modificador, saida) {
-  if (modoRolagem === 'automatico') {
-    const dado = Math.ceil(Math.random() * 20);
-    const total = dado + modificador;
+  const dado = Math.ceil(Math.random() * 20);
+  saida.hidden = false;
+  saida.textContent = `${nome}: d20(${dado}) ${modificador >= 0 ? '+' : '−'} ${Math.abs(modificador)} = ${dado + modificador}`;
+}
+
+// Rolagem de Dados Avulsa (Modo Automático): escolhe o dado e a quantidade; mostra só o resultado puro.
+const avulso = { lados: 20, qtd: 1 };
+function painelDadosAvulsos() {
+  const saida = h('div', { id: 'resultado-avulso', class: 'resultado-rolagem', hidden: true });
+  const rolarAgora = () => {
+    const dados = Array.from({ length: avulso.qtd }, () => 1 + Math.floor(Math.random() * avulso.lados));
     saida.hidden = false;
-    saida.textContent = `${nome}: d20(${dado}) + ${modificador} = ${total}`;
-  } else {
-    saida.hidden = false;
-    saida.textContent = `${nome}: modificador ${modificador >= 0 ? '+' : ''}${modificador}`;
-  }
+    saida.textContent = `${avulso.qtd}d${avulso.lados}: ` + dados.join(' + ') + (dados.length > 1 ? ' = ' + dados.reduce((x, y) => x + y, 0) : '');
+  };
+  return h('div', { class: 'dados-avulsos' },
+    h('div', { class: 'linha-avulsa' },
+      h('input', { id: 'avulso-qtd', type: 'number', min: '1', max: '20', value: avulso.qtd, 'aria-label': 'Quantidade de dados',
+        onchange: (e) => { avulso.qtd = Math.min(20, Math.max(1, Math.trunc(Number(e.target.value)) || 1)); e.target.value = avulso.qtd; } }),
+      h('select', { id: 'avulso-dado', 'aria-label': 'Tipo de dado', onchange: (e) => { avulso.lados = Number(e.target.value); } },
+        ...[4, 6, 8, 10, 12, 20, 100].map((n) => h('option', { value: String(n), selected: n === avulso.lados }, 'd' + n))),
+      h('button', { type: 'button', id: 'avulso-rolar', class: 'botao primario', onclick: rolarAgora }, 'Rolar')),
+    saida);
 }
 
 /* ---------- Seção: Identificação ---------- */
@@ -244,6 +283,7 @@ function secaoIdentificacao(d) {
     if (campo === 'origem') {
       // Resetar escolhas de perícia da origem quando a origem muda.
       fichaAtual.dados.origemTreino = '';
+      fichaAtual.dados.origemArma = '';
       fichaAtual.dados.origemPericias = ['', ''];
     }
     if (['origem', 'classe', 'nivel', 'origemTreino'].includes(campo)) REGRAS.ajustarAosLimites(fichaAtual.dados);
@@ -254,8 +294,7 @@ function secaoIdentificacao(d) {
   const isAmnesia = origem && !origem.pericias;
   const periciaIds = LIVRO.PERICIAS.map((p) => ({ value: p.id, label: p.nome }));
 
-  return h('div', { id: 'secao-identificacao', class: 'secao' },
-    h('h3', {}, 'Identificação'),
+  const campos = h('div', { class: 'campos-identificacao' },
     h('label', { for: 'fi-nome' }, 'Nome do personagem'),
     h('input', { id: 'fi-nome', type: 'text', maxlength: '40', value: d.nome, oninput: (e) => mudou('nome', e.target.value) }),
     h('label', { for: 'fi-conceito' }, 'Conceito'),
@@ -276,6 +315,12 @@ function secaoIdentificacao(d) {
         ...periciaIds.map((p) => h('option', { value: p.value, selected: p.value === d.origemPericias[1] }, p.label))),
     ) : null,
 
+    origem && origem.id === 'operario' ? h('div', {},
+      h('label', { for: 'fi-origem-arma' }, 'Arma-ferramenta do Operário (+1 no Ataque e 2 × FOR no Dano)'),
+      h('select', { id: 'fi-origem-arma', onchange: (e) => mudou('origemArma', e.target.value) },
+        h('option', { value: '' }, '— escolha —'),
+        ...REGRAS.ARMAS_OPERARIO.map((id) => { const a = ARSENAL.armaPorId(id); return h('option', { value: id, selected: id === d.origemArma }, `${a.nome} (${a.dano})`); }))) : null,
+
     origem ? h('div', {},
       h('label', { for: 'fi-origem-treino' }, 'Treinamento gratuito da Origem'),
       h('select', { id: 'fi-origem-treino', onchange: (e) => mudou('origemTreino', e.target.value) },
@@ -293,6 +338,9 @@ function secaoIdentificacao(d) {
     h('label', { for: 'fi-historia' }, 'História e anotações gerais'),
     h('textarea', { id: 'fi-historia', rows: '5', maxlength: '3000',
       oninput: (e) => mudou('historia', e.target.value) }, d.historia));
+
+  return h('div', { id: 'secao-identificacao', class: 'secao' },
+    recolher('identificacao', 'Identificação' + (d.nome ? ` · ${d.nome}` : ''), travar(campos), emEdicaoLivre() && !emEvolucao()));
 }
 
 /* ---------- Seção: Atributos e Perícias ---------- */
@@ -493,8 +541,18 @@ function secaoAtributos(d) {
 
   // Só aparecem os tipos que o Nível já concede; os demais ficam ocultos até subir de Nível.
   const tiersVisiveis = LIVRO.TIERS.filter((t) => vagas[t.id] > 0 || doTier(t.id).length > 0);
+  // Depois da aprovação só aparecem as Habilidades já escolhidas; a lista completa só na criação ou quando o Nível concede uma.
+  const g = emEvolucao() ? ganhosEvolucao() : null;
+  const mostrarEscolha = emEdicaoLivre() && (!emEvolucao() || !!g.habilidade);
+  const nomeTier = Object.fromEntries(LIVRO.TIERS.map((t) => [t.id, t.nome]));
   const blocoHabilidades = !classe
     ? h('p', { class: 'dica' }, 'Escolha uma Classe para ver as Habilidades disponíveis.')
+    : !mostrarEscolha
+    ? (escolhidas.length
+      ? h('div', { class: 'lista-habilidades' }, ...escolhidas.map((hb) => h('div', { class: 'hab-label ativo' },
+          h('span', { class: 'hab-nome' }, hb.nome), h('span', { class: 'etiqueta' }, nomeTier[hb.tier] || hb.tier),
+          hb.texto ? h('span', { class: 'hab-desc' }, hb.texto) : null)))
+      : h('p', { class: 'dica' }, 'Nenhuma Habilidade de Classe escolhida.'))
     : h('div', { class: 'lista-habilidades' }, ...tiersVisiveis.map((t) => h('div', { class: 'grupo-habilidades' },
         h('h4', {}, `${t.nome}s — ${doTier(t.id).length}/${vagas[t.id]}`),
         ...habilidadesClasse.filter((x) => x.tier === t.id).map(habilidadeEl))));
@@ -513,22 +571,27 @@ function secaoAtributos(d) {
           h('option', { value: pid, selected: pid === d.treinoExtra }, periciasPorId[pid] || pid)))
     : null;
 
+  const abertoAtr = emEvolucao() ? !!g.atributo : emEdicaoLivre();
+  const abertoPer = emEvolucao() ? !!g.pontoPericia : emEdicaoLivre();
+  const abertoHab = emEvolucao() ? !!g.habilidade : emEdicaoLivre();
+  const evolucaoEmFoco = emEvolucao();
+
   return h('div', { id: 'secao-atributos', class: 'secao' },
-    h('h3', {}, 'Atributos'),
-    h('p', { class: 'dica' }, `Pontos de Atributo: ${somaAtual}/${totalPermitido} (máximo ${maxPorAtributo} por Atributo neste Nível)`),
-    ...LIVRO.ATRIBUTOS.map(atributoEl),
+    recolher('atributos', `Atributos (${somaAtual}/${totalPermitido})`, travarAtiva(h('div', {},
+      h('p', { class: 'dica' }, `Máximo ${maxPorAtributo} por Atributo neste Nível`),
+      ...LIVRO.ATRIBUTOS.map(atributoEl))), abertoAtr),
 
-    h('h3', {}, `Perícias (${pontosGastos}/${pontosTotal} pontos usados)`),
-    ...LIVRO.PERICIAS.map(periciaEl),
+    recolher('pericias', `Perícias (${pontosGastos}/${pontosTotal} pontos)`, travarAtiva(h('div', {},
+      ...LIVRO.PERICIAS.map(periciaEl))), abertoPer),
 
-    h('h3', {}, 'Habilidades de Classe'),
-    blocoHabilidades,
+    // Rolador logo abaixo das Perícias (só no Modo Automático)
+    modoAuto() && calc ? recolher('rolador', 'Rolador de Perícias', painelRolagem(calc.pericias), false) : null,
 
-    temTentativaErro && permiteExtra
-      ? h('div', {},
-          h('label', { for: 'fi-treino-extra' }, 'Tentativa e Erro: Perícia extra'),
-          permiteExtra)
-      : null);
+    recolher('habilidades', `Habilidades de Classe (${d.habilidades.length})`, travarAtiva(h('div', {},
+      blocoHabilidades,
+      temTentativaErro && permiteExtra && mostrarEscolha || (temTentativaErro && permiteExtra && evolucaoEmFoco)
+        ? h('div', {}, h('label', { for: 'fi-treino-extra' }, 'Tentativa e Erro: Perícia extra'), permiteExtra)
+        : null)), abertoHab));
 }
 
 /* ---------- Seção: Combate ---------- */
@@ -544,6 +607,7 @@ function recolher(chave, titulo, conteudo, abertoPadrao) {
 function secaoCombate(d) {
   if (!calc) return h('div', { id: 'secao-combate', class: 'secao' }, h('p', { class: 'dica' }, 'Preencha Atributos e Classe para ver os valores de combate.'));
 
+
   // Condições: menu para escolher + "Adicionar"; as ativas aparecem abaixo, cada uma com "Remover".
   const ativas = fichaAtual.dados.jogo.condicoes;
   function adicionarCondicao() {
@@ -551,6 +615,7 @@ function secaoCombate(d) {
     const id = sel ? sel.value : '';
     if (!id || ativas.includes(id)) return;
     ativas.push(id);
+    detalhesAbertos.condicoes = true; // a lista abre sozinha para mostrar a nova Condição
     agendarSalvarJogo();
     redesenhar();
   }
@@ -576,36 +641,14 @@ function secaoCombate(d) {
         }))
       : h('p', { class: 'dica' }, 'Nenhuma Condição ativa.'));
 
-  const pvTemp = fichaAtual.dados.jogo.pvTemp;
-
+  // Defesa, Iniciativa, Deslocamento e PV Temporário ficam no painel de resumo, no topo da Ficha.
   return h('div', { id: 'secao-combate', class: 'secao' },
-    h('h3', {}, 'Dados de Combate'),
-    h('div', { class: 'combate-stats' },
-      h('div', { class: 'stat-linha' }, h('span', {}, 'Defesa'), h('strong', {}, String(calc.defesa))),
-      h('div', { class: 'stat-linha' }, h('span', {}, 'RD'), h('strong', {}, String(calc.rd))),
-      h('div', { class: 'stat-linha' }, h('span', {}, 'Iniciativa'), h('strong', {}, String(calc.iniciativa))),
-      h('div', { class: 'stat-linha' }, h('span', {}, 'Movimento'), h('strong', {}, calc.movimento + ' m'))),
-
-    painelDescanso(d),
-
     h('h3', {}, 'Ataques'),
     painelAtaques(d),
 
-    h('h3', {}, 'Passivos'),
-    h('div', { class: 'combate-stats' },
-      ...Object.entries(calc.passivos).map(([id, val]) => {
-        const p = LIVRO.PERICIAS.find((x) => x.id === id);
-        return h('div', { class: 'stat-linha' }, h('span', {}, p ? p.nome : id), h('strong', {}, String(val)));
-      })),
+    cartaoOrigem(d),
 
-    h('h3', {}, 'PV Temporário'),
-    h('input', { type: 'number', min: '0', max: '999', value: pvTemp,
-      oninput: (e) => { fichaAtual.dados.jogo.pvTemp = Number(e.target.value); agendarSalvarJogo(); } }),
-
-    h('h3', {}, `Condições (${ativas.length})`),
-    condicoesEl,
-
-    recolher('rolador', 'Rolador de Perícias', painelRolagem(calc.pericias), false));
+    recolher('condicoes', `Condições (${ativas.length})`, condicoesEl, false));
 }
 
 /* ---------- Receitas conhecidas (capítulo 3, "Fabricação e Receitas") ---------- */
@@ -637,19 +680,16 @@ function secaoInventario(d) {
   const usado = calc ? calc.inventarioUsado : 0;
   const maximo = calc ? calc.inventarioMax : 4;
 
-  // Equipamento inicial (só no rascunho, sem itens ainda).
-  const mostraEq = fichaAtual.estado === 'rascunho' && d.itens.length === 0 && REGRAS.classePorId(d.classe);
+  // Equipamento inicial: dá para trocar de ideia enquanto é rascunho; depois da aprovação o menu some.
+  const mostraEq = fichaAtual.estado === 'rascunho' && !emEvolucao() && REGRAS.classePorId(d.classe);
   const classe = REGRAS.classePorId(d.classe);
 
   function aplicarEquipamento(opcao) {
-    const eq = REGRAS.equipamentoInicial(d.classe, opcao);
-    if (!eq) return;
-    fichaAtual.dados.itens = eq.itens;
-    fichaAtual.dados.moedas = eq.moedas;
-    fichaAtual.dados.equipamentoInicial = opcao;
-    calc = REGRAS.calcular(fichaAtual.dados);
+    if (!REGRAS.aplicarEquipamentoInicial(fichaAtual.dados, opcao)) return;
+    invSelecionado = null; invBalao = null;
+    limparAtaques();
     agendarSalvarFicha();
-    renderizarEditor();
+    redesenhar();
   }
 
   return h('div', { id: 'secao-inventario', class: 'secao' },
@@ -657,21 +697,20 @@ function secaoInventario(d) {
 
     mostraEq && classe
       ? h('div', { class: 'equipamento-inicial' },
-          h('p', { class: 'dica' }, 'Escolha o equipamento inicial:'),
+          h('p', { class: 'dica' }, d.equipamentoInicial ? 'Equipamento inicial (pode trocar enquanto for rascunho):' : 'Escolha o equipamento inicial:'),
           ...['A', 'B', 'C'].map((op) => {
             const eq = classe.equipamento && classe.equipamento[op];
             if (!eq) return null;
             const descricao = eq.itens.map((i) => i.nome).join(', ') + (eq.moedas ? ` + ${eq.moedas} Moedas` : '');
-            return h('button', { type: 'button', class: 'botao pequeno', onclick: () => aplicarEquipamento(op) },
-              `Opção ${op}: ${descricao}`);
+            return h('button', { type: 'button', class: 'botao pequeno' + (d.equipamentoInicial === op ? ' primario' : ''), 'aria-pressed': String(d.equipamentoInicial === op),
+              onclick: () => aplicarEquipamento(op) }, `Opção ${op}: ${descricao}`);
           }).filter(Boolean))
       : null,
 
     avisoDoArsenal(),
     painelEspacos(d),
 
-    h('h3', {}, 'Itens especiais'),
-    painelItensEspeciais(d),
+    painelItensDoMestre(),
 
     h('label', { for: 'fi-anotacoes' }, 'Anotações'),
     h('textarea', { id: 'fi-anotacoes', rows: '4', maxlength: '3000',
@@ -706,6 +745,7 @@ async function salvarFichaAgora() {
 function agendarSalvarFicha() {
   calc = REGRAS.calcular(fichaAtual.dados);
   atualizarBarraSuperior();
+  atualizarAvisos();
   clearTimeout(timerSalvarJogo);
   timerSalvarJogo = setTimeout(salvarFichaAgora, 800);
 }
@@ -751,6 +791,37 @@ function emFicha() { return fichaAtual !== null || naListaDeFichas; }
 let naListaDeFichas = false;
 
 
+// Valida a Ficha aberta (rascunho): erros, pendências. Evolução e Ficha Offline não exigem o equipamento inicial.
+function validarAtual() {
+  return REGRAS.validar(fichaAtual.dados, {
+    limiteNivel: fichasOffline ? REGRAS.LIMITES.nivelMax : estado.mesaAtual && estado.mesaAtual.limiteNivel,
+    semEquipamentoInicial: fichasOffline || emEvolucao(),
+  });
+}
+
+function elementosDeAviso(v) {
+  const lista = [];
+  if (v.erros.length) lista.push(h('div', { class: 'mensagem erro' }, h('strong', {}, 'Problemas a corrigir: '), v.erros.join(' | ')));
+  if (v.pendencias.length) lista.push(h('div', { class: 'mensagem aviso' }, h('strong', {}, 'Falta completar: '), v.pendencias.join(' | ')));
+  return lista;
+}
+
+// Atualiza os avisos e o botão "Enviar para aprovação" a cada edição (sem redesenhar a Ficha).
+// Só o rascunho (e a Ficha Offline) mostra avisos; depois do envio ou da aprovação eles somem.
+function atualizarAvisos() {
+  const alvo = $('avisos-ficha');
+  if (!alvo || !fichaAtual) return;
+  if (!emEdicaoLivre()) { alvo.replaceChildren(); return; }
+  const v = validarAtual();
+  alvo.replaceChildren(...elementosDeAviso(v));
+  const botao = $('btn-enviar');
+  if (botao) {
+    const pronto = v.erros.length === 0 && v.pendencias.length === 0;
+    botao.disabled = !pronto;
+    botao.classList.toggle('primario', pronto);
+  }
+}
+
 function renderizarEditor() {
   const raiz = $('conteudo-mesa');
   if (!fichaAtual || !raiz) return;
@@ -758,46 +829,40 @@ function renderizarEditor() {
   const d = fichaAtual.dados;
   calc = REGRAS.calcular(d);
 
-  const v = fichaAtual.estado !== 'ativa'
-    ? REGRAS.validar(d, { limiteNivel: fichasOffline ? REGRAS.LIMITES.nivelMax : estado.mesaAtual && estado.mesaAtual.limiteNivel })
-    : { erros: [], pendencias: [] };
-
-  const avisosEl = [];
-  if (v.erros.length) {
-    avisosEl.push(h('div', { class: 'mensagem erro' },
-      h('strong', {}, 'Problemas a corrigir: '),
-      v.erros.join(' | ')));
-  }
-  if (v.pendencias.length && fichaAtual.estado !== 'ativa') {
-    avisosEl.push(h('div', { class: 'mensagem aviso' },
-      h('strong', {}, 'Falta completar: '),
-      v.pendencias.join(' | ')));
-  }
-
+  const v = emEdicaoLivre() ? validarAtual() : { erros: [], pendencias: [] };
   const podeEnviar = fichaAtual.estado === 'rascunho' && v.erros.length === 0 && v.pendencias.length === 0;
 
   const botoesEstado = [];
   if (fichaAtual.estado === 'rascunho') {
-    botoesEstado.push(botaoFicha('Enviar para aprovação', podeEnviar ? 'primario' : '', podeEnviar ? enviarParaAprovacao : null));
+    botoesEstado.push(h('button', { type: 'button', id: 'btn-enviar', class: 'botao pequeno' + (podeEnviar ? ' primario' : ''), disabled: !podeEnviar, onclick: enviarParaAprovacao }, 'Enviar para aprovação'));
   }
   if (fichaAtual.estado === 'pendente') {
-    botoesEstado.push(botaoFicha('Retirar pedido de aprovação', '', retirarPedido));
+    botoesEstado.push(botaoFicha('Retirar pedido', '', retirarPedido));
   }
   if (fichaAtual.estado === 'ativa') {
     const teto = Math.min(estado.mesaAtual ? estado.mesaAtual.limiteNivel : 1, REGRAS.LIMITES.nivelMax);
     const liberado = estado.mesaAtual && estado.mesaAtual.nivelLiberado != null ? estado.mesaAtual.nivelLiberado : 1;
     if (d.nivel < teto && d.nivel < liberado) botoesEstado.push(botaoFicha(`Subir para o Nível ${d.nivel + 1}`, 'primario', evoluirFicha));
-    else if (d.nivel < teto) botoesEstado.push(h('p', { class: 'dica' }, `Subir de Nível: aguardando o Mestre liberar o Nível ${d.nivel + 1} (Missões Completadas ou Marco Narrativo).`));
-    botoesEstado.push(botaoFicha('Desativar ficha', 'perigo', desativarFicha));
+    botoesEstado.push(botaoFicha('Desativar', 'perigo', desativarFicha));
   }
   if (fichaAtual.estado !== 'pendente') botoesEstado.push(botaoFicha('Duplicar', '', duplicarFicha));
   botoesEstado.push(botaoFicha('Exportar arquivo', '', exportarFicha));
+  if (fichaAtual.estado === 'ativa') botoesEstado.push(botaoFicha('Exportar PDF', '', exportarPDF));
   if (fichaAtual.estado !== 'ativa') {
-    botoesEstado.push(botaoFicha(fichaAtual.estado === 'offline' ? 'Excluir ficha' : 'Excluir rascunho', 'perigo', excluirFicha));
+    botoesEstado.push(botaoFicha('Excluir', 'perigo', excluirFicha));
   }
 
   const estadoLabel = { rascunho: 'Rascunho', pendente: 'Aguardando aprovação', ativa: 'Ficha Ativa', offline: 'Ficha Offline' };
   const bloqueado = fichaAtual.estado === 'pendente';
+
+  const interruptorModo = h('div', { class: 'modo-ficha', role: 'group', 'aria-label': 'Modo da Ficha' },
+    h('button', { type: 'button', id: 'modo-manual', class: 'botao pequeno' + (!modoAuto() ? ' ativo' : ''), 'aria-pressed': String(!modoAuto()),
+      title: 'Manual: você rola os dados na mesa; a Ficha só mostra os valores.', onclick: () => definirModoRolagem('manual') }, 'Manual'),
+    h('button', { type: 'button', id: 'modo-auto', class: 'botao pequeno' + (modoAuto() ? ' ativo' : ''), 'aria-pressed': String(modoAuto()),
+      title: 'Auto: a Ficha rola os dados e mostra o resultado.', onclick: () => definirModoRolagem('automatico') }, 'Auto'));
+
+  const subiu = fichaAtual.estado === 'ativa' && estado.mesaAtual && d.nivel < Math.min(estado.mesaAtual.limiteNivel, REGRAS.LIMITES.nivelMax)
+    && !(d.nivel < (estado.mesaAtual.nivelLiberado != null ? estado.mesaAtual.nivelLiberado : 1));
 
   raiz.replaceChildren(
     // Barra superior (PV/SA/BI).
@@ -806,25 +871,71 @@ function renderizarEditor() {
     h('div', { class: 'editor-ficha' + (bloqueado ? ' bloqueado' : '') },
       h('div', { class: 'editor-topo' },
         h('button', { type: 'button', class: 'botao pequeno', onclick: voltarParaListaFichas }, '← Fichas'),
-        h('span', { class: 'etiqueta' }, estadoLabel[fichaAtual.estado] || fichaAtual.estado)),
+        h('span', { class: 'etiqueta' }, estadoLabel[fichaAtual.estado] || fichaAtual.estado),
+        interruptorModo),
 
-      ...avisosEl,
-      ...botoesEstado,
+      h('div', { class: 'acoes-ficha' }, ...botoesEstado),
+      // Avisos logo abaixo dos botões e acima do resumo (a barra superior fixa não os cobre).
+      h('div', { id: 'avisos-ficha' }, ...elementosDeAviso(v)),
+      subiu ? h('p', { class: 'dica' }, `Subir de Nível: aguardando o Mestre liberar o Nível ${d.nivel + 1} (Missões Completadas ou Marco Narrativo).`) : null,
 
       fichaAtual.evolucao && fichaAtual.estado !== 'ativa'
         ? h('p', { class: 'mensagem info' }, 'Evolução de uma Ficha Ativa: escolha o que o novo Nível concede e envie. Quando o Mestre aprovar, esta Ficha substitui a de Nível menor, mantendo itens, munição e anotações.')
         : null,
       fichasOffline ? h('p', { class: 'mensagem info' }, 'Ficha Offline: fica só neste aparelho, sem aprovação do Mestre. Tudo é editável.') : null,
-
       bloqueado ? h('p', { class: 'mensagem aviso' }, 'Esta ficha está aguardando aprovação do Mestre. Retire o pedido para editá-la.') : null,
+
+      emEvolucao() ? cartaoEvolucao(d) : null,
+      painelResumo(d),
+      fichaAtual.estado === 'ativa' || fichaAtual.estado === 'offline' ? h('div', { class: 'secao secao-descanso' }, painelDescanso(d)) : null,
+      cartaoMissoes(d),
 
       // Duas colunas no PC (Identificação + Atributos | Combate + Inventário); uma só no celular.
       h('div', { class: 'ficha-colunas' },
-        h('div', { class: 'ficha-coluna' }, emEvolucao() ? cartaoEvolucao(d) : null, cartaoMissoes(d), travar(secaoIdentificacao(d)), travarEvolucao(secaoReceitas(d)), travarAtiva(secaoAtributos(d))),
-        h('div', { class: 'ficha-coluna' }, travarEvolucao(secaoCombate(d)), travarEvolucao(secaoInventario(d))))),
+        h('div', { class: 'ficha-coluna' }, secaoIdentificacao(d), travarEvolucao(secaoReceitas(d)), secaoAtributos(d)),
+        h('div', { class: 'ficha-coluna' }, travarEvolucao(secaoCombate(d)),
+          modoAuto() ? h('div', { id: 'secao-avulsa', class: 'secao' }, recolher('avulsa', 'Rolagem de Dados Avulsa', painelDadosAvulsos(), false)) : null,
+          travarEvolucao(secaoInventario(d))))),
 
     // Barra inferior (atalhos de seção).
     criarBarraInferior());
+  atualizarAtalhoAtivo();
+}
+
+// Painel no topo da Ficha: tudo o que se acompanha fora de combate.
+function painelResumo(d) {
+  if (!calc) return null;
+  const pv = d.jogo.pv == null ? calc.pvMax : Math.min(d.jogo.pv, calc.pvMax);
+  const sa = d.jogo.sa == null ? calc.saMax : Math.min(d.jogo.sa, calc.saMax);
+  const fase = calc.faseBI;
+  const cel = (rotulo, valor, id, idRotulo) => h('div', { class: 'resumo-cel' },
+    h('span', { class: 'resumo-rot', id: idRotulo || null }, rotulo), h('strong', { class: 'resumo-valor', id: id || null }, valor));
+  const mudarTemp = (delta) => {
+    const j = fichaAtual.dados.jogo;
+    j.pvTemp = Math.max(0, Math.min(999, j.pvTemp + delta));
+    const e = $('res-pvtemp'); if (e) e.textContent = String(j.pvTemp);
+    agendarSalvarJogo();
+  };
+  const treinadas = LIVRO.PERICIAS.filter((p) => (calc.graus[p.id] || 0) > 0);
+  return h('div', { id: 'resumo-ficha', class: 'secao resumo-ficha' },
+    h('h3', {}, 'Resumo'),
+    h('div', { class: 'resumo-grade' },
+      cel('PV', `${pv}/${calc.pvMax}`, 'res-pv'),
+      h('div', { class: 'resumo-cel' }, h('span', { class: 'resumo-rot' }, 'PV Temporário'),
+        h('span', { class: 'stepper' },
+          h('button', { type: 'button', class: 'botao pequeno', 'aria-label': 'Diminuir PV Temporário', onclick: () => mudarTemp(-1) }, '−'),
+          h('strong', { class: 'resumo-valor', id: 'res-pvtemp' }, String(d.jogo.pvTemp)),
+          h('button', { type: 'button', class: 'botao pequeno', 'aria-label': 'Aumentar PV Temporário', onclick: () => mudarTemp(1) }, '+'))),
+      cel('SA', `${sa}/${calc.saMax}`, 'res-sa'),
+      cel(fase.colapso ? 'BI · Colapso' : `BI · Fase ${fase.fase}`, `${d.jogo.bi}/${calc.biMax}`, 'res-bi', 'res-bi-rotulo'),
+      cel('Defesa', String(calc.defesa) + (calc.rd ? ` · RD ${calc.rd}` : '')),
+      cel('Iniciativa', String(calc.iniciativa)),
+      cel('Deslocamento', calc.movimento + ' m')),
+    h('h4', { class: 'resumo-subtitulo' }, 'Perícias Treinadas'),
+    treinadas.length
+      ? h('div', { class: 'resumo-pericias' }, ...treinadas.map((p) => h('span', { class: 'etiqueta', title: LIVRO.GRAUS[calc.graus[p.id]].nome },
+          `${p.nome} ${calc.pericias[p.id] >= 0 ? '+' : ''}${calc.pericias[p.id]}` + (calc.graus[p.id] === 2 ? ' ★' : ''))))
+      : h('p', { class: 'dica' }, 'Nenhuma Perícia Treinada.'));
 }
 
 /* ---------- Lista de Fichas ---------- */
@@ -844,7 +955,10 @@ async function abrirEditorFicha(id) {
     const r = await apiFichas('/fichas/' + encodeURIComponent(id));
     fichaAtual = r.ficha;
     secaoAtual = 'identificacao';
+    for (const k of Object.keys(detalhesAbertos)) delete detalhesAbertos[k]; // cada Ficha começa com os blocos no padrão do estado dela
+    invSelecionado = null; invBalao = null; invSeletorAberto = false; invMestre = null;
     renderizarEditor();
+    window.scrollTo(0, 0);
     carregarItensDaMesa();
   } catch (e) {
     mensagem($('aviso-mesa'), e.message, 'erro');
@@ -1082,7 +1196,8 @@ async function cartaoFichasMestre() {
       h('li', { class: 'linha-jogador' },
         h('div', {},
           h('span', { class: 'nome' }, s.personagem || '(sem nome)'),
-          h('span', { class: 'mesa-info' }, ' — ' + s.usuario + (s.evolucao ? ' (evolução de Nível)' : ''))),
+          h('span', { class: 'mesa-info' }, ' — ' + s.usuario + (s.evolucao ? ' (evolução de Nível)' : '')),
+          s.resumo ? h('div', { class: 'dica resumo-pedido' }, `Nível ${s.resumo.nivel} · ${s.resumo.classe || 'sem Classe'} · ${s.resumo.origem || 'sem Origem'}`) : null),
         h('span', { class: 'acoes' },
           botaoFicha('Aprovar', 'primario', () => decidirFicha(s.id, 'aprovar')),
           botaoFicha('Recusar', '', () => decidirFicha(s.id, 'recusar')))))));
@@ -1099,6 +1214,7 @@ function aoEventoDeFicha(dados) {
     apiFichas('/fichas/' + encodeURIComponent(id)).then((r) => {
       if (!fichaAtual || fichaAtual.id !== id || r.ficha.estado === fichaAtual.estado) return;
       fichaAtual = r.ficha;
+      for (const k of Object.keys(detalhesAbertos)) delete detalhesAbertos[k]; // aprovada: blocos recolhidos
       redesenhar();
     }).catch(() => {});
   }
