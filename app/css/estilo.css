@@ -367,3 +367,14 @@ input[type="checkbox"], input[type="radio"] { width: auto; }
   .folha-bloco { break-inside: avoid; }
   .folha-rodape { margin-top: 12pt; font-size: 9pt; color: #444; }
 }
+
+/* Baú Compartilhado (v0.13) */
+.bau-popup .exame { width: min(32rem, 100%); }
+.bau-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--borda, #333); }
+.bau-linha > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bau-qtd { width: 4.5rem; }
+.bau-acao { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; }
+.bau-historico { font-size: 0.85rem; }
+.bloco.selecionado { outline: 2px solid var(--acento, #c33); }
+.bloco-infinito { border-style: dashed; }
+.bau-infinito { display: block; margin: 8px 0; }

@@ -204,6 +204,28 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       return { ok: true, status: 200, id: fichaId, avisar };
     },
 
+    // Usado pelo Baú Compartilhado: altera itens/munição/moedas de uma Ficha Ativa do próprio Jogador, de uma vez só.
+    // fn(dadosCopia) muda a cópia e devolve { erro } ou { extra }. Se o Inventário passar do limite (e piorar), nada muda.
+    mexerNoInventario(mesaId, usuario, fichaId, fn) {
+      const r = verificarAcesso(mesaId, usuario);
+      if (r.falha) return r.falha;
+      if (r.papel === 'mestre') return erro(403, 'O Mestre não tem Ficha de Personagem.');
+      const f = achar(mesaId, fichaId);
+      if (!f || !mesmo(f.usuario, usuario)) return erro(404, 'Ficha não encontrada.');
+      if (f.estado !== 'ativa') return erro(409, 'Só Fichas Ativas usam o Baú Compartilhado.');
+      const copia = JSON.parse(JSON.stringify(f.dados));
+      const antes = REGRAS.calcular(f.dados).inventarioUsado;
+      const res = fn(copia);
+      if (res && res.erro) return erro(409, res.erro);
+      const novo = REGRAS.normalizar(copia);
+      const c = REGRAS.calcular(novo);
+      if (c.inventarioUsado > c.inventarioMax && c.inventarioUsado > antes) return erro(409, 'Sem Espaço no Inventário. Libere um Espaço e tente de novo.');
+      f.dados = novo;
+      f.atualizadaEm = new Date().toISOString();
+      gravar();
+      return { ok: true, status: 200, extra: res && res.extra, dados: novo, avisar: [r.info.mestre] };
+    },
+
     excluir(mesaId, usuario, fichaId) {
       const r = verificarAcesso(mesaId, usuario);
       if (r.falha) return r.falha;

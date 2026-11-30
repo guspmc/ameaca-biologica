@@ -19,6 +19,7 @@ const { spawn } = require('child_process');
 const { qrSvg } = require('./qr');
 const { criarMesas } = require('./mesas');
 const { criarFichas } = require('./fichas');
+const { criarBau } = require('./bau');
 const { criarPainelMestre } = require('./painel-mestre');
 const { criarConteudoMestre } = require('./painel-mestre-conteudo');
 const { criarResumoFichasMestre } = require('./painel-mestre-fichas');
@@ -171,12 +172,12 @@ function json(res, status, objeto) {
   res.end(JSON.stringify(objeto));
 }
 
-function lerCorpo(req) {
+function lerCorpo(req, limite = 100_000) {
   return new Promise((resolve, reject) => {
     let texto = '';
     req.on('data', (parte) => {
       texto += parte;
-      if (texto.length > 100_000) {
+      if (texto.length > limite) {
         reject(new Error('Corpo grande demais'));
         req.destroy();
       }
@@ -316,6 +317,7 @@ async function rotasMesas(req, res, url) {
         fichas.purgar(id);
         painelMestre.apagar(id);
         conteudoMestre.apagar(id);
+        bau.apagar(id);
         arquivosMestre.apagarMesa(id);
       }
     }
@@ -338,6 +340,40 @@ const fichas = criarFichas({
   salvar: (dados) => salvarDados('fichas.json', dados),
   infoMesa: (mesaId) => mesas.info(mesaId),
 });
+
+// Baú Compartilhado (um por Mesa; ver servidor/bau.js).
+const bau = criarBau({
+  carregar: () => lerDados('bau.json', {}),
+  salvar: (dados) => salvarDados('bau.json', dados),
+  infoMesa: (mesaId) => mesas.info(mesaId),
+  fichas,
+});
+
+// Rotas: /api/mesas/:mesaId/bau[/:acao]  (GET ver; POST pedir|decidir|fechar|enviar|retirar|adicionar|remover)
+async function rotasBau(req, res, url) {
+  const usuario = sessoes.get((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+  if (!usuario) return json(res, 401, { erro: 'Sessão inválida. Entre novamente.' });
+  const partes = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  const mesaId = partes[2];
+  const acao = partes[4];
+  let r = null;
+  if (partes.length === 4 && req.method === 'GET') r = bau.ver(mesaId, usuario);
+  else if (partes.length === 5 && req.method === 'POST') {
+    const corpo = acao === 'fechar' ? {} : await lerCorpo(req);
+    if (acao === 'pedir') r = bau.pedir(mesaId, usuario, corpo);
+    else if (acao === 'decidir') r = bau.decidir(mesaId, usuario, corpo.usuario, !!corpo.permitir);
+    else if (acao === 'fechar') r = bau.fechar(mesaId, usuario);
+    else if (acao === 'enviar') r = bau.enviar(mesaId, usuario, corpo);
+    else if (acao === 'retirar') r = bau.retirar(mesaId, usuario, corpo);
+    else if (acao === 'adicionar') r = bau.adicionar(mesaId, usuario, corpo);
+    else if (acao === 'remover') r = bau.remover(mesaId, usuario, corpo.entradaId);
+  }
+  if (!r) return json(res, 404, { erro: 'Rota do Baú não encontrada.' });
+  if (!r.ok) return json(res, r.status, { erro: r.erro });
+  if (r.avisar) avisarUsuarios([...new Set(r.avisar)], 'bau', { id: mesaId });
+  const { ok, status, avisar, ...resposta } = r;
+  return json(res, status, resposta);
+}
 
 // Rotas: /api/mesas/:mesaId/fichas[/:fichaId[/:acao]]
 // e      /api/mesas/:mesaId/solicitacoes-fichas[/:fichaId/:acao]
@@ -478,7 +514,7 @@ const servidor = http.createServer(async (req, res) => {
         if (!arquivo) return json(res, 404, { erro: 'Arquivo não encontrado.' });
         if (acesso.mesa.papel === 'jogador') {
           const publicacoes = conteudoMestre.publicacoes(mesaId);
-          const publicados = [...publicacoes.documentos.map(doc => doc.arquivoUrl), ...publicacoes.itens.map(item => item.imagemUrl)];
+          const publicados = [...publicacoes.documentos.map(doc => doc.arquivoUrl), ...publicacoes.itens.map(item => item.imagemUrl), ...(publicacoes.mapas || []).map(mapa => mapa.arquivoUrl)];
           const rota = '/api/mesas/' + encodeURIComponent(mesaId) + '/arquivos/' + encodeURIComponent(partesArquivo[4]);
           const protocolo = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
           const origemRequisicao = protocolo + '://' + String(req.headers.host || '');
@@ -499,6 +535,57 @@ const servidor = http.createServer(async (req, res) => {
       return json(res, 405, { erro: 'Método não permitido.' });
     }
 
+    // Backup da Mesa (só o Mestre): conteúdo do Painel (anotações, encontros, documentos, itens, mapas), Baú, progressão e anexos.
+    const rotaBackup = /^\/api\/mesas\/([^/]+)\/(exportar|importar)$/.exec(url.pathname);
+    if (rotaBackup) {
+      const usuario = sessoes.get((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+      if (!usuario) return json(res, 401, { erro: 'Sessão inválida. Entre novamente.' });
+      const mesaId = decodeURIComponent(rotaBackup[1]);
+      const acesso = mesas.detalhe(usuario, mesaId);
+      if (!acesso.ok) return json(res, acesso.status || 403, { erro: acesso.erro || 'Você não faz parte desta Mesa.' });
+      if (acesso.mesa.papel !== 'mestre') return json(res, 403, { erro: 'Somente o Mestre exporta ou importa a Mesa.' });
+      const ANEXO = /\/api\/mesas\/[^/]+\/arquivos\/([0-9a-f-]{36}\.(?:pdf|png|jpe?g|webp|txt))/gi;
+      if (rotaBackup[2] === 'exportar' && req.method === 'GET') {
+        const conteudo = conteudoMestre.exportar(mesaId);
+        const anexos = new Map();
+        const texto = JSON.stringify(conteudo).replace(ANEXO, (_, nome) => {
+          if (!anexos.has(nome)) { const a = arquivosMestre.ler(mesaId, nome); if (a) anexos.set(nome, a.dados.toString('base64')); }
+          return '{MESA}/arquivos/' + nome;
+        });
+        const m = acesso.mesa;
+        return json(res, 200, {
+          ab: 'mesa-ameaca-biologica', versao: 1, exportadoEm: new Date().toISOString(),
+          mesa: { nome: m.nome, limiteNivel: m.limiteNivel, missoes: m.missoes, nivelMarco: m.nivelMarco, itensLiberados: m.itensLiberados },
+          conteudo: JSON.parse(texto), bau: bau.exportar(mesaId),
+          arquivos: [...anexos].map(([nome, base64]) => ({ nome, base64 })),
+        });
+      }
+      if (rotaBackup[2] === 'importar' && req.method === 'POST') {
+        const pacote = await lerCorpo(req, 300_000_000);
+        if (!pacote || pacote.ab !== 'mesa-ameaca-biologica' || pacote.versao !== 1 || typeof pacote.conteudo !== 'object') {
+          return json(res, 400, { erro: 'Este não é um arquivo de Mesa do Laboratório (Exportar Mesa).' });
+        }
+        const novos = new Map(); // nome antigo -> nome novo
+        for (const a of (Array.isArray(pacote.arquivos) ? pacote.arquivos.slice(0, 300) : [])) {
+          const m = /^[0-9a-f-]{36}(\.(pdf|png|jpe?g|webp|txt))$/i.exec(String(a && a.nome));
+          if (!m) continue;
+          const mime = { '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.txt': 'text/plain' }[m[1].toLowerCase()];
+          const salvo = arquivosMestre.salvar(mesaId, 'anexo' + m[1], mime, Buffer.from(String(a.base64 || ''), 'base64'));
+          if (salvo.ok) novos.set(a.nome, salvo.arquivo);
+        }
+        const texto = JSON.stringify(pacote.conteudo).replace(/\{MESA\}\/arquivos\/([0-9a-f-]{36}\.(?:pdf|png|jpe?g|webp|txt))/gi,
+          (_, nome) => novos.has(nome) ? '/api/mesas/' + mesaId + '/arquivos/' + novos.get(nome) : '');
+        const r = conteudoMestre.importar(mesaId, JSON.parse(texto));
+        if (r.erro) return json(res, 400, { erro: r.erro });
+        const noBau = bau.importar(mesaId, usuario, pacote.bau);
+        const p = pacote.mesa || {};
+        mesas.configurar(usuario, mesaId, { missoes: p.missoes, nivelMarco: p.nivelMarco, itensLiberados: p.itensLiberados });
+        avisarUsuarios([usuario], 'bau', { id: mesaId });
+        return json(res, 200, { ok: true, anexos: novos.size, bau: noBau, conteudo: r.conteudo });
+      }
+      return json(res, 405, { erro: 'Método não permitido.' });
+    }
+
     if (url.pathname.startsWith('/api/mesas/') && url.pathname.endsWith('/publicacoes') && req.method === 'GET') {
       const usuario = sessoes.get((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
       if (!usuario) return json(res, 401, { erro: 'Sessão inválida. Entre novamente.' });
@@ -511,6 +598,8 @@ const servidor = http.createServer(async (req, res) => {
       if (acesso.mesa.papel === 'jogador' && acesso.mesa.status !== 'aprovado') return json(res, 403, { erro: 'Aguarde a aprovação do Mestre para acessar as publicações da Mesa.' });
       return json(res, 200, conteudoMestre.publicacoes(partesPublicacoes[2]));
     }
+
+    if (/^\/api\/mesas\/[^/]+\/bau(\/[a-z]+)?$/.test(url.pathname)) return rotasBau(req, res, url);
 
     // Fichas: /api/mesas/:mesaId/fichas[/...] ou /api/mesas/:mesaId/solicitacoes-fichas[/...]
     if (url.pathname.startsWith('/api/mesas/') && url.pathname.includes('/fichas')) {

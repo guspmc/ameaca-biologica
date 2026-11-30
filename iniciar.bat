@@ -3,12 +3,9 @@ chcp 65001 >nul
 title Ameaça Biológica - Servidor
 cd /d "%~dp0"
 
-where node >nul 2>nul
+rem Confere (e, se faltar, instala) o Node.js antes de abrir o servidor.
+call "%~dp0verificar-dependencias.bat" iniciar
 if errorlevel 1 (
-  echo.
-  echo  Node.js nao foi encontrado neste computador.
-  echo  Instale a versao LTS em https://nodejs.org e execute este arquivo novamente.
-  echo.
   pause
   exit /b 1
 )

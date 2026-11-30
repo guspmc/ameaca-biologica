@@ -710,6 +710,8 @@ function secaoInventario(d) {
     avisoDoArsenal(),
     painelEspacos(d),
 
+    botaoBau(),
+
     painelItensDoMestre(),
 
     h('label', { for: 'fi-anotacoes' }, 'Anotações'),

@@ -18,6 +18,8 @@ Regra de ouro: se tiver dúvida, **não mexa em `.js`, em `servidor/` nem em `te
   - `details.recolher` / `summary`: são o recolher/expandir das seções.
   - `[hidden] { display: none }` — não use `display` que anule o atributo `hidden`.
   - atributo `inert`: a Ficha Ativa trava campos com ele (não o remova).
+- **Baú Compartilhado (v0.13, `app/js/bau-ui.js`)**: ids `btn-bau`, `bau-popup`, `bau-espera`, `bau-negado`, `bau-pedir`, `bau-mais`, `bau-retirar`, `bau-ultima`, `bau-fechar`, `cartao-bau-mestre`, `bau-pedidos`, `bau-fechar-todos`, `bau-mestre-grade`, `bau-remover`, `bau-tipo`, `bau-catalogo`, `bau-municao`, `bau-quantidade`, `bau-infinito`, `bau-adicionar`, `cartao-backup-mesa`, `btn-exportar-mesa`, `btn-importar-mesa`, `backup-arquivo`, `backup-msg`; botões com `data-acao` (permitir/negar/revogar/nova-guia). O popup usa `.exame-fundo` (z-index 50); os blocos reaproveitam `.bloco` do Inventário (`.bloco-infinito` e `.selecionado` são só visuais).
+- **Mapas e Abrir em nova guia (v0.13, `app/js/painel-mestre-conteudo.js`)**: ids `mapa-*`, `mapas-mestre`, atributos `data-secao`/`data-aba`. A nova guia monta o próprio estilo dentro de `abrirNovaGuia` (JavaScript); o visual dela não vem dos CSS do app.
 - `app/index.html`: ordem dos `<script>` (dependências em ordem), ids dos formulários e cartões.
 - `app/sw.js`: se criar/renomear arquivo (CSS novo, ícone novo), adicione na lista `ARQUIVOS` e **aumente `VERSAO`**, senão o celular continua com a versão antiga.
 - Não adicione bibliotecas, fontes externas, CDN, `npm` nem imagens por URL (o app funciona sem internet).

@@ -3,7 +3,7 @@
 // Conteúdo operacional do Painel do Mestre: separado das Fichas dos Jogadores.
 function criarConteudoMestre({ carregar, salvar, ehMestre }) {
   const dados = carregar() || {};
-  const vazio = (mesaId) => ({ mesaId, versao: 0, anotacoes: '', encontros: [], documentos: [], itens: [] });
+  const vazio = (mesaId) => ({ mesaId, versao: 0, anotacoes: '', encontros: [], documentos: [], itens: [], mapas: [] });
 
   function validarTexto(valor, maximo) {
     return typeof valor === 'string' ? valor.trim().slice(0, maximo) : '';
@@ -16,7 +16,8 @@ function criarConteudoMestre({ carregar, salvar, ehMestre }) {
     for (const [chave, limite, campos] of [
       ['encontros', 40, ['id', 'nome', 'nivel', 'jogadores', 'dificuldade', 'pontos', 'orcamento', 'composicao', 'criaturas', 'cenario', 'direcao']],
       ['documentos', 60, ['id', 'titulo', 'tipo', 'conteudo', 'arquivoUrl', 'visivel']],
-      ['itens', 100, ['id', 'nome', 'categoria', 'descricao', 'efeito', 'espacos', 'imagemUrl', 'visivel']]
+      ['itens', 100, ['id', 'nome', 'categoria', 'descricao', 'efeito', 'espacos', 'imagemUrl', 'visivel']],
+      ['mapas', 60, ['id', 'titulo', 'descricao', 'arquivoUrl', 'visivel']]
     ]) {
       const origem = Array.isArray(corpo[chave]) ? corpo[chave] : [];
       if (origem.length > limite) return { erro: 'Limite de registros excedido em ' + chave + '.' };
@@ -58,8 +59,22 @@ function criarConteudoMestre({ carregar, salvar, ehMestre }) {
       const mesa = dados[mesaId] || vazio(mesaId);
       return {
         documentos: mesa.documentos.filter(doc => doc.visivel).map(({ id, titulo, tipo, conteudo, arquivoUrl }) => ({ id, titulo, tipo, conteudo, arquivoUrl })),
-        itens: mesa.itens.filter(item => item.visivel).map(({ id, nome, categoria, descricao, efeito, espacos, imagemUrl }) => ({ id, nome, categoria, descricao, efeito, espacos: Number.isInteger(espacos) ? espacos : 1, imagemUrl }))
+        itens: mesa.itens.filter(item => item.visivel).map(({ id, nome, categoria, descricao, efeito, espacos, imagemUrl }) => ({ id, nome, categoria, descricao, efeito, espacos: Number.isInteger(espacos) ? espacos : 1, imagemUrl })),
+        mapas: (mesa.mapas || []).filter(m => m.visivel).map(({ id, titulo, descricao, arquivoUrl }) => ({ id, titulo, descricao, arquivoUrl }))
       };
+    },
+    // Backup da Mesa (Mestre): devolve/substitui o conteúdo inteiro (sem checar versão: importar é decisão do Mestre).
+    exportar(mesaId) {
+      const atual = dados[mesaId] || vazio(mesaId);
+      return JSON.parse(JSON.stringify({ anotacoes: atual.anotacoes, encontros: atual.encontros, documentos: atual.documentos, itens: atual.itens, mapas: atual.mapas || [] }));
+    },
+    importar(mesaId, conteudo) {
+      const atual = dados[mesaId] || vazio(mesaId);
+      const r = normalizar(conteudo, mesaId, (Number(atual.versao) || 0) + 1);
+      if (r.erro) return { erro: r.erro };
+      dados[mesaId] = r.valor;
+      salvar(dados);
+      return { conteudo: r.valor };
     },
     documentosPublicos(mesaId) {
       return this.publicacoes(mesaId).documentos;
@@ -74,7 +89,7 @@ function criarConteudoMestre({ carregar, salvar, ehMestre }) {
       if (!ehMestre(usuario, mesaId)) return { status: 403, dados: { erro: 'Somente o Mestre desta Mesa pode acessar estes recursos.' } };
       if (metodo === 'GET') {
         const atual = dados[mesaId] || vazio(mesaId);
-        return { status: 200, dados: { conteudo: { ...atual, versao: Number(atual.versao) || 0 } } };
+        return { status: 200, dados: { conteudo: { ...atual, mapas: atual.mapas || [], versao: Number(atual.versao) || 0 } } };
       }
       if (metodo !== 'PUT') return { status: 405, dados: { erro: 'Método não permitido.' } };
       const atual = dados[mesaId] || vazio(mesaId);

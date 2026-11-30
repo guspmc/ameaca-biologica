@@ -1,7 +1,7 @@
 'use strict';
 
 // Módulo de conteúdo do Mestre. Não lê nem altera Fichas de Personagem.
-const CONTEUDO_MESTRE_VAZIO = () => ({ versao: 0, anotacoes: '', encontros: [], documentos: [], itens: [] });
+const CONTEUDO_MESTRE_VAZIO = () => ({ versao: 0, anotacoes: '', encontros: [], documentos: [], itens: [], mapas: [] });
 let BESTIARIO_AB = [];
 let CRIATURAS_AB = [];
 let carregandoBestiarioMestre = false;
@@ -63,12 +63,12 @@ function resolverUrl(u) { return typeof u === 'string' && u.startsWith('/') ? es
 // Imagens de itens: reduz para no máximo 640 px no lado maior (WebP/JPEG) antes de enviar.
 // Economiza espaço no servidor e a imagem cabe na tela do celular. Imagem já pequena vai como está.
 const IMAGEM_LADO_MAX = 640;
-async function reduzirImagem(arquivo) {
+async function reduzirImagem(arquivo, ladoMax = IMAGEM_LADO_MAX) {
   if (!/^image\/(png|jpeg|webp)$/.test(arquivo.type)) return arquivo;
   let bitmap;
   try { bitmap = await createImageBitmap(arquivo); } catch { throw new Error('Não foi possível ler esta imagem. Use PNG, JPG ou WebP.'); }
-  const escala = Math.min(1, IMAGEM_LADO_MAX / Math.max(bitmap.width, bitmap.height));
-  if (escala === 1 && arquivo.size <= 200 * 1024) { bitmap.close(); return arquivo; }
+  const escala = Math.min(1, ladoMax / Math.max(bitmap.width, bitmap.height));
+  if (escala === 1 && arquivo.size <= (ladoMax > IMAGEM_LADO_MAX ? 1024 : 200) * 1024) { bitmap.close(); return arquivo; }
   const tela = document.createElement('canvas');
   tela.width = Math.max(1, Math.round(bitmap.width * escala));
   tela.height = Math.max(1, Math.round(bitmap.height * escala));
@@ -105,6 +105,51 @@ async function abrirArquivoMesa(url) {
     setTimeout(() => URL.revokeObjectURL(temporario), 60000);
   } catch (erro) {
     if (janela) janela.close();
+    mensagem($('conteudo-msg') || $('aviso-mesa'), erro.message, 'erro');
+  }
+}
+
+// Mapas: lado maior de até 2000 px (precisam de mais detalhe que a imagem de um item).
+const MAPA_LADO_MAX = 2000;
+const EH_IMAGEM_URL = /\.(png|jpe?g|webp|gif|svg)(\?|#|$)/i;
+
+// "Abrir em nova guia": mostra um item, documento ou mapa do Mestre em outra guia, para exibir à mesa (puzzles, pistas, mapas).
+// Não entrega nada aos Jogadores. Precisa ser chamado direto de um clique (senão o navegador bloqueia a guia).
+async function abrirNovaGuia({ titulo, subtitulo = '', textos = [], arquivoUrl = '' }) {
+  const guia = window.open('about:blank', '_blank');
+  if (!guia) { mensagem($('conteudo-msg') || $('aviso-mesa'), 'O navegador bloqueou a nova guia. Permita pop-ups para este endereço.', 'aviso'); return; }
+  try {
+    let imagem = '', anexo = '';
+    if (arquivoUrl) {
+      if (arquivoUrl.startsWith('/') || arquivoUrl.includes('/api/mesas/')) {
+        const r = await fetch(resolverUrl(arquivoUrl), { headers: { Authorization: 'Bearer ' + estado.token } });
+        if (!r.ok) throw new Error('Não foi possível abrir o arquivo.');
+        const blob = await r.blob();
+        const url = URL.createObjectURL(blob);
+        setTimeout(() => URL.revokeObjectURL(url), 600000);
+        if (/^image\//.test(blob.type)) imagem = url; else anexo = url;
+      } else if (EH_IMAGEM_URL.test(arquivoUrl)) imagem = arquivoUrl;
+      else anexo = arquivoUrl;
+    }
+    const textosValidos = textos.filter(Boolean);
+    if (anexo && !textosValidos.length && !titulo) { guia.location.href = anexo; return; }
+    const d = guia.document;
+    d.title = titulo || 'Ameaça Biológica';
+    const estilo = d.createElement('style');
+    estilo.textContent = 'body{margin:0 auto;padding:24px;max-width:60rem;background:#111;color:#eee;font:16px/1.5 system-ui,sans-serif}h1{font-size:1.6rem;margin:0 0 4px}.sub{color:#9a9a9a;margin:0 0 16px}img{display:block;max-width:100%;height:auto;margin:16px auto;cursor:zoom-in}img.cheia{max-width:none;cursor:zoom-out}p{white-space:pre-wrap}a{color:#e66}';
+    d.head.append(estilo);
+    const h1 = d.createElement('h1'); h1.textContent = titulo || '';
+    d.body.append(h1);
+    if (subtitulo) { const sub = d.createElement('p'); sub.className = 'sub'; sub.textContent = subtitulo; d.body.append(sub); }
+    if (imagem) {
+      const img = d.createElement('img'); img.src = imagem; img.alt = titulo || 'Imagem';
+      img.addEventListener('click', () => img.classList.toggle('cheia'));
+      d.body.append(img);
+    }
+    for (const t of textosValidos) { const p = d.createElement('p'); p.textContent = t; d.body.append(p); }
+    if (anexo) { const a = d.createElement('a'); a.href = anexo; a.textContent = 'Abrir arquivo anexo'; d.body.append(a); }
+  } catch (erro) {
+    guia.close();
     mensagem($('conteudo-msg') || $('aviso-mesa'), erro.message, 'erro');
   }
 }
@@ -258,6 +303,8 @@ function novoIdConteudo() { return crypto.randomUUID ? crypto.randomUUID() : Str
 
 let documentoEmEdicao = null;
 let itemEmEdicao = null;
+let mapaEmEdicao = null;
+let abaConteudoMestre = 'itens'; // a aba escolhida sobrevive a um redesenho da Mesa
 
 function cancelarEdicaoDocumento() {
   documentoEmEdicao = null;
@@ -310,6 +357,28 @@ function editarItemMestre(id) {
   $('item-guardar').textContent = 'Salvar alterações';
   $('item-cancelar').hidden = false;
   $('item-nome').focus();
+}
+
+function cancelarEdicaoMapa() {
+  mapaEmEdicao = null;
+  $('mapa-titulo').value = '';
+  $('mapa-descricao').value = '';
+  $('mapa-arquivo').value = '';
+  $('mapa-publicar').checked = false;
+  $('mapa-guardar').textContent = 'Salvar mapa';
+  $('mapa-cancelar').hidden = true;
+}
+function editarMapaMestre(id) {
+  const mapa = (conteudoMestre.mapas || []).find(x => x.id === id);
+  if (!mapa) return;
+  mapaEmEdicao = id;
+  $('mapa-titulo').value = mapa.titulo;
+  $('mapa-descricao').value = mapa.descricao || '';
+  $('mapa-arquivo').value = mapa.arquivoUrl || '';
+  $('mapa-publicar').checked = Boolean(mapa.visivel);
+  $('mapa-guardar').textContent = 'Salvar alterações';
+  $('mapa-cancelar').hidden = false;
+  $('mapa-titulo').focus();
 }
 
 function atualizarPreviewImagemItem() {
@@ -368,6 +437,7 @@ function desenharBestiarioMestre(filtro = '') {
 function desenharConteudoMestre() {
   const raiz = $('bloco-conteudo-mestre');
   if (!raiz) return;
+  if (!Array.isArray(conteudoMestre.mapas)) conteudoMestre.mapas = [];
   $('anotacoes-mestre').value = conteudoMestre.anotacoes || '';
   const encontros = $('encontros-mestre'); encontros.replaceChildren();
   for (const item of conteudoMestre.encontros) {
@@ -453,7 +523,9 @@ function desenharConteudoMestre() {
     const remover = elemento('button', 'Excluir', 'botao pequeno perigo');
     remover.type = 'button'; remover.addEventListener('click', () => { if (!confirm('Excluir este documento?')) return; conteudoMestre.documentos = conteudoMestre.documentos.filter(x => x.id !== item.id); salvarConteudoMestre(); });
     if (item.arquivoUrl) { const link = elemento('a', 'Abrir arquivo anexo'); link.href = resolverUrl(item.arquivoUrl); if (item.arquivoUrl.includes('/api/mesas/')) link.addEventListener('click', e => { e.preventDefault(); abrirArquivoMesa(item.arquivoUrl); }); else { link.target = '_blank'; link.rel = 'noopener noreferrer'; } li.append(link); }
-    li.append(editarDoc, publicar, remover); documentos.append(li);
+    const guiaDoc = elemento('button', 'Abrir em nova guia', 'botao pequeno'); guiaDoc.type = 'button'; guiaDoc.dataset.acao = 'nova-guia';
+    guiaDoc.addEventListener('click', () => abrirNovaGuia({ titulo: item.titulo, subtitulo: item.tipo, textos: [item.conteudo], arquivoUrl: item.arquivoUrl }));
+    li.append(guiaDoc, editarDoc, publicar, remover); documentos.append(li);
   }
   const itens = $('itens-mestre'); itens.replaceChildren();
   for (const item of conteudoMestre.itens) {
@@ -477,7 +549,22 @@ function desenharConteudoMestre() {
     publicar.type = 'button'; publicar.addEventListener('click', () => { item.visivel = !item.visivel; salvarConteudoMestre(); });
     const remover = elemento('button', 'Excluir', 'botao pequeno perigo');
     remover.type = 'button'; remover.addEventListener('click', () => { if (!confirm('Excluir este item personalizado?')) return; conteudoMestre.itens = conteudoMestre.itens.filter(x => x.id !== item.id); salvarConteudoMestre(); });
-    li.append(estadoPublicacao, editar, publicar, remover); itens.append(li);
+    const guiaItem = elemento('button', 'Abrir em nova guia', 'botao pequeno'); guiaItem.type = 'button'; guiaItem.dataset.acao = 'nova-guia';
+    guiaItem.addEventListener('click', () => abrirNovaGuia({ titulo: item.nome, subtitulo: item.categoria, textos: [item.descricao, item.efeito ? 'Efeito / regra: ' + item.efeito : ''], arquivoUrl: item.imagemUrl }));
+    li.append(estadoPublicacao, guiaItem, editar, publicar, remover); itens.append(li);
+  }
+  const mapas = $('mapas-mestre'); mapas.replaceChildren();
+  for (const item of conteudoMestre.mapas) {
+    const li = elemento('li', '', 'registro-mestre');
+    li.append(elemento('strong', item.titulo), elemento('p', (item.descricao || 'Sem descrição') + (item.visivel ? ' · compartilhado com os Jogadores' : ' · privado')));
+    const guia = elemento('button', 'Abrir em nova guia', 'botao pequeno'); guia.type = 'button'; guia.dataset.acao = 'nova-guia';
+    guia.addEventListener('click', () => abrirNovaGuia({ titulo: item.titulo, subtitulo: 'Mapa', textos: [item.descricao], arquivoUrl: item.arquivoUrl }));
+    const editarMapa = elemento('button', 'Editar', 'botao pequeno'); editarMapa.type = 'button'; editarMapa.addEventListener('click', () => editarMapaMestre(item.id));
+    const publicarMapa = elemento('button', item.visivel ? 'Retirar publicação' : 'Enviar aos Jogadores', 'botao pequeno'); publicarMapa.type = 'button';
+    publicarMapa.addEventListener('click', () => { item.visivel = !item.visivel; salvarConteudoMestre(); });
+    const removerMapa = elemento('button', 'Excluir', 'botao pequeno perigo'); removerMapa.type = 'button';
+    removerMapa.addEventListener('click', () => { if (!confirm('Excluir este mapa?')) return; conteudoMestre.mapas = conteudoMestre.mapas.filter(x => x.id !== item.id); salvarConteudoMestre(); });
+    li.append(guia, editarMapa, publicarMapa, removerMapa); mapas.append(li);
   }
 }
 
@@ -487,9 +574,9 @@ function montarConteudoMestre() {
   const card = elemento('section', '', 'cartao painel-conteudo'); card.id = 'bloco-conteudo-mestre';
   card.append(elemento('h2', 'Painel de conteúdo'));
   const menu = elemento('nav', '', 'menu-conteudo-mestre'); menu.setAttribute('aria-label', 'Seções do Painel do Mestre');
-  const abas = [['itens','Itens personalizados'],['documentos','Documentações / Files'],['bestiario','Bestiário'],['encontros','Encontros e anotações']];
+  const abas = [['itens','Itens personalizados'],['documentos','Documentações / Files'],['mapas','Mapas'],['bestiario','Bestiário'],['encontros','Encontros e anotações']];
   const paineis = {};
-  const trocarAba = (nome) => { for (const [chave] of abas) { if (paineis[chave]) paineis[chave].hidden = chave !== nome; const botao = menu.querySelector('[data-aba="' + chave + '"]'); if (botao) { botao.setAttribute('aria-selected', String(chave === nome)); botao.tabIndex = chave === nome ? 0 : -1; } } };
+  const trocarAba = (nome) => { abaConteudoMestre = nome; for (const [chave] of abas) { if (paineis[chave]) paineis[chave].hidden = chave !== nome; const botao = menu.querySelector('[data-aba="' + chave + '"]'); if (botao) { botao.setAttribute('aria-selected', String(chave === nome)); botao.tabIndex = chave === nome ? 0 : -1; } } };
   for (const [chave, rotulo] of abas) { const botao = elemento('button', rotulo, 'botao pequeno'); botao.type = 'button'; botao.dataset.aba = chave; botao.setAttribute('role','tab'); botao.setAttribute('aria-selected',String(chave==='itens')); botao.addEventListener('click',()=>trocarAba(chave)); menu.append(botao); }
   card.append(menu);
   const msg = elemento('p', '', 'mensagem'); msg.id = 'conteudo-msg'; msg.hidden = true;
@@ -654,15 +741,46 @@ function montarConteudoMestre() {
     cancelarEdicaoItem(); salvarConteudoMestre(); });
   itensSec.append(fi, elemento('ul', '', 'lista')); itensSec.lastChild.id = 'itens-mestre'; card.append(itensSec);
 
+  const mapasSec = elemento('section', '', 'subpainel-mestre'); mapasSec.dataset.secao = 'mapas'; paineis.mapas = mapasSec; mapasSec.append(elemento('h3', 'Mapas'));
+  mapasSec.append(elemento('p', 'Guarde mapas (imagem ou PDF), envie aos Jogadores quando quiser e abra em outra guia para mostrar à mesa. Imagens grandes são reduzidas para até ' + MAPA_LADO_MAX + ' px.', 'dica'));
+  const fmapa = elemento('form', '', 'form-encontro-mestre');
+  const [lmt, tituloMapa] = campoConteudo('Nome do mapa', 'mapa-titulo');
+  const [lmd, descMapa] = campoConteudo('Descrição (opcional)', 'mapa-descricao', 'textarea'); descMapa.rows = 2; descMapa.maxLength = 12000;
+  const [lma, arquivoMapa] = campoConteudo('Mapa: endereço (URL) ou arquivo do computador', 'mapa-arquivo');
+  arquivoMapa.type = 'text'; arquivoMapa.inputMode = 'url'; arquivoMapa.maxLength = 1000; arquivoMapa.placeholder = 'https://… (ou escolha um arquivo abaixo)';
+  const uploadMapa = elemento('input'); uploadMapa.type = 'file'; uploadMapa.accept = '.png,.jpg,.jpeg,.webp,.pdf'; uploadMapa.id = 'mapa-arquivo-upload';
+  let enviandoMapa = false;
+  uploadMapa.addEventListener('change', async () => {
+    const arquivo = uploadMapa.files?.[0]; if (!arquivo) return;
+    enviandoMapa = true; $('mapa-guardar').disabled = true; mensagem(msg, 'Preparando e enviando o mapa…', 'info');
+    try { arquivoMapa.value = await enviarArquivoMestre(await reduzirImagem(arquivo, MAPA_LADO_MAX)); mensagem(msg, 'Mapa enviado.', 'info'); }
+    catch (erro) { mensagem(msg, erro.message, 'erro'); }
+    finally { enviandoMapa = false; $('mapa-guardar').disabled = false; uploadMapa.value = ''; }
+  });
+  const publicarMapaCk = elemento('input'); publicarMapaCk.type = 'checkbox'; publicarMapaCk.id = 'mapa-publicar';
+  const lpm = elemento('label', 'Compartilhar mapa com os Jogadores'); lpm.prepend(publicarMapaCk);
+  const guardarMapa = elemento('button', 'Salvar mapa', 'botao'); guardarMapa.type = 'submit'; guardarMapa.id = 'mapa-guardar';
+  const cancelarMapa = elemento('button', 'Cancelar edição', 'botao pequeno'); cancelarMapa.type = 'button'; cancelarMapa.id = 'mapa-cancelar'; cancelarMapa.hidden = true; cancelarMapa.addEventListener('click', cancelarEdicaoMapa);
+  fmapa.append(lmt, tituloMapa, lmd, descMapa, lma, arquivoMapa, uploadMapa, lpm, guardarMapa, cancelarMapa);
+  fmapa.addEventListener('submit', e => { e.preventDefault(); if (!tituloMapa.value.trim()) return;
+    if (enviandoMapa) { mensagem(msg, 'Aguarde o envio do mapa terminar.', 'aviso'); return; }
+    if (!Array.isArray(conteudoMestre.mapas)) conteudoMestre.mapas = [];
+    const dados = { titulo: tituloMapa.value.trim(), descricao: descMapa.value, arquivoUrl: arquivoMapa.value.trim(), visivel: publicarMapaCk.checked };
+    if (mapaEmEdicao) { const m = conteudoMestre.mapas.find(x => x.id === mapaEmEdicao); if (m) Object.assign(m, dados); }
+    else conteudoMestre.mapas.unshift({ id: novoIdConteudo(), ...dados });
+    cancelarEdicaoMapa(); salvarConteudoMestre(); });
+  mapasSec.append(fmapa, elemento('ul', '', 'lista')); mapasSec.lastChild.id = 'mapas-mestre'; card.append(mapasSec);
+
   const ulE = elemento('ul', '', 'lista'); ulE.id = 'encontros-mestre';
   const eSec = elemento('section', '', 'subpainel-mestre'); eSec.dataset.secao = 'encontros'; eSec.append(elemento('h3', 'Encontros preparados'), ulE); encontro.append(eSec);
   raiz.append(card);
-  trocarAba('itens');
+  trocarAba(abas.some(([k]) => k === abaConteudoMestre) ? abaConteudoMestre : 'itens');
   desenharConteudoMestre();
 }
 
 let documentosPublicosMesa = [];
 let itensPublicosMesa = [];
+let mapasPublicosMesa = [];
 let carregandoDocumentosPublicos = false;
 const urlsImagemPublicaMesa = new Set();
 function liberarImagensPublicasMesa() {
@@ -678,20 +796,31 @@ async function carregarDocumentosPublicos() {
     });
     documentosPublicosMesa = r.documentos || [];
     itensPublicosMesa = r.itens || [];
-  } catch { documentosPublicosMesa = []; itensPublicosMesa = []; }
+    mapasPublicosMesa = r.mapas || [];
+  } catch { documentosPublicosMesa = []; itensPublicosMesa = []; mapasPublicosMesa = []; }
   finally { carregandoDocumentosPublicos = false; }
 }
 function montarDocumentosPublicos() {
   if (estado.mesaAtual?.papel !== 'jogador' || $('documentos-publicos-mesa')) return;
   const card = elemento('section', '', 'cartao'); card.id = 'documentos-publicos-mesa';
   card.append(elemento('h2', 'Documentos compartilhados pelo Mestre'));
-  if (!documentosPublicosMesa.length && !itensPublicosMesa.length) card.append(elemento('p', 'Nenhum documento ou item foi compartilhado nesta Mesa.', 'dica'));
+  if (!documentosPublicosMesa.length && !itensPublicosMesa.length && !mapasPublicosMesa.length) card.append(elemento('p', 'Nenhum documento, mapa ou item foi compartilhado nesta Mesa.', 'dica'));
   for (const doc of documentosPublicosMesa) {
     const sec = elemento('article', '', 'subpainel-mestre');
     sec.append(elemento('h3', doc.titulo), elemento('p', doc.tipo, 'dica'));
     const corpo = elemento('p', doc.conteudo); corpo.style.whiteSpace = 'pre-wrap'; sec.append(corpo);
     if (doc.arquivoUrl) { const link = elemento('a', 'Abrir arquivo anexo'); link.href = resolverUrl(doc.arquivoUrl); link.addEventListener('click', e => { if (doc.arquivoUrl.includes('/api/mesas/')) { e.preventDefault(); abrirArquivoMesa(doc.arquivoUrl); } }); sec.append(link); }
     card.append(sec);
+  }
+  if (mapasPublicosMesa.length) {
+    card.append(elemento('h2', 'Mapas compartilhados pelo Mestre'));
+    for (const mapa of mapasPublicosMesa) {
+      const sec = elemento('article', '', 'subpainel-mestre');
+      sec.append(elemento('h3', mapa.titulo));
+      if (mapa.descricao) sec.append(elemento('p', mapa.descricao));
+      if (mapa.arquivoUrl) { const b = elemento('button', 'Abrir em nova guia', 'botao pequeno'); b.type = 'button'; b.dataset.acao = 'nova-guia'; b.addEventListener('click', () => abrirNovaGuia({ titulo: mapa.titulo, subtitulo: 'Mapa', textos: [mapa.descricao], arquivoUrl: mapa.arquivoUrl })); sec.append(b); }
+      card.append(sec);
+    }
   }
   if (itensPublicosMesa.length) {
     card.append(elemento('h2', 'Itens disponibilizados pelo Mestre'));
@@ -729,6 +858,7 @@ window.carregarMesaAtual = async function () {
     conteudoMestre = CONTEUDO_MESTRE_VAZIO();
     documentosPublicosMesa = [];
     itensPublicosMesa = [];
+    mapasPublicosMesa = [];
     mesaConteudoCarregada = estado.mesaId;
   }
   await carregarMesaConteudoOriginal();
@@ -736,7 +866,7 @@ window.carregarMesaAtual = async function () {
   if (estado.mesaAtual?.papel === 'mestre') await carregarBestiarioMestre();
   if (estado.mesaAtual?.papel === 'mestre') await carregarConteudoMestre(true);
   else {
-    documentosPublicosMesa = []; itensPublicosMesa = [];
+    documentosPublicosMesa = []; itensPublicosMesa = []; mapasPublicosMesa = [];
     await carregarDocumentosPublicos();
     window.renderizarMesa();
   }

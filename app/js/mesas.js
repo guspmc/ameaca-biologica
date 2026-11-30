@@ -308,6 +308,8 @@ function painelDoMestre(m) {
   }
 
   if (typeof cartaoProgressaoMestre === 'function') partes.push(cartaoProgressaoMestre(m), cartaoItensMestre(m));
+  if (typeof cartaoBauMestre === 'function') partes.push(cartaoBauMestre(m));
+  if (typeof cartaoBackupMesa === 'function') partes.push(cartaoBackupMesa());
 
   partes.push(h('div', { class: 'cartao desativado' },
     h('h2', {}, 'Em breve'),

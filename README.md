@@ -2,7 +2,9 @@
 
 Aplicativo (PWA) para jogar **Ameaça Biológica RPG**: fichas de personagem, Painel do Mestre e Mesas, tudo ligado por um servidor local no computador do Mestre. Gratuito, sem internet e sem bibliotecas externas.
 
-> **Etapa atual (v0.12):** ajustes pedidos após o teste da v0.11: Origens com efeito real (Operário escolhe a arma-ferramenta, Lutador, Desgarrado, usos 1/Descanso, botões de SA), equipamento inicial editável no rascunho, avisos abaixo dos botões e limpos ao enviar, lixeira no lugar do ✕, resumo (Nível/Classe/Origem) no pedido do Mestre, imagens de itens reduzidas a 640 px, "Itens do Mestre" em blocos na Ficha, Ficha enxuta (Resumo no topo, Ataques com seletor de arma, seções recolhidas, sem Perícias Passivas), **modo Manual/Auto**, barra superior com folga para o entalhe da câmera, marcador da barra inferior acompanha a rolagem e **Exportar PDF** da Ficha Ativa. As Fichas Offline foram removidas: a Ficha só existe dentro de uma Mesa; depois de aprovada, dá para exportar em PDF (somente leitura) e, para jogar sem aparelhos, há a ficha imprimível nas últimas páginas do Arquivo do Jogador.
+> **Etapa atual (v0.13):** **Baú Compartilhado** (botão abaixo do Inventário; o Mestre autoriza cada Jogador, que pode enviar itens do Inventário e retirar itens do Baú; o servidor faz cada troca de uma vez, com horário, para ninguém pegar o mesmo item; o Mestre adiciona itens exclusivos, inclusive **munição infinita**, e vê o histórico), **Mapas** no Painel do Mestre (guardar, enviar aos Jogadores, abrir em nova guia), **Abrir em nova guia** também para itens e documentos privados, **Exportar Mesa / Importar Mesa** (backup do Painel do Mestre, anexos e Baú) e `verificar-dependencias.bat` (o `iniciar.bat` confere o Node.js e oferece instalar).
+>
+> **Antes (v0.12):** ajustes pedidos após o teste da v0.11: Origens com efeito real (Operário escolhe a arma-ferramenta, Lutador, Desgarrado, usos 1/Descanso, botões de SA), equipamento inicial editável no rascunho, avisos abaixo dos botões e limpos ao enviar, lixeira no lugar do ✕, resumo (Nível/Classe/Origem) no pedido do Mestre, imagens de itens reduzidas a 640 px, "Itens do Mestre" em blocos na Ficha, Ficha enxuta (Resumo no topo, Ataques com seletor de arma, seções recolhidas, sem Perícias Passivas), **modo Manual/Auto**, barra superior com folga para o entalhe da câmera, marcador da barra inferior acompanha a rolagem e **Exportar PDF** da Ficha Ativa. As Fichas Offline foram removidas: a Ficha só existe dentro de uma Mesa; depois de aprovada, dá para exportar em PDF (somente leitura) e, para jogar sem aparelhos, há a ficha imprimível nas últimas páginas do Arquivo do Jogador.
 >
 > **Antes (v0.7):** **Subir de Nível** (a Ficha Ativa gera um rascunho de Nível +1; quando o Mestre aprova, ele substitui a antiga), **Duplicar**, **Exportar/Importar Ficha** em arquivo `.json` e **Fichas Offline** (guardadas só no aparelho, sem servidor, Mesa ou aprovação; até 30).
 >
@@ -16,7 +18,7 @@ Aplicativo (PWA) para jogar **Ameaça Biológica RPG**: fichas de personagem, Pa
 
 ## Como iniciar o servidor (Windows, computador do Mestre)
 
-1. Instale o [Node.js](https://nodejs.org) (versão LTS), uma vez só.
+1. O Node.js (versão LTS, gratuito) é a única coisa necessária. Se não estiver instalado, o `iniciar.bat` avisa e oferece instalar sozinho (ou abre o site de download). Também dá para instalar antes pelo [nodejs.org](https://nodejs.org).
 2. Baixe este projeto (botão verde **Code → Download ZIP**) e extraia numa pasta.
 3. Dê **dois cliques em `iniciar.bat`**.
 4. Se o Windows perguntar sobre o Firewall, marque **Redes privadas** e permita.

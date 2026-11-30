@@ -1,0 +1,273 @@
+'use strict';
+/*
+ * Baú Compartilhado (um por Mesa). Guarda em dados/bau.json: { mesaId: { versao, atualizadoEm, itens, permissoes, historico } }.
+ *   - Um só Baú para a Mesa; todas as trocas passam por aqui (o servidor atende um pedido por vez), então
+ *     dois Jogadores nunca pegam o mesmo item. Cada alteração aumenta `versao` e grava o horário no `historico`.
+ *   - Acesso individual: o Jogador pede, o Mestre permite ou nega (sem limite de pedidos). "Fechar" revoga todos.
+ *   - Enviar/Retirar mexem na Ficha Ativa do Jogador pelo servidor (fichas.mexerNoInventario), de forma atômica.
+ *   - Itens do Mestre ("exclusivos"): `infinito` não acaba quando alguém retira (ex.: munição); só o Mestre vê a marca.
+ * Entradas: { id, tipo: 'item'|'municao'|'moedas', item?, municao?, qtd?, infinito?, por, quando }
+ */
+const crypto = require('crypto');
+const REGRAS = require('../app/js/regras.js');
+const ARSENAL = require('../app/js/dados-arsenal.js');
+
+const mesmo = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+const erro = (status, mensagem) => ({ ok: false, status, erro: mensagem });
+const HISTORICO_MAX = 200;
+const ITENS_MAX = 500;
+
+function criarBau({ carregar, salvar, infoMesa, fichas }) {
+  const dados = carregar() || {};
+  const gravar = () => salvar(dados);
+
+  function doBau(mesaId) {
+    if (!dados[mesaId]) dados[mesaId] = { versao: 0, atualizadoEm: null, itens: [], permissoes: {}, historico: [] };
+    return dados[mesaId];
+  }
+
+  function registrar(b, usuario, texto) {
+    const agora = new Date().toISOString();
+    b.versao++;
+    b.atualizadoEm = agora;
+    b.historico.push({ quando: agora, usuario, texto });
+    if (b.historico.length > HISTORICO_MAX) b.historico.splice(0, b.historico.length - HISTORICO_MAX);
+  }
+
+  // Nome e Espaços mostrados no bloco (o Jogador não vê descrição, só o nome).
+  function rotulo(e) {
+    if (e.tipo === 'item') return { nome: e.item.nome, espacos: REGRAS.espacosDoItem(e.item) };
+    if (e.tipo === 'municao') {
+      const m = ARSENAL.municaoPorId(e.municao);
+      return { nome: `${m ? m.nome : e.municao} ×${e.qtd}`, espacos: m ? Math.ceil(e.qtd / m.porEspaco) : 1 };
+    }
+    return { nome: `Moedas Antigas ×${e.qtd}`, espacos: Math.ceil(e.qtd / 3) };
+  }
+
+  function acesso(mesaId, usuario) {
+    const info = infoMesa(mesaId);
+    if (!info) return { falha: erro(404, 'Mesa não encontrada ou encerrada.') };
+    if (mesmo(info.mestre, usuario)) return { info, papel: 'mestre' };
+    if (!info.aprovados.some((u) => mesmo(u, usuario))) return { falha: erro(403, 'Você não está aprovado nesta Mesa.') };
+    return { info, papel: 'jogador' };
+  }
+
+  const permitidos = (b) => Object.values(b.permissoes).filter((p) => p.estado === 'permitido').map((p) => p.usuario);
+  const todos = (info, b) => [info.mestre, ...permitidos(b)];
+
+  function visao(b, papel, estadoDoJogador) {
+    const itens = b.itens.map((e) => {
+      const r = rotulo(e);
+      return { id: e.id, tipo: e.tipo, nome: r.nome, espacos: r.espacos, ...(papel === 'mestre' ? { infinito: !!e.infinito, por: e.por, quando: e.quando } : {}) };
+    });
+    const ultima = b.historico[b.historico.length - 1] || null;
+    const base = { versao: b.versao, atualizadoEm: b.atualizadoEm, ultima, itens };
+    if (papel === 'mestre') {
+      return { ...base, permissoes: Object.values(b.permissoes), historico: b.historico.slice(-40).reverse() };
+    }
+    return { acesso: estadoDoJogador, ...(estadoDoJogador === 'permitido' ? base : {}) };
+  }
+
+  function estadoDe(b, usuario) {
+    const p = b.permissoes[String(usuario).toLowerCase()];
+    return p ? p.estado : 'nenhum';
+  }
+
+  function exigirPermitido(mesaId, usuario) {
+    const a = acesso(mesaId, usuario);
+    if (a.falha) return { falha: a.falha };
+    const b = doBau(mesaId);
+    if (a.papel === 'jogador' && estadoDe(b, usuario) !== 'permitido') return { falha: erro(403, 'O Mestre não liberou o Baú Compartilhado para você.') };
+    return { ...a, b };
+  }
+
+  // Monta uma entrada validada (usada pelo Mestre e pela importação).
+  function montarEntrada(corpo, por) {
+    const tipo = corpo && corpo.tipo;
+    const base = { id: crypto.randomUUID(), por, quando: new Date().toISOString(), ...(corpo.infinito ? { infinito: true } : {}) };
+    if (tipo === 'item') {
+      const ent = corpo.item && typeof corpo.item === 'object' ? corpo.item : {};
+      const n = REGRAS.normalizar({ itens: [{ ...ent, equip: false, inicial: false }] }).itens[0];
+      if (!n || !n.nome) return { erro: 'Dê um nome ao item.' };
+      return { entrada: { ...base, tipo, item: n } };
+    }
+    if (tipo === 'municao') {
+      if (!ARSENAL.municaoPorId(corpo.municao)) return { erro: 'Munição inválida.' };
+      const qtd = Math.trunc(Number(corpo.qtd));
+      if (!(qtd >= 1 && qtd <= 9999)) return { erro: 'Quantidade de munição inválida (1 a 9999).' };
+      return { entrada: { ...base, tipo, municao: corpo.municao, qtd } };
+    }
+    if (tipo === 'moedas') {
+      const qtd = Math.trunc(Number(corpo.qtd));
+      if (!(qtd >= 1 && qtd <= 99)) return { erro: 'Quantidade de Moedas inválida (1 a 99).' };
+      return { entrada: { ...base, tipo, qtd } };
+    }
+    return { erro: 'Tipo de entrada inválido.' };
+  }
+
+  return {
+    // GET: Mestre vê tudo; Jogador vê o Baú só se estiver permitido (senão, só o estado do pedido).
+    ver(mesaId, usuario) {
+      const a = acesso(mesaId, usuario);
+      if (a.falha) return a.falha;
+      const b = doBau(mesaId);
+      return { ok: true, status: 200, bau: visao(b, a.papel, estadoDe(b, usuario)), papel: a.papel };
+    },
+
+    // Jogador toca no botão do Baú: se ainda não está permitido, o pedido aparece no Painel do Mestre.
+    pedir(mesaId, usuario, corpo) {
+      const a = acesso(mesaId, usuario);
+      if (a.falha) return a.falha;
+      if (a.papel === 'mestre') return erro(409, 'O Mestre já tem acesso ao Baú.');
+      const b = doBau(mesaId);
+      const chave = String(usuario).toLowerCase();
+      if (estadoDe(b, usuario) !== 'permitido') {
+        b.permissoes[chave] = { usuario, personagem: String((corpo && corpo.personagem) || '').trim().slice(0, 40), estado: 'pendente', quando: new Date().toISOString() };
+        gravar();
+      }
+      return { ok: true, status: 200, bau: visao(b, 'jogador', estadoDe(b, usuario)), avisar: [a.info.mestre] };
+    },
+
+    decidir(mesaId, usuario, alvo, permitir) {
+      const a = acesso(mesaId, usuario);
+      if (a.falha) return a.falha;
+      if (a.papel !== 'mestre') return erro(403, 'Só o Mestre decide o acesso ao Baú.');
+      const b = doBau(mesaId);
+      const p = b.permissoes[String(alvo).toLowerCase()];
+      if (!p) return erro(404, 'Não há pedido deste Jogador.');
+      p.estado = permitir ? 'permitido' : 'negado';
+      p.quando = new Date().toISOString();
+      registrar(b, usuario, `${permitir ? 'Permitiu' : 'Negou'} o acesso de ${p.usuario} ao Baú.`);
+      gravar();
+      return { ok: true, status: 200, bau: visao(b, 'mestre'), avisar: [a.info.mestre, p.usuario] };
+    },
+
+    // Revoga o acesso de todos os Jogadores de uma vez.
+    fechar(mesaId, usuario) {
+      const a = acesso(mesaId, usuario);
+      if (a.falha) return a.falha;
+      if (a.papel !== 'mestre') return erro(403, 'Só o Mestre fecha o Baú.');
+      const b = doBau(mesaId);
+      const afetados = Object.values(b.permissoes).filter((p) => p.estado === 'permitido');
+      const agora = new Date().toISOString();
+      for (const p of afetados) { p.estado = 'revogado'; p.quando = agora; }
+      registrar(b, usuario, 'Fechou o Baú Compartilhado: acesso de todos os Jogadores revogado.');
+      gravar();
+      return { ok: true, status: 200, bau: visao(b, 'mestre'), avisar: [a.info.mestre, ...afetados.map((p) => p.usuario)] };
+    },
+
+    // Jogador manda algo do Inventário para o Baú (sai da Ficha e entra no Baú no mesmo passo).
+    enviar(mesaId, usuario, corpo) {
+      const x = exigirPermitido(mesaId, usuario);
+      if (x.falha) return x.falha;
+      if (x.papel !== 'jogador') return erro(403, 'Só Jogadores enviam itens do próprio Inventário.');
+      const { b } = x;
+      if (b.itens.length >= ITENS_MAX) return erro(409, 'O Baú está cheio (500 entradas).');
+      const tipo = corpo && corpo.tipo;
+      const r = fichas.mexerNoInventario(mesaId, usuario, corpo && corpo.fichaId, (d) => {
+        if (tipo === 'item') {
+          const idx = Math.trunc(Number(corpo.indice));
+          const it = d.itens[idx];
+          if (!it || it.nome !== corpo.nome) return { erro: 'Seu Inventário mudou. Reabra o Baú e escolha de novo.' };
+          d.itens.splice(idx, 1);
+          return { extra: { tipo, item: { ...it, equip: false } } };
+        }
+        if (tipo === 'municao') {
+          const m = ARSENAL.municaoPorId(corpo.municao);
+          const qtd = Math.trunc(Number(corpo.qtd));
+          if (!m || !(qtd >= 1) || (d.municoes[m.id] || 0) < qtd) return { erro: 'Você não tem essa quantidade de munição.' };
+          d.municoes[m.id] -= qtd;
+          return { extra: { tipo, municao: m.id, qtd } };
+        }
+        if (tipo === 'moedas') {
+          const qtd = Math.trunc(Number(corpo.qtd));
+          if (!(qtd >= 1) || d.moedas < qtd) return { erro: 'Você não tem tantas Moedas.' };
+          d.moedas -= qtd;
+          return { extra: { tipo, qtd } };
+        }
+        return { erro: 'Tipo inválido.' };
+      });
+      if (!r.ok) return r;
+      const m = montarEntrada(r.extra, usuario);
+      b.itens.push(m.entrada);
+      registrar(b, usuario, `${usuario} enviou ${rotulo(m.entrada).nome} ao Baú.`);
+      gravar();
+      return { ok: true, status: 200, bau: visao(b, 'jogador', 'permitido'), ficha: r.dados, avisar: todos(x.info, b).filter((u) => !mesmo(u, usuario)) };
+    },
+
+    // Jogador tira uma entrada do Baú para o próprio Inventário (item "infinito" continua lá).
+    retirar(mesaId, usuario, corpo) {
+      const x = exigirPermitido(mesaId, usuario);
+      if (x.falha) return x.falha;
+      if (x.papel !== 'jogador') return erro(403, 'Só Jogadores retiram itens para o Inventário.');
+      const { b } = x;
+      const e = b.itens.find((i) => i.id === (corpo && corpo.entradaId));
+      if (!e) return erro(409, 'Este item já saiu do Baú. Alguém foi mais rápido.');
+      const r = fichas.mexerNoInventario(mesaId, usuario, corpo.fichaId, (d) => {
+        if (e.tipo === 'item') d.itens.push({ ...e.item, equip: false });
+        else if (e.tipo === 'municao') d.municoes[e.municao] = (d.municoes[e.municao] || 0) + e.qtd;
+        else {
+          if (d.moedas + e.qtd > 99) return { erro: 'Moedas demais (máximo 99).' };
+          d.moedas += e.qtd;
+        }
+        return {};
+      });
+      if (!r.ok) return r;
+      const nome = rotulo(e).nome;
+      if (!e.infinito) b.itens.splice(b.itens.indexOf(e), 1);
+      registrar(b, usuario, `${usuario} retirou ${nome} do Baú.`);
+      gravar();
+      return { ok: true, status: 200, bau: visao(b, 'jogador', 'permitido'), ficha: r.dados, avisar: todos(x.info, b).filter((u) => !mesmo(u, usuario)) };
+    },
+
+    // Mestre: coloca um item "exclusivo" (pode ser infinito) ou remove qualquer entrada.
+    adicionar(mesaId, usuario, corpo) {
+      const a = acesso(mesaId, usuario);
+      if (a.falha) return a.falha;
+      if (a.papel !== 'mestre') return erro(403, 'Só o Mestre adiciona itens ao Baú.');
+      const b = doBau(mesaId);
+      if (b.itens.length >= ITENS_MAX) return erro(409, 'O Baú está cheio (500 entradas).');
+      const m = montarEntrada(corpo || {}, usuario);
+      if (m.erro) return erro(400, m.erro);
+      b.itens.push(m.entrada);
+      registrar(b, usuario, `Mestre colocou ${rotulo(m.entrada).nome}${m.entrada.infinito ? ' (infinito)' : ''} no Baú.`);
+      gravar();
+      return { ok: true, status: 200, bau: visao(b, 'mestre'), avisar: todos(a.info, b) };
+    },
+
+    remover(mesaId, usuario, entradaId) {
+      const a = acesso(mesaId, usuario);
+      if (a.falha) return a.falha;
+      if (a.papel !== 'mestre') return erro(403, 'Só o Mestre remove itens do Baú.');
+      const b = doBau(mesaId);
+      const i = b.itens.findIndex((e) => e.id === entradaId);
+      if (i < 0) return erro(404, 'Item não encontrado no Baú.');
+      const [e] = b.itens.splice(i, 1);
+      registrar(b, usuario, `Mestre removeu ${rotulo(e).nome} do Baú.`);
+      gravar();
+      return { ok: true, status: 200, bau: visao(b, 'mestre'), avisar: todos(a.info, b) };
+    },
+
+    // Backup da Mesa: só o conteúdo do Baú (permissões e histórico não vão: são da sessão).
+    exportar(mesaId) { return doBau(mesaId).itens.map((e) => ({ ...e })); },
+    importar(mesaId, usuario, itens) {
+      const b = doBau(mesaId);
+      const novos = [];
+      for (const e of Array.isArray(itens) ? itens.slice(0, ITENS_MAX) : []) {
+        const m = montarEntrada(e || {}, usuario);
+        if (m.entrada) novos.push({ ...m.entrada, por: String(e.por || usuario).slice(0, 40) });
+      }
+      b.itens = novos;
+      b.permissoes = {};
+      registrar(b, usuario, `Mestre importou a Mesa: ${novos.length} entrada(s) no Baú.`);
+      gravar();
+      return novos.length;
+    },
+
+    apagar(mesaId) {
+      if (Object.prototype.hasOwnProperty.call(dados, mesaId)) { delete dados[mesaId]; gravar(); }
+    },
+  };
+}
+
+module.exports = { criarBau };
