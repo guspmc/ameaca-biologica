@@ -147,9 +147,9 @@ function req(metodo, caminho, corpo, token) {
     r = await req('POST', bauUrl('fechar'), {}, tA);
     confere('Jogador não fecha o Baú (403)', r.status === 403);
     r = await req('POST', bauUrl('fechar'), {}, tM);
-    confere('Mestre fecha o Baú', r.status === 200 && r.corpo.bau.permissoes.every((p) => p.estado !== 'permitido'));
+    confere('Mestre fecha o Baú', r.status === 200 && r.corpo.bau.permissoes.length === 0);
     r = await req('GET', bauUrl(), null, tB);
-    confere('Bia perdeu o acesso', r.corpo.bau.acesso === 'revogado' && !r.corpo.bau.itens);
+    confere('Bia perdeu o acesso (lista de pedidos limpa)', r.corpo.bau.acesso === 'nenhum' && !r.corpo.bau.itens);
     r = await req('POST', bauUrl('retirar'), { fichaId: fB, entradaId: pedra }, tB);
     confere('Depois de fechado, Retirar é recusado (403)', r.status === 403);
 
@@ -191,6 +191,57 @@ function req(metodo, caminho, corpo, token) {
     confere('O anexo importado abre na nova Mesa', r.status === 200);
     r = await req('GET', `/api/mesas/${mesa2}/bau`, null, tM);
     confere('Baú importado na nova Mesa', r.corpo.bau.itens.length === exp.corpo.bau.length && r.corpo.bau.permissoes.length === 0);
+
+    // ---- Auditoria v0.14
+    // JSON malformado numa rota do Baú não derruba o servidor
+    await new Promise((resolve) => {
+      const pedido = http.request({ hostname: 'localhost', port: PORTA, path: bauUrl('pedir'), method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tA}` } }, (res) => { res.resume(); res.on('end', resolve); });
+      pedido.on('error', resolve); pedido.write('{malformado'); pedido.end();
+    });
+    r = await req('GET', '/api/status');
+    confere('JSON malformado no Baú não derruba o servidor', r.status === 200);
+    // O Jogador não lê "infinito" nem decisões de acesso pelo "última alteração"
+    await req('POST', bauUrl('pedir'), {}, tA);
+    await req('POST', bauUrl('decidir'), { usuario: 'Ana', permitir: true }, tM);
+    await req('POST', bauUrl('adicionar'), { tipo: 'municao', municao: '9mm', qtd: 30, infinito: true }, tM);
+    r = await req('GET', bauUrl(), null, tA);
+    confere('Jogador não vê "infinito" na última alteração', r.corpo.bau.ultima && !/infinit|Permitiu|Negou/i.test(JSON.stringify(r.corpo.bau.ultima)));
+    // Item sem nome não é enviado nem some da Ficha
+    const dBefore = await ficha(tA, fA);
+    // Importar com conteúdo nulo é recusado e não deixa anexos novos
+    r = await req('POST', `/api/mesas/${mesa2}/importar`, { ab: 'mesa-ameaca-biologica', versao: 1, conteudo: null }, tM);
+    confere('Importar com conteúdo nulo é recusado (400)', r.status === 400);
+    r = await req('POST', `/api/mesas/${mesa2}/importar`, { ...exp.corpo, mesa: { missoes: 'abc' } }, tM);
+    confere('Importar com progressão inválida é recusado (400) e nada muda', r.status === 400
+      && (await req('GET', `/api/painel-mestre/${mesa2}/conteudo`, null, tM)).corpo.conteudo.mapas.length === 2);
+    // URL externa que imita o caminho interno é descartada (não vaza o token de sessão)
+    let cx = (await req('GET', `/api/painel-mestre/${mesaId}/conteudo`, null, tM)).corpo.conteudo;
+    cx.itens = [{ id: 'x1', nome: 'Isca', imagemUrl: `http://atacante.example/api/mesas/${mesaId}/arquivos/` + '0'.repeat(8) + '-0000-0000-0000-' + '0'.repeat(12) + '.png' }];
+    r = await req('PUT', `/api/painel-mestre/${mesaId}/conteudo`, cx, tM);
+    confere('URL externa com caminho da API é descartada', r.status === 200 && r.corpo.conteudo.itens[0].imagemUrl === '');
+    // Salvamento atrasado não devolve item que já saiu (Inventário velho é ignorado)
+    const dA0 = await ficha(tA, fA);
+    const velho = JSON.stringify([dA0.itens, dA0.moedas, dA0.municoes]);
+    await req('POST', bauUrl('decidir'), { usuario: 'Ana', permitir: true }, tM);
+    r = await req('POST', bauUrl('enviar'), { fichaId: fA, tipo: 'item', indice: 0, nome: dA0.itens[0].nome }, tA);
+    const dA1 = await ficha(tA, fA);
+    confere('Enviar tirou o item da Ficha', r.status === 200 && dA1.itens.length === dA0.itens.length - 1);
+    r = await req('PUT', `/api/mesas/${mesaId}/fichas/${fA}`, { jogo: { ...dA1.jogo, pv: 1 }, itens: dA0.itens, moedas: dA0.moedas, municoes: dA0.municoes, invBase: velho }, tA);
+    const dA2 = await ficha(tA, fA);
+    confere('Salvamento atrasado: Inventário velho é ignorado, PV vale', r.status === 200 && r.corpo.desatualizada === true && dA2.itens.length === dA1.itens.length && dA2.jogo.pv === 1);
+    r = await req('PUT', `/api/mesas/${mesaId}/fichas/${fA}`, { jogo: dA2.jogo, itens: dA2.itens, moedas: dA2.moedas, municoes: dA2.municoes, invBase: r.corpo.invBase }, tA);
+    confere('Salvamento em dia continua valendo', r.status === 200 && !r.corpo.desatualizada);
+    // Quem é removido da Mesa perde a permissão do Baú
+    await req('POST', bauUrl('decidir'), { usuario: 'Bia', permitir: true }, tM).catch(() => {});
+    await req('POST', bauUrl('pedir'), {}, tB);
+    await req('POST', bauUrl('decidir'), { usuario: 'Bia', permitir: true }, tM);
+    r = await req('GET', bauUrl(), null, tB);
+    const tinha = r.corpo.bau.acesso === 'permitido';
+    await req('POST', `/api/mesas/${mesaId}/jogadores/Bia/remover`, {}, tM);
+    await req('POST', '/api/mesas/entrar', { codigo }, tB);
+    await req('POST', `/api/mesas/${mesaId}/jogadores/Bia/aprovar`, {}, tM);
+    r = await req('GET', bauUrl(), null, tB);
+    confere('Removido e reaprovado: o Baú volta a exigir permissão', tinha && r.corpo.bau.acesso === 'nenhum', JSON.stringify(r.corpo.bau).slice(0, 80));
   } catch (e) {
     console.error(e);
     falhas++;

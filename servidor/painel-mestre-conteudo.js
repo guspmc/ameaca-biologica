@@ -40,7 +40,8 @@ function criarConteudoMestre({ carregar, salvar, ehMestre }) {
             const interno = new RegExp('^/api/mesas/' + String(mesaId).replace(/[^a-zA-Z0-9]/g, '') + '/arquivos/[0-9a-f-]{36}\\.(pdf|png|jpe?g|webp|txt)$', 'i');
             if (interno.test(url)) novo[campo] = url;
             else {
-              try { const parsed = new URL(url); novo[campo] = ['http:', 'https:'].includes(parsed.protocol) ? url : ''; }
+              // Endereço externo que imite o caminho interno da API é descartado (o app só manda o token em caminhos internos).
+              try { const parsed = new URL(url); novo[campo] = ['http:', 'https:'].includes(parsed.protocol) && !/\/api\/mesas\//i.test(url) ? url : ''; }
               catch { novo[campo] = ''; }
             }
           }
@@ -67,6 +68,11 @@ function criarConteudoMestre({ carregar, salvar, ehMestre }) {
     exportar(mesaId) {
       const atual = dados[mesaId] || vazio(mesaId);
       return JSON.parse(JSON.stringify({ anotacoes: atual.anotacoes, encontros: atual.encontros, documentos: atual.documentos, itens: atual.itens, mapas: atual.mapas || [] }));
+    },
+    // Confere um conteúdo de backup sem gravar nada (devolve { erro } ou {}).
+    validarImportacao(mesaId, conteudo) {
+      const r = normalizar(conteudo, mesaId, 0);
+      return r.erro ? { erro: r.erro } : {};
     },
     importar(mesaId, conteudo) {
       const atual = dados[mesaId] || vazio(mesaId);

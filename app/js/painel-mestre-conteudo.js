@@ -59,6 +59,8 @@ function lerConteudoMestreOffline() { return envelopeConteudoMestreOffline()?.co
 function conteudoMestreOfflinePendente() { return envelopeConteudoMestreOffline()?.pendente === true; }
 
 // Caminhos internos ("/api/...") ganham o endereço do servidor atual; links externos ficam como estão.
+// O token de sessão só vai para caminhos internos do próprio servidor (começam com /); nunca para endereços externos.
+function cabecalhoMesa(u) { return typeof u === 'string' && u.startsWith('/') ? { Authorization: 'Bearer ' + estado.token } : {}; }
 function resolverUrl(u) { return typeof u === 'string' && u.startsWith('/') ? estado.base + u : u; }
 // Imagens de itens: reduz para no máximo 640 px no lado maior (WebP/JPEG) antes de enviar.
 // Economiza espaço no servidor e a imagem cabe na tela do celular. Imagem já pequena vai como está.
@@ -97,7 +99,7 @@ async function enviarArquivoMestre(arquivo) {
 async function abrirArquivoMesa(url) {
   const janela = window.open('about:blank', '_blank');
   try {
-    const resposta = await fetch(resolverUrl(url), { headers: { Authorization: 'Bearer ' + estado.token } });
+    const resposta = await fetch(resolverUrl(url), { headers: cabecalhoMesa(url) });
     if (!resposta.ok) throw new Error('Não foi possível abrir o anexo.');
     const temporario = URL.createObjectURL(await resposta.blob());
     if (janela) janela.location.href = temporario;
@@ -121,8 +123,8 @@ async function abrirNovaGuia({ titulo, subtitulo = '', textos = [], arquivoUrl =
   try {
     let imagem = '', anexo = '';
     if (arquivoUrl) {
-      if (arquivoUrl.startsWith('/') || arquivoUrl.includes('/api/mesas/')) {
-        const r = await fetch(resolverUrl(arquivoUrl), { headers: { Authorization: 'Bearer ' + estado.token } });
+      if (arquivoUrl.startsWith('/')) {
+        const r = await fetch(resolverUrl(arquivoUrl), { headers: cabecalhoMesa(arquivoUrl) });
         if (!r.ok) throw new Error('Não foi possível abrir o arquivo.');
         const blob = await r.blob();
         const url = URL.createObjectURL(blob);
@@ -393,9 +395,9 @@ function atualizarPreviewImagemItem() {
     const parsed = new URL(url, estado.base);
     if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('URL inválida');
     preview.hidden = false;
-    if (url.includes('/api/mesas/')) {
+    if (url.startsWith('/api/mesas/')) {
       preview.removeAttribute('src');
-      fetch(resolverUrl(url), { headers: { Authorization: 'Bearer ' + estado.token } })
+      fetch(resolverUrl(url), { headers: cabecalhoMesa(url) })
         .then(resposta => resposta.ok ? resposta.blob() : Promise.reject())
         .then(blob => {
           if (requisicao !== itemImagemPreviewRequisicao) return;
@@ -533,7 +535,7 @@ function desenharConteudoMestre() {
     li.append(elemento('strong', item.nome), elemento('p', (item.categoria || 'Item') + ' · ' + (item.efeito || item.descricao || 'Sem efeito descrito')));
     if (item.imagemUrl) {
       const img = elemento('img'); img.alt = 'Imagem de ' + item.nome; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.className = 'item-imagem-mestre';
-      if (item.imagemUrl.includes('/api/mesas/')) fetch(resolverUrl(item.imagemUrl), { headers: { Authorization: 'Bearer ' + estado.token } }).then(r => r.ok ? r.blob() : Promise.reject()).then(blob => {
+      if (item.imagemUrl.startsWith('/api/mesas/')) fetch(resolverUrl(item.imagemUrl), { headers: cabecalhoMesa(item.imagemUrl) }).then(r => r.ok ? r.blob() : Promise.reject()).then(blob => {
               if (!img.isConnected) return;
               const url = URL.createObjectURL(blob);
               urlsImagemPublicaMesa.add(url);
@@ -829,8 +831,8 @@ function montarDocumentosPublicos() {
       sec.append(elemento('h3', item.nome), elemento('p', item.categoria || 'Item', 'dica'));
       if (item.imagemUrl) {
         const img = elemento('img'); img.alt = 'Imagem de ' + item.nome; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.className = 'item-imagem-mestre';
-        if (item.imagemUrl.includes('/api/mesas/')) {
-          fetch(resolverUrl(item.imagemUrl), { headers: { Authorization: 'Bearer ' + estado.token } })
+        if (item.imagemUrl.startsWith('/api/mesas/')) {
+          fetch(resolverUrl(item.imagemUrl), { headers: cabecalhoMesa(item.imagemUrl) })
             .then(resposta => resposta.ok ? resposta.blob() : Promise.reject())
             .then(blob => { const url = URL.createObjectURL(blob); urlsImagemPublicaMesa.add(url); img.src = url; }).catch(() => {});
         } else img.src = item.imagemUrl;

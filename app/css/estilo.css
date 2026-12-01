@@ -378,3 +378,12 @@ input[type="checkbox"], input[type="radio"] { width: auto; }
 .bloco.selecionado { outline: 2px solid var(--acento, #c33); }
 .bloco-infinito { border-style: dashed; }
 .bau-infinito { display: block; margin: 8px 0; }
+
+/* Troca entre Jogadores */
+.troca-popup .exame { width: min(40rem, 100%); }
+.troca-colunas { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 560px) { .troca-colunas { grid-template-columns: 1fr 1fr; } }
+.troca-coluna h3 { margin: 8px 0; font-size: 0.95rem; }
+.bloco:disabled { cursor: default; opacity: 1; }
+.aviso-troca { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 45; display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--painel, #1b1b1b); border: 1px solid var(--acento); border-radius: 6px; }
+.aviso-troca > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }

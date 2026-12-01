@@ -287,8 +287,9 @@ function secaoIdentificacao(d) {
       fichaAtual.dados.origemPericias = ['', ''];
     }
     if (['origem', 'classe', 'nivel', 'origemTreino'].includes(campo)) REGRAS.ajustarAosLimites(fichaAtual.dados);
+    if (['origem', 'origemArma'].includes(campo) && fichaAtual.estado === 'rascunho' && !emEvolucao()) REGRAS.aplicarArmaOrigem(fichaAtual.dados);
     agendarSalvarFicha();
-    if (['origem', 'classe', 'nivel', 'origemTreino'].includes(campo)) redesenhar();
+    if (['origem', 'classe', 'nivel', 'origemTreino', 'origemArma'].includes(campo)) redesenhar();
   }
 
   const isAmnesia = origem && !origem.pericias;
@@ -710,6 +711,7 @@ function secaoInventario(d) {
     avisoDoArsenal(),
     painelEspacos(d),
 
+    typeof botaoTroca === 'function' ? botaoTroca() : null,
     botaoBau(),
 
     painelItensDoMestre(),
@@ -734,10 +736,16 @@ async function salvarFichaAgora() {
   if (!fichaAtual || (!estado.mesaId && !fichasOffline)) return;
   const dd = fichaAtual.dados;
   const corpo = fichaAtual.estado === 'ativa'
-    ? { jogo: dd.jogo, itens: dd.itens, municoes: dd.municoes, kendo: dd.kendo, moedas: dd.moedas, anotacoes: dd.anotacoes, receitas: dd.receitas }
+    ? { jogo: dd.jogo, itens: dd.itens, municoes: dd.municoes, kendo: dd.kendo, moedas: dd.moedas, anotacoes: dd.anotacoes, receitas: dd.receitas, invBase: fichaAtual.invBase }
     : fichaAtual.dados;
   try {
-    await apiFichas('/fichas/' + encodeURIComponent(fichaAtual.id), 'PUT', corpo);
+    const id = fichaAtual.id;
+    const r = await apiFichas('/fichas/' + encodeURIComponent(id), 'PUT', corpo);
+    if (fichaAtual && fichaAtual.id === id && r) {
+      if (r.invBase) fichaAtual.invBase = r.invBase;
+      // O Baú ou uma Troca mexeu no Inventário enquanto isto era salvo: vale o que está no servidor.
+      if (r.desatualizada && r.dados && typeof bauAplicarFicha === 'function') bauAplicarFicha(r.dados);
+    }
   } catch (e) {
     // Silencioso: o campo já mostra o valor; um erro de rede não deve interromper a digitação.
     console.error('Erro ao salvar ficha:', e.message);
@@ -956,6 +964,7 @@ async function abrirEditorFicha(id) {
   try {
     const r = await apiFichas('/fichas/' + encodeURIComponent(id));
     fichaAtual = r.ficha;
+    if (fichaAtual.dados) fichaAtual.invBase = JSON.stringify([fichaAtual.dados.itens, fichaAtual.dados.moedas, fichaAtual.dados.municoes]);
     secaoAtual = 'identificacao';
     for (const k of Object.keys(detalhesAbertos)) delete detalhesAbertos[k]; // cada Ficha começa com os blocos no padrão do estado dela
     invSelecionado = null; invBalao = null; invSeletorAberto = false; invMestre = null;
@@ -1216,6 +1225,7 @@ function aoEventoDeFicha(dados) {
     apiFichas('/fichas/' + encodeURIComponent(id)).then((r) => {
       if (!fichaAtual || fichaAtual.id !== id || r.ficha.estado === fichaAtual.estado) return;
       fichaAtual = r.ficha;
+      if (fichaAtual.dados) fichaAtual.invBase = JSON.stringify([fichaAtual.dados.itens, fichaAtual.dados.moedas, fichaAtual.dados.municoes]);
       for (const k of Object.keys(detalhesAbertos)) delete detalhesAbertos[k]; // aprovada: blocos recolhidos
       redesenhar();
     }).catch(() => {});

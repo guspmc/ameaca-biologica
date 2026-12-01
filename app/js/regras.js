@@ -74,6 +74,7 @@
         equip: !!(cat && cat.tipo === 'protecao' && i.equip),
         ...(i && cat && cat.tipo === 'arma' && i.munTipo && i.munTipo !== cat.municao && tiposDeMunicao(cat).some((m) => m.id === i.munTipo) ? { munTipo: i.munTipo } : {}),
         ...(i && i.inicial ? { inicial: true } : {}), // veio do equipamento inicial (pode ser trocado enquanto é rascunho)
+        ...(i && i.deOrigem ? { deOrigem: true } : {}), // arma-ferramenta do Operário (acompanha a escolha na Origem)
       };
     });
 
@@ -649,6 +650,15 @@
     return true;
   }
 
+  // Operário: a arma-ferramenta escolhida entra no Inventário (item `deOrigem`); trocar a escolha troca o item.
+  // Só o rascunho chama isto. Sem escolha (ou outra Origem), o item da Origem sai.
+  function aplicarArmaOrigem(d) {
+    d.itens = d.itens.filter((i) => !i.deOrigem);
+    const cat = d.origem === 'operario' && d.origemArma ? ARSENAL.armaPorId(d.origemArma) : null;
+    if (!cat) return;
+    d.itens.push({ nome: cat.nome, espacos: cat.espacos, nota: '', ref: cat.id, mun: 0, pecas: [], equip: false, deOrigem: true });
+  }
+
   // Nomes dos itens do equipamento inicial escolhido que não estão mais no Inventário.
   function equipamentoInicialFaltando(d) {
     const eq = d.equipamentoInicial ? equipamentoInicial(d.classe, d.equipamentoInicial) : null;
@@ -910,6 +920,6 @@
     espacosDoItem, capacidadeDaArma, tiposDeMunicao, protecaoEquipada, temProficiencia, armasDaFicha, modosDaArma, montarAtaque, resolverAtaque,
     gastarMunicao, recarregar, descansoCompleto, descansoParcial, usarConsumivel, rolarExpressao, somaDados,
     origemPorId, classePorId, habilidadePorId, periciasGratuitas, outraPericiaDaOrigem,
-    ARMAS_OPERARIO, aplicarEquipamentoInicial, equipamentoInicialFaltando, subirDado, aoAumentarBI,
+    ARMAS_OPERARIO, aplicarArmaOrigem, aplicarEquipamentoInicial, equipamentoInicialFaltando, subirDado, aoAumentarBI,
   };
 });

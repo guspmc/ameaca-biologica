@@ -54,6 +54,7 @@ async function recarregarBau() {
 // Aplica a Ficha devolvida pelo servidor (o Inventário mudou lá) sem perder a posição da tela.
 function bauAplicarFicha(dados) {
   fichaAtual.dados = REGRAS.normalizar(dados);
+  fichaAtual.invBase = JSON.stringify([fichaAtual.dados.itens, fichaAtual.dados.moedas, fichaAtual.dados.municoes]);
   calc = REGRAS.calcular(fichaAtual.dados);
   if (typeof limparAtaques === 'function') limparAtaques();
   invSelecionado = null; invBalao = null;
@@ -123,7 +124,7 @@ function desenharBau() {
   } else if (acesso === 'pendente') {
     corpo.push(h('p', { id: 'bau-espera' }, 'Pedido enviado. Aguardando o Mestre permitir o acesso ao Baú…'), aviso);
   } else if (acesso !== 'permitido') {
-    const texto = acesso === 'negado' ? 'O Mestre não permitiu o acesso ao Baú agora.' : 'O acesso ao Baú foi encerrado pelo Mestre.';
+    const texto = acesso === 'negado' ? 'O Mestre não permitiu o acesso ao Baú agora.' : 'O Mestre fechou o Baú Compartilhado.';
     corpo.push(h('p', { id: 'bau-negado' }, texto),
       h('button', { type: 'button', id: 'bau-pedir', class: 'botao primario', onclick: async () => {
         try { bauDados = (await bauApi('pedir', { personagem: fichaAtual.dados.nome })).bau; bauMensagem = ''; } catch (e) { bauMensagem = e.message; }
@@ -177,7 +178,7 @@ async function bauMestreFazer(acao, corpo) {
 }
 
 function bauListaMestre(bau) {
-  const rotuloEstado = { pendente: 'pedindo acesso', permitido: 'permitido', negado: 'negado', revogado: 'acesso encerrado' };
+  const rotuloEstado = { pendente: 'pedindo acesso', permitido: 'permitido', negado: 'negado' };
   const pedidos = bau.permissoes.length
     ? h('ul', { class: 'lista', id: 'bau-pedidos' }, ...bau.permissoes.map((p) => h('li', { class: 'linha-jogador', 'data-usuario': p.usuario },
         h('div', {}, h('span', { class: 'nome' }, p.personagem ? `${p.personagem} (${p.usuario})` : p.usuario),
@@ -187,9 +188,8 @@ function bauListaMestre(bau) {
           p.estado === 'pendente' ? h('button', { type: 'button', class: 'botao pequeno', 'data-acao': 'negar', onclick: () => bauMestreFazer('decidir', { usuario: p.usuario, permitir: false }) }, 'Negar') : null,
           p.estado === 'permitido' ? h('button', { type: 'button', class: 'botao pequeno', 'data-acao': 'revogar', onclick: () => bauMestreFazer('decidir', { usuario: p.usuario, permitir: false }) }, 'Revogar') : null))))
     : h('p', { class: 'dica' }, 'Nenhum Jogador pediu acesso ao Baú ainda.');
-  const abertos = bau.permissoes.filter((p) => p.estado === 'permitido').length;
-  const fecharBotao = h('button', { type: 'button', id: 'bau-fechar-todos', class: 'botao perigo largo', disabled: abertos === 0,
-    onclick: () => { if (window.confirm('Revogar o acesso de todos os Jogadores ao Baú?')) bauMestreFazer('fechar'); } }, 'Fechar Baú Compartilhado');
+  const fecharBotao = h('button', { type: 'button', id: 'bau-fechar-todos', class: 'botao perigo largo', disabled: bau.permissoes.length === 0,
+    onclick: () => { if (window.confirm('Revogar o acesso de todos os Jogadores e limpar a lista de pedidos?')) bauMestreFazer('fechar'); } }, 'Fechar Baú Compartilhado');
   const blocos = bau.itens.map((i) => h('button', { type: 'button', class: 'bloco' + (bauMestreSel === i.id ? ' selecionado' : '') + (i.infinito ? ' bloco-infinito' : ''), title: i.nome, 'data-id': i.id,
     onclick: () => { bauMestreSel = bauMestreSel === i.id ? null : i.id; atualizarCartaoBauMestre(); } },
     h('span', { class: 'bloco-nome' }, i.nome), h('span', { class: 'bloco-esp' }, (i.infinito ? '∞ · ' : '') + `${i.espacos} Esp.`)));

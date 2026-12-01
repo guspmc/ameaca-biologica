@@ -20,6 +20,7 @@ const { qrSvg } = require('./qr');
 const { criarMesas } = require('./mesas');
 const { criarFichas } = require('./fichas');
 const { criarBau } = require('./bau');
+const { criarTrocas } = require('./trocas');
 const { criarPainelMestre } = require('./painel-mestre');
 const { criarConteudoMestre } = require('./painel-mestre-conteudo');
 const { criarResumoFichasMestre } = require('./painel-mestre-fichas');
@@ -175,6 +176,8 @@ function json(res, status, objeto) {
 function lerCorpo(req, limite = 100_000) {
   return new Promise((resolve, reject) => {
     let texto = '';
+    if (Number(req.headers['content-length']) > limite) { reject(new Error('Corpo grande demais')); req.destroy(); return; }
+    req.setEncoding('utf8'); // evita quebrar acentos na fronteira dos blocos
     req.on('data', (parte) => {
       texto += parte;
       if (texto.length > limite) {
@@ -318,12 +321,17 @@ async function rotasMesas(req, res, url) {
         painelMestre.apagar(id);
         conteudoMestre.apagar(id);
         bau.apagar(id);
+        trocas.apagar(id);
         arquivosMestre.apagarMesa(id);
       }
     }
-    else if (acao === 'sair') r = mesas.sair(usuario, id);
+    else if (acao === 'sair') {
+      r = mesas.sair(usuario, id);
+      if (r && r.ok) { bau.revogar(id, usuario); avisarUsuarios(trocas.sairDe(id, usuario), 'troca', { id }); }
+    }
   } else if (partes.length === 4 && partes[1] === 'jogadores' && metodo === 'POST') {
     r = mesas.decidir(usuario, id, partes[2], partes[3]);
+    if (r && r.ok && partes[3] !== 'aprovar') { bau.revogar(id, partes[2]); avisarUsuarios(trocas.sairDe(id, partes[2]), 'troca', { id }); }
   }
 
   if (!r) return json(res, 404, { erro: 'Rota não encontrada.' });
@@ -348,6 +356,34 @@ const bau = criarBau({
   infoMesa: (mesaId) => mesas.info(mesaId),
   fichas,
 });
+
+// Troca de itens entre Jogadores (ver servidor/trocas.js).
+const trocas = criarTrocas({ infoMesa: (mesaId) => mesas.info(mesaId), fichas });
+
+// Rotas: /api/mesas/:mesaId/trocas[/:acao]  (GET ver; POST convidar|responder|oferta|confirmar|cancelar|dispensar)
+async function rotasTrocas(req, res, url) {
+  const usuario = sessoes.get((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+  if (!usuario) return json(res, 401, { erro: 'Sessão inválida. Entre novamente.' });
+  const partes = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  const mesaId = partes[2];
+  const acao = partes[4];
+  let r = null;
+  if (partes.length === 4 && req.method === 'GET') r = trocas.ver(mesaId, usuario);
+  else if (partes.length === 5 && req.method === 'POST') {
+    const corpo = await lerCorpo(req);
+    if (acao === 'convidar') r = trocas.convidar(mesaId, usuario, corpo);
+    else if (acao === 'responder') r = trocas.responder(mesaId, usuario, corpo);
+    else if (acao === 'oferta') r = trocas.oferta(mesaId, usuario, corpo);
+    else if (acao === 'confirmar') r = trocas.confirmar(mesaId, usuario, corpo);
+    else if (acao === 'cancelar') r = trocas.cancelar(mesaId, usuario, corpo);
+    else if (acao === 'dispensar') r = trocas.dispensar(mesaId, usuario);
+  }
+  if (!r) return json(res, 404, { erro: 'Rota de trocas não encontrada.' });
+  if (!r.ok) return json(res, r.status, { erro: r.erro });
+  if (r.avisar) avisarUsuarios([...new Set(r.avisar)], 'troca', { id: mesaId });
+  const { ok, status, avisar, ...resposta } = r;
+  return json(res, status, resposta);
+}
 
 // Rotas: /api/mesas/:mesaId/bau[/:acao]  (GET ver; POST pedir|decidir|fechar|enviar|retirar|adicionar|remover)
 async function rotasBau(req, res, url) {
@@ -424,6 +460,9 @@ async function rotasFichas(req, res, url) {
 }
 
 /* ---------- Rotas ---------- */
+
+// Uma falha numa requisição nunca deve derrubar o servidor da mesa: registra e segue.
+process.on('unhandledRejection', (erro) => console.error('Erro não tratado:', erro && erro.message));
 
 const servidor = http.createServer(async (req, res) => {
   try {
@@ -561,26 +600,36 @@ const servidor = http.createServer(async (req, res) => {
         });
       }
       if (rotaBackup[2] === 'importar' && req.method === 'POST') {
-        const pacote = await lerCorpo(req, 300_000_000);
-        if (!pacote || pacote.ab !== 'mesa-ameaca-biologica' || pacote.versao !== 1 || typeof pacote.conteudo !== 'object') {
+        const pacote = await lerCorpo(req, 150_000_000);
+        if (!pacote || pacote.ab !== 'mesa-ameaca-biologica' || pacote.versao !== 1 || !pacote.conteudo || typeof pacote.conteudo !== 'object' || Array.isArray(pacote.conteudo)) {
           return json(res, 400, { erro: 'Este não é um arquivo de Mesa do Laboratório (Exportar Mesa).' });
         }
+        // 1) Confere tudo ANTES de gravar qualquer coisa (conteúdo e progressão da Mesa); se algo falhar, nada muda.
+        const valida = conteudoMestre.validarImportacao(mesaId, pacote.conteudo);
+        if (valida.erro) return json(res, 400, { erro: valida.erro });
+        const p = pacote.mesa || {};
+        const config = mesas.configurar(usuario, mesaId, { missoes: p.missoes, nivelMarco: p.nivelMarco, itensLiberados: p.itensLiberados });
+        if (!config.ok) return json(res, config.status || 400, { erro: 'O arquivo tem uma progressão da Mesa inválida: ' + config.erro });
+        // 2) Grava só os anexos que o conteúdo realmente usa, com nomes novos nesta Mesa.
+        const usados = new Set();
+        const REF = /\{MESA\}\/arquivos\/([0-9a-f-]{36}\.(?:pdf|png|jpe?g|webp|txt))/gi;
+        const textoOriginal = JSON.stringify(pacote.conteudo);
+        for (const m of textoOriginal.matchAll(REF)) usados.add(m[1]);
         const novos = new Map(); // nome antigo -> nome novo
         for (const a of (Array.isArray(pacote.arquivos) ? pacote.arquivos.slice(0, 300) : [])) {
           const m = /^[0-9a-f-]{36}(\.(pdf|png|jpe?g|webp|txt))$/i.exec(String(a && a.nome));
-          if (!m) continue;
+          if (!m || !usados.has(a.nome) || novos.has(a.nome)) continue;
           const mime = { '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.txt': 'text/plain' }[m[1].toLowerCase()];
           const salvo = arquivosMestre.salvar(mesaId, 'anexo' + m[1], mime, Buffer.from(String(a.base64 || ''), 'base64'));
           if (salvo.ok) novos.set(a.nome, salvo.arquivo);
         }
-        const texto = JSON.stringify(pacote.conteudo).replace(/\{MESA\}\/arquivos\/([0-9a-f-]{36}\.(?:pdf|png|jpe?g|webp|txt))/gi,
-          (_, nome) => novos.has(nome) ? '/api/mesas/' + mesaId + '/arquivos/' + novos.get(nome) : '');
+        const texto = textoOriginal.replace(REF, (_, nome) => novos.has(nome) ? '/api/mesas/' + mesaId + '/arquivos/' + novos.get(nome) : '');
         const r = conteudoMestre.importar(mesaId, JSON.parse(texto));
         if (r.erro) return json(res, 400, { erro: r.erro });
         const noBau = bau.importar(mesaId, usuario, pacote.bau);
-        const p = pacote.mesa || {};
-        mesas.configurar(usuario, mesaId, { missoes: p.missoes, nivelMarco: p.nivelMarco, itensLiberados: p.itensLiberados });
-        avisarUsuarios([usuario], 'bau', { id: mesaId });
+        // Todos da Mesa recarregam: publicações, progressão e Baú mudaram.
+        avisarUsuarios(config.avisar || [usuario], 'mesa', { id: mesaId });
+        avisarUsuarios(config.avisar || [usuario], 'bau', { id: mesaId });
         return json(res, 200, { ok: true, anexos: novos.size, bau: noBau, conteudo: r.conteudo });
       }
       return json(res, 405, { erro: 'Método não permitido.' });
@@ -599,7 +648,8 @@ const servidor = http.createServer(async (req, res) => {
       return json(res, 200, conteudoMestre.publicacoes(partesPublicacoes[2]));
     }
 
-    if (/^\/api\/mesas\/[^/]+\/bau(\/[a-z]+)?$/.test(url.pathname)) return rotasBau(req, res, url);
+    if (/^\/api\/mesas\/[^/]+\/bau(\/[a-z]+)?$/.test(url.pathname)) return await rotasBau(req, res, url);
+    if (/^\/api\/mesas\/[^/]+\/trocas(\/[a-z]+)?$/.test(url.pathname)) return await rotasTrocas(req, res, url);
 
     // Fichas: /api/mesas/:mesaId/fichas[/...] ou /api/mesas/:mesaId/solicitacoes-fichas[/...]
     if (url.pathname.startsWith('/api/mesas/') && url.pathname.includes('/fichas')) {

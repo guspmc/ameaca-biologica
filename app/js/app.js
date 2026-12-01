@@ -181,6 +181,7 @@ async function abrirSessao(base) {
     });
     fonte.addEventListener('mesa', (e) => aoEventoDeMesa(JSON.parse(e.data)));
     fonte.addEventListener('bau', (e) => { if (typeof aoEventoDeBau === 'function') aoEventoDeBau(JSON.parse(e.data)); });
+    fonte.addEventListener('troca', (e) => { if (typeof aoEventoDeTroca === 'function') aoEventoDeTroca(JSON.parse(e.data)); });
     fonte.addEventListener('ficha', (e) => { if (typeof aoEventoDeFicha === 'function') aoEventoDeFicha(JSON.parse(e.data)); });
     fonte.onopen = () => {
       abriu = true;

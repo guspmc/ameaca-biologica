@@ -17,6 +17,8 @@ const REGRAS = require('../app/js/regras.js');
 const mesmo = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 const erro = (status, mensagem) => ({ ok: false, status, erro: mensagem });
 
+const info_aprovado = (info, usuario) => info.aprovados.some((u) => mesmo(u, usuario));
+
 function criarFichas({ carregar, salvar, infoMesa }) {
   // fichas: { mesaId: { fichaId: ficha } }
   const fichas = carregar();
@@ -29,6 +31,9 @@ function criarFichas({ carregar, salvar, infoMesa }) {
   function doJogador(mesaId, usuario) {
     return Object.values(porMesa(mesaId)).filter((f) => mesmo(f.usuario, usuario));
   }
+
+  // "Foto" do Inventário: o aparelho devolve a que viu por último para o servidor saber se ficou velha.
+  const impressaoInventario = (d) => JSON.stringify([d.itens, d.moedas, d.municoes]);
 
   function achar(mesaId, fichaId) {
     return (fichas[mesaId] || {})[fichaId] || null;
@@ -168,6 +173,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       if (!mesmo(f.usuario, usuario)) return erro(403, 'Esta ficha não é sua.');
       if (f.estado === 'pendente') return erro(409, 'Esta ficha está aguardando aprovação. Retire a solicitação para editá-la.');
 
+      let obsoleta = false;
       if (f.estado === 'rascunho' && f.base) {
         // Evolução guiada: só Atributos, Perícias e Habilidades mudam; o resto vem da Ficha de origem.
         const e = dadosEntrada || {};
@@ -181,12 +187,15 @@ function criarFichas({ carregar, salvar, infoMesa }) {
         const j = dadosEntrada && dadosEntrada.jogo ? dadosEntrada.jogo : {};
         const atual = REGRAS.calcular(f.dados);
         const e = dadosEntrada || {};
+        // Se o Baú ou uma Troca mexeu no Inventário depois do que o aparelho viu (invBase velho), o Inventário enviado é ignorado:
+        // senão um salvamento atrasado devolveria um item que já saiu (e ele ficaria duplicado).
+        obsoleta = typeof e.invBase === 'string' && e.invBase !== impressaoInventario(f.dados);
         const novo = REGRAS.normalizar({
           ...f.dados,
           jogo: j,
-          itens: Array.isArray(e.itens) ? e.itens : f.dados.itens,
-          moedas: e.moedas !== undefined ? e.moedas : f.dados.moedas,
-          municoes: e.municoes && typeof e.municoes === 'object' ? e.municoes : f.dados.municoes,
+          itens: !obsoleta && Array.isArray(e.itens) ? e.itens : f.dados.itens,
+          moedas: !obsoleta && e.moedas !== undefined ? e.moedas : f.dados.moedas,
+          municoes: !obsoleta && e.municoes && typeof e.municoes === 'object' ? e.municoes : f.dados.municoes,
           kendo: e.kendo && typeof e.kendo === 'object' ? e.kendo : f.dados.kendo,
           anotacoes: e.anotacoes !== undefined ? e.anotacoes : f.dados.anotacoes,
           receitas: Array.isArray(e.receitas) ? e.receitas : f.dados.receitas,
@@ -201,7 +210,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       gravar();
       // Ficha Ativa: o Painel do Mestre (somente leitura) acompanha PV/SA/BI e Condições em tempo real.
       const avisar = f.estado === 'ativa' ? [r.info.mestre] : undefined;
-      return { ok: true, status: 200, id: fichaId, avisar };
+      return { ok: true, status: 200, id: fichaId, avisar, invBase: impressaoInventario(f.dados), ...(obsoleta ? { desatualizada: true, dados: f.dados } : {}) };
     },
 
     // Usado pelo Baú Compartilhado: altera itens/munição/moedas de uma Ficha Ativa do próprio Jogador, de uma vez só.
@@ -218,12 +227,60 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       const res = fn(copia);
       if (res && res.erro) return erro(409, res.erro);
       const novo = REGRAS.normalizar(copia);
+      if (novo.itens.length !== copia.itens.length) return erro(409, 'O Inventário já está no limite de itens.');
       const c = REGRAS.calcular(novo);
       if (c.inventarioUsado > c.inventarioMax && c.inventarioUsado > antes) return erro(409, 'Sem Espaço no Inventário. Libere um Espaço e tente de novo.');
       f.dados = novo;
       f.atualizadaEm = new Date().toISOString();
       gravar();
       return { ok: true, status: 200, extra: res && res.extra, dados: novo, avisar: [r.info.mestre] };
+    },
+
+    // Usado pela Troca entre Jogadores: Fichas Ativas dos outros Jogadores da Mesa (só id, dono e nome do personagem).
+    ativasDosOutros(mesaId, usuario) {
+      const r = verificarAcesso(mesaId, usuario);
+      if (r.falha) return r.falha;
+      if (r.papel === 'mestre') return erro(403, 'O Mestre não troca itens.');
+      const lista = Object.values(porMesa(mesaId))
+        .filter((f) => f.estado === 'ativa' && !mesmo(f.usuario, usuario) && info_aprovado(r.info, f.usuario))
+        .map((f) => ({ fichaId: f.id, usuario: f.usuario, personagem: f.dados.nome || '(sem nome)' }));
+      return { ok: true, status: 200, lista };
+    },
+
+    // Ficha Ativa de um Jogador aprovado (para validar os dois lados de uma Troca). Devolve { usuario, personagem } ou null.
+    ativaDe(mesaId, fichaId, usuario) {
+      const f = achar(mesaId, fichaId);
+      const info = infoMesa(mesaId);
+      if (!f || !info || f.estado !== 'ativa' || !mesmo(f.usuario, usuario) || !info_aprovado(info, usuario)) return null;
+      return { usuario: f.usuario, personagem: f.dados.nome || '(sem nome)' };
+    },
+
+    // Troca entre dois Jogadores: fn(copiaA, copiaB) altera as duas cópias e devolve { erro } ou {}.
+    // Só grava se as DUAS Fichas continuarem cabendo no Inventário (ou não piorarem); grava as duas de uma vez.
+    // Com { aplicar: false } só simula (para avisar "falta Espaço" antes de confirmar).
+    trocarEntre(mesaId, A, B, fn, { aplicar = true } = {}) {
+      const fa = achar(mesaId, A.fichaId), fb = achar(mesaId, B.fichaId);
+      const infoT = infoMesa(mesaId);
+      if (!fa || !fb || !infoT || fa.estado !== 'ativa' || fb.estado !== 'ativa' || !mesmo(fa.usuario, A.usuario) || !mesmo(fb.usuario, B.usuario) || !info_aprovado(infoT, fa.usuario) || !info_aprovado(infoT, fb.usuario)) {
+        return erro(409, 'Uma das Fichas não está mais ativa. A troca foi cancelada.');
+      }
+      const ca = JSON.parse(JSON.stringify(fa.dados)), cb = JSON.parse(JSON.stringify(fb.dados));
+      const antesA = REGRAS.calcular(fa.dados).inventarioUsado, antesB = REGRAS.calcular(fb.dados).inventarioUsado;
+      const res = fn(ca, cb);
+      if (res && res.erro) return erro(409, res.erro);
+      const na = REGRAS.normalizar(ca), nb = REGRAS.normalizar(cb);
+      if (na.itens.length !== ca.itens.length || nb.itens.length !== cb.itens.length) return erro(409, 'O Inventário de um dos lados já está no limite de itens.');
+      const xa = REGRAS.calcular(na), xb = REGRAS.calcular(nb);
+      const semA = xa.inventarioUsado > xa.inventarioMax && xa.inventarioUsado > antesA;
+      const semB = xb.inventarioUsado > xb.inventarioMax && xb.inventarioUsado > antesB;
+      if (semA || semB) return { ...erro(409, 'Falta Espaço no Inventário para receber os itens.'), semEspaco: { a: semA, b: semB } };
+      if (aplicar) {
+        const agora = new Date().toISOString();
+        fa.dados = na; fa.atualizadaEm = agora;
+        fb.dados = nb; fb.atualizadaEm = agora;
+        gravar();
+      }
+      return { ok: true, status: 200, dadosA: na, dadosB: nb, avisar: [infoMesa(mesaId).mestre] };
     },
 
     excluir(mesaId, usuario, fichaId) {
