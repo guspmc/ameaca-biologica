@@ -48,7 +48,41 @@ async function aoConectar() {
   await carregarMesas();
   await processarConvitePendente();
   if (estado.tela === 'mesa' && estado.mesaId) await carregarMesaAtual();
+  else await retomarLocalAnterior();
+  localRetomado = true;
 }
+
+/* ---------- Lembrar onde a pessoa estava (recarregar a página não a joga de volta no Laboratório) ---------- */
+
+let localRetomado = false; // só depois da tentativa de retomar é que o "onde estou" passa a ser gravado
+const chaveLocalAtual = () => 'ab-local-atual:' + String(estado.usuario || '').toLowerCase();
+function guardarLocalAtual() {
+  if (!localRetomado || !estado.usuario) return;
+  let valor = null;
+  if (estado.tela === 'mesa' && estado.mesaId) {
+    const ficha = typeof fichaAtual !== 'undefined' && fichaAtual ? fichaAtual.id : null;
+    valor = { mesaId: estado.mesaId, fichaId: ficha, lista: !ficha && typeof naListaDeFichas !== 'undefined' && naListaDeFichas };
+  }
+  const texto = valor ? JSON.stringify(valor) : null;
+  try {
+    if (texto === null) { if (localStorage.getItem(chaveLocalAtual()) !== null) localStorage.removeItem(chaveLocalAtual()); }
+    else if (localStorage.getItem(chaveLocalAtual()) !== texto) localStorage.setItem(chaveLocalAtual(), texto);
+  } catch { /* sem armazenamento: só não lembra */ }
+}
+async function retomarLocalAnterior() {
+  if (localRetomado || estado.tela !== 'lab') return;
+  const local = lerLS(chaveLocalAtual(), null);
+  if (!local || !estado.mesas.some((m) => m.id === local.mesaId)) return;
+  abrirMesa(local.mesaId);
+  if (!local.fichaId && !local.lista) return;
+  await carregarMesaAtual();
+  const m = estado.mesaAtual;
+  if (estado.mesaId !== local.mesaId || !m || m.papel === 'mestre' || m.status === 'pendente') return;
+  if (local.fichaId && typeof abrirEditorFicha === 'function') await abrirEditorFicha(local.fichaId);
+  else if (typeof abrirListaFichasDaMesa === 'function') await abrirListaFichasDaMesa();
+}
+setInterval(guardarLocalAtual, 500);
+window.addEventListener('pagehide', guardarLocalAtual);
 
 // Chamado pelo app.js quando o servidor avisa que uma Mesa mudou.
 function aoEventoDeMesa(dados) {
@@ -383,6 +417,11 @@ function iniciarMesas() {
   $('campo-limite-nivel').replaceChildren(...opcoes(1, NIVEL_MAX, 1));
 
   $('btn-criar-mesa').addEventListener('click', abrirCriarMesa);
+  $('btn-importar-mesa-lab').addEventListener('click', () => $('arquivo-importar-mesa-lab').click());
+  $('arquivo-importar-mesa-lab').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (f && typeof importarMesaDoLaboratorio === 'function') importarMesaDoLaboratorio(f);
+  });
   $('form-criar-mesa').addEventListener('submit', criarMesa);
   $('btn-voltar-criar').addEventListener('click', () => voltarAoLaboratorio());
   $('btn-voltar-mesa').addEventListener('click', () => voltarAoLaboratorio());

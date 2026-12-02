@@ -91,7 +91,11 @@
           <ul id="lista-mesas" class="lista"></ul>
           <p id="vazio-mesas" class="dica" hidden>Você ainda não está em nenhuma Mesa.</p>
           <p id="msg-mesas" class="mensagem" role="alert" hidden></p>
-          <button id="btn-criar-mesa" class="botao primario largo" type="button">Criar Mesa</button>
+          <div class="linha acoes-mesa">
+            <button id="btn-criar-mesa" class="botao primario" type="button">Criar Mesa</button>
+            <button id="btn-importar-mesa-lab" class="botao" type="button">Importar Mesa</button>
+            <input id="arquivo-importar-mesa-lab" type="file" accept=".json,application/json" hidden>
+          </div>
           <form id="form-entrar-mesa">
             <label for="campo-codigo">Entrar em uma Mesa com o código</label>
             <div class="linha">
@@ -155,6 +159,7 @@
   <script src="js/progressao-mesa.js"></script>
   <script src="js/painel-mestre.js"></script>
   <script src="js/painel-mestre-conteudo.js"></script>
+  <script src="js/painel-layout.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -310,3 +310,31 @@ async function backupImportar(arquivo, dizer) {
     if (typeof atualizarCartaoBauMestre === 'function') atualizarCartaoBauMestre();
   } catch (e) { dizer(e.message, 'erro'); }
 }
+
+// Laboratório: cria uma Mesa nova a partir de um arquivo "Exportar Mesa" e importa o conteúdo nela.
+async function importarMesaDoLaboratorio(arquivo) {
+  const dizer = (texto, tipo = 'info') => mensagem($('msg-mesas'), texto, tipo);
+  if (estado.modo !== 'local') { dizer('Conecte-se a um servidor local para importar uma Mesa.', 'aviso'); return; }
+  let pacote;
+  try { pacote = JSON.parse(await arquivo.text()); } catch { dizer('Não consegui ler este arquivo.', 'erro'); return; }
+  if (!pacote || pacote.ab !== 'mesa-ameaca-biologica') { dizer('Este não é um arquivo de Mesa (use o "Exportar Mesa").', 'erro'); return; }
+  const nome = String(pacote.mesa?.nome || 'Mesa importada').trim().slice(0, 40).padEnd(2, ' ');
+  const nivel = Math.min(10, Math.max(1, Number(pacote.mesa?.limiteNivel) || 1));
+  if (!confirm('Criar uma nova Mesa "' + nome.trim() + '" (até 5 jogadores, Nível ' + nivel + ') com o conteúdo deste arquivo? Você poderá mudar os limites no Painel.')) return;
+  dizer('Criando a Mesa e importando…');
+  let id = null;
+  try {
+    id = (await apiMesas('/api/mesas', 'POST', { nome, limiteJogadores: 5, limiteNivel: nivel })).id;
+    const r = await buscar(estado.base + '/api/mesas/' + encodeURIComponent(id) + '/importar', {
+      method: 'POST', headers: { Authorization: 'Bearer ' + estado.token, 'Content-Type': 'application/json' }, body: JSON.stringify(pacote),
+    }, 300000);
+    dizer('');
+    await carregarMesas();
+    abrirMesa(id);
+    mensagem($('aviso-mesa'), 'Mesa importada (' + (r.anexos || 0) + ' anexo(s)). Convide os Jogadores pelo código ou QR Code.', 'info');
+  } catch (e) {
+    // Não deixa uma Mesa vazia pela metade.
+    if (id) { try { await apiMesas('/api/mesas/' + encodeURIComponent(id) + '/encerrar', 'POST'); } catch {} carregarMesas(); }
+    dizer(e.message, 'erro');
+  }
+}

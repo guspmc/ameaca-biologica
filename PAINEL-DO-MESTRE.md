@@ -455,3 +455,7 @@ Ajustes aplicados no merge:
 5. **Integração:** removidas as guardas de isolamento do `server.js`; encerrar Mesa agora limpa Fichas, Painel, Conteúdo e Arquivos; `sw.js` v22, `package.json` 0.11.0 com a suíte combinada.
 
 Teste manual real (Chromium, Mestre + Jogador) feito pelo Claude: Painel abre sem erro, Ficha aprovada aparece no resumo, item com imagem publicado aparece na Mesa, entra no Inventário ("Do Mestre") e abre em Examinar, PV do Jogador atualiza no Painel. Continua pendente o teste do dono em celulares reais na rede Wi-Fi.
+
+## v0.15 — Layout e Combate
+- Cada cartão do Painel é um dropdown (`painel-layout.js`); Convite (com Pedidos de entrada e Jogadores) no topo; barra inferior de atalhos; barra superior "Personagens da Mesa" (nomes; toque abre o resumo somente leitura) com o interruptor Manual/Auto.
+- Combate: o Mestre adiciona só criaturas do Bestiário e personagens da Mesa; digita a Iniciativa total de cada um (criaturas podem rolar no modo Auto; Jogadores nunca); "Ordenar", "Próximo turno" e "Novo combate" ficam no fim da lista. O servidor guarda `ordemManual`, `iniciativaDefinida` e `rodadas` (Duração numérica das condições, que cai ao fim do turno de quem agiu).

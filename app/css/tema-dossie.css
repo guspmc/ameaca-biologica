@@ -205,3 +205,9 @@ progress { appearance: none; -webkit-appearance: none; border: 0; border-radius:
 progress::-webkit-progress-bar { background: #2a2a2a; border-radius: 2px; }
 progress::-webkit-progress-value { background: var(--acento); border-radius: 2px; }
 progress::-moz-progress-bar { background: var(--acento); }
+
+/* v0.15: o destaque do turno não pode usar --acento-escuro (aqui é a cor do texto sobre o vermelho) */
+.combate-participante.turno-atual { background: var(--painel-2); box-shadow: inset 3px 0 0 var(--acento); }
+.barra-painel { padding-left: 8px; padding-right: 8px; }
+@media (min-width: 980px) { .barra-inferior.barra-painel { display: flex; padding-left: 8px; padding-right: 8px; } }
+.secao-painel > summary { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.05em; font-size: .85rem; }

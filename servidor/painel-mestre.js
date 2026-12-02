@@ -37,6 +37,11 @@ function criarPainelMestre({ carregar, salvar, ehMestre }) {
           duracao: String(x.duracao || '').trim().slice(0, 80),
           observacao: String(x.observacao || '').trim().slice(0, 300)
         };
+        // Duração numérica em rodadas (0 = sem duração definida); decresce em "Próximo turno".
+        if (x.rodadas !== undefined && x.rodadas !== null) {
+          const rodadas = Number(x.rodadas);
+          item.rodadas = Number.isInteger(rodadas) && rodadas >= 0 && rodadas <= 99 ? rodadas : 0;
+        }
         // O registro de notificação é metadado de entrega; nunca altera o efeito
         // mecânico, que já está aplicado no estado do combate pelo Mestre.
         if (x.notificacao && typeof x.notificacao === 'object') {
@@ -48,7 +53,14 @@ function criarPainelMestre({ carregar, salvar, ehMestre }) {
         }
         return item;
       }).filter(x => x.nome) : (original?.condicoes || []);
-      const participante={ id,nome,tipo,agi,bonusIniciativa:bonus,d20,iniciativa:d20?d20+bonus:0,condicoes,
+      // O total de Iniciativa pode ser digitado pelo Mestre (Jogadores rolam os próprios dados).
+      let iniciativa=d20?d20+bonus:0, definida=d20>0;
+      if(p.iniciativa!==undefined&&p.iniciativa!==null&&(p.iniciativaDefinida===true||d20===0)){
+        const total=Number(p.iniciativa);
+        if(!Number.isInteger(total)||total<-50||total>99)return { erro:'A Iniciativa deve ser um número inteiro entre −50 e 99.' };
+        if(p.iniciativaDefinida===true||total!==0){iniciativa=total;definida=true;}
+      }
+      const participante={ id,nome,tipo,agi,bonusIniciativa:bonus,d20,iniciativa,iniciativaDefinida:definida,condicoes,
         entradaTardia:original?original.entradaTardia:Boolean(anterior.combateAtivo||p.entradaTardia),ordem:original?original.ordem:proximaOrdem++ };
       if(tipo==='personagem' && p.fichaId!==undefined){
         if(typeof p.fichaId!=='string'||! /^[a-f0-9]{16}$/i.test(p.fichaId))return {erro:'Referência da Ficha de Personagem inválida.'};
@@ -85,7 +97,7 @@ function criarPainelMestre({ carregar, salvar, ehMestre }) {
     if (!Number.isInteger(rodada) || rodada<1 || rodada>9999) return { erro:'Rodada inválida.' };
     const turnoAtual=corpo.turnoAtual==null?null:String(corpo.turnoAtual);
     if (turnoAtual && !participantes.some(p=>p.id===turnoAtual)) return { erro:'O turno atual não pertence a este combate.' };
-    return { valor:{ mesaId,versao:(Number(anterior.versao)||0)+1,combateAtivo:Boolean(corpo.combateAtivo),rodada,turnoAtual,participantes:ordenar(participantes),atualizadoEm:new Date().toISOString() } };
+    return { valor:{ mesaId,versao:(Number(anterior.versao)||0)+1,combateAtivo:Boolean(corpo.combateAtivo),rodada,turnoAtual,ordemManual:corpo.ordemManual===true,participantes:corpo.ordemManual===true?participantes:ordenar(participantes),atualizadoEm:new Date().toISOString() } };
   }
   return {
     apagar(mesaId) {

@@ -189,4 +189,22 @@ r=painel.atender('Mestre','PUT','mesa-1',{rodada:3,participantes:[
 ]});
 assert.equal(r.status,400);
 
+// v0.15: Iniciativa digitada pelo Mestre, ordem manual e duração numérica das condições.
+r=painel.atender('Mestre','PUT','mesa-1',{ordemManual:true,rodada:1,participantes:[
+{id:'m1',nome:'Beto',tipo:'personagem',agi:2,bonusIniciativa:2,d20:0,iniciativa:5,iniciativaDefinida:true,condicoes:[{id:'k1',nome:'Exposto',rodadas:3,duracao:'3 rodada(s)'}]},
+{id:'m2',nome:'Cris',tipo:'personagem',agi:1,bonusIniciativa:1,d20:0,iniciativa:19,iniciativaDefinida:true},
+{id:'m3',nome:'Sem init',tipo:'personagem',agi:4,bonusIniciativa:4,d20:0}]});
+assert.equal(r.status,200);
+// Com ordemManual o servidor mantém a ordem enviada (o Mestre usa o botão Ordenar).
+assert.deepEqual(r.dados.combate.participantes.map(p=>p.id),['m1','m2','m3']);
+assert.equal(r.dados.combate.participantes[1].iniciativa,19);
+assert.equal(r.dados.combate.participantes[1].iniciativaDefinida,true);
+assert.equal(r.dados.combate.participantes[2].iniciativaDefinida,false);
+assert.equal(r.dados.combate.participantes[0].condicoes[0].rodadas,3);
+assert.equal(r.dados.combate.ordemManual,true);
+r=painel.atender('Mestre','PUT','mesa-1',{rodada:1,participantes:[{id:'m1',nome:'Beto',tipo:'personagem',agi:2,bonusIniciativa:2,d20:0,iniciativa:500,iniciativaDefinida:true}]});
+assert.equal(r.status,400,'Iniciativa fora de −50..99 é recusada');
+r=painel.atender('Mestre','PUT','mesa-1',{rodada:1,participantes:[{id:'m1',nome:'Beto',tipo:'personagem',agi:2,bonusIniciativa:2,d20:0,condicoes:[{id:'k1',nome:'Exposto',rodadas:500}]}]});
+assert.equal(r.status,200);assert.equal(r.dados.combate.participantes[0].condicoes[0].rodadas,0,'Duração inválida volta a 0');
+
 console.log('Painel do Mestre: tudo OK');

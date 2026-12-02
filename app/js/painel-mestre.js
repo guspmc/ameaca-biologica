@@ -108,6 +108,7 @@ async function carregarCombateMestre(silencioso=false,forcar=false) {
 }
 async function salvarCombateMestre() {
   if(!combateMestre)return;
+  combateMestre.ordemManual=true; // o servidor mantém a ordem que o Mestre definiu (botão Ordenar)
   const mesaIdDaOperacao=estado.mesaId;
   if(!mesaIdDaOperacao)return;
   // Impede uma ação atrasada da tela anterior de gravar o snapshot antigo
@@ -176,26 +177,61 @@ async function salvarCombateMestre() {
   }
 }
 function eStatusOffline(erro){return !erro?.status||erro.status>=500;}
+// Iniciativa: o Mestre digita o total (Jogadores rolam os próprios dados); criaturas podem rolar no modo Automático.
+const iniciativaDefinida=p=>p.iniciativaDefinida===true||p.d20>0;
 function ordenarCombateMestre(){
   combateMestre.participantes.sort((a,b)=>{
-    if(a.entradaTardia!==b.entradaTardia)return a.entradaTardia?1:-1;
-    // Quem entra após o início permanece no fim, na ordem em que chegou.
-    if(a.entradaTardia&&b.entradaTardia)return a.ordem-b.ordem;
+    const da=iniciativaDefinida(a)?1:0,db=iniciativaDefinida(b)?1:0;
+    if(da!==db)return db-da;
+    if(!da)return a.ordem-b.ordem; // sem Iniciativa definida: ordem de chegada
     return b.iniciativa-a.iniciativa||b.agi-a.agi||b.d20-a.d20||a.ordem-b.ordem;
   });
 }
+function novoIdCombate(){return (crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).slice(0,40);}
+// Catálogo do Bestiário: recarrega sozinho se a primeira tentativa falhou.
+let tentativasCatalogoCombate=0;
 function preencherSeletorCriaturasCombate(){
   const seletor=$('combate-criatura-catalogo');
   if(!seletor)return;
   const atual=seletor.value;
+  const catalogo=window.BESTIARIO_AB||[];
   seletor.replaceChildren();
-  const vazio=document.createElement('option');vazio.value='';vazio.textContent='Selecionar do Bestiário (opcional)';seletor.append(vazio);
-  for(const criatura of (window.BESTIARIO_AB||[])){
+  const vazio=document.createElement('option');vazio.value='';
+  vazio.textContent=catalogo.length?'Escolher criatura…':'Carregando catálogo…';seletor.append(vazio);
+  for(const criatura of catalogo){
     const op=document.createElement('option');op.value=criatura.id;op.textContent=criatura.nome+' · '+criatura.categoria;seletor.append(op);
+  }
+  seletor.value=atual;
+  if(!catalogo.length&&tentativasCatalogoCombate<5&&typeof carregarBestiarioMestre==='function'){
+    tentativasCatalogoCombate++;setTimeout(async()=>{await carregarBestiarioMestre();preencherSeletorCriaturasCombate();},1500*tentativasCatalogoCombate);
+  }
+}
+function preencherSeletorPersonagensCombate(){
+  const seletor=$('combate-personagem-catalogo');
+  if(!seletor)return;
+  const atual=seletor.value;
+  seletor.replaceChildren();
+  const vazio=document.createElement('option');vazio.value='';vazio.textContent='Escolher personagem…';seletor.append(vazio);
+  const emCombate=new Set((combateMestre?.participantes||[]).map(p=>p.fichaId).filter(Boolean));
+  for(const f of (resumoFichasMestre||[])){
+    if(emCombate.has(String(f.id)))continue;
+    const op=document.createElement('option');op.value=String(f.id);op.textContent=f.personagem+' ('+f.jogador+')';seletor.append(op);
   }
   seletor.value=atual;
 }
 function proximaOrdemCombate(){return combateMestre.participantes.reduce((maior,p)=>Math.max(maior,Number.isInteger(p.ordem)?p.ordem:-1),-1)+1;}
+function participanteDeCriatura(criatura,nome,ordem){
+  return {id:novoIdCombate(),nome,tipo:'criatura',agi:criatura.atributos.agi,bonusIniciativa:criatura.iniciativa,d20:0,iniciativa:0,iniciativaDefinida:false,
+    criaturaId:criatura.id,pvAtual:criatura.categoria==='Perseguidor'?criatura.pvPerseguicao:criatura.pv,
+    pvMaximo:criatura.categoria==='Perseguidor'?criatura.pvPerseguicao:criatura.pv,defesa:criatura.defesa,movimento:criatura.movimento,
+    ...(criatura.categoria==='Perseguidor'?{perseguidor:true,fase:'perseguicao',pvPerseguicaoMaximo:criatura.pvPerseguicao,proximidadePerseguidor:5,
+      pvCombateMaximo:(window.BESTIARIO_AB||[]).find(x=>x.id===criatura.formaCombateId)?.pv||null}:{}),
+    entradaTardia:combateMestre.combateAtivo,ordem};
+}
+function nomeLivreCombate(base,extras=[]){
+  const usado=n=>combateMestre.participantes.some(p=>p.nome.toLocaleLowerCase('pt-BR')===n.toLocaleLowerCase('pt-BR'))||extras.some(p=>p.nome.toLocaleLowerCase('pt-BR')===n.toLocaleLowerCase('pt-BR'));
+  let nome=base,n=2;while(usado(nome)){nome=base+' '+n;n++;}return nome;
+}
 function prepararEncontroNoCombate(encontro){
   if(!combateMestre||!Array.isArray(encontro?.criaturas)){mensagem($('aviso-mesa'),'Não foi possível preparar este encontro.','erro');return;}
   const catalogo=window.BESTIARIO_AB||[];
@@ -205,63 +241,84 @@ function prepararEncontroNoCombate(encontro){
     if(!criatura)continue;
     const quantidade=Math.max(1,Math.min(20,Number(entrada.quantidade)||1));
     for(let i=0;i<quantidade;i++){
-      let nome=quantidade>1?criatura.nome+' '+(i+1):criatura.nome;
-      let sufixo=2;
-      while(combateMestre.participantes.some(p=>p.nome.toLocaleLowerCase('pt-BR')===nome.toLocaleLowerCase('pt-BR'))||novas.some(p=>p.nome.toLocaleLowerCase('pt-BR')===nome.toLocaleLowerCase('pt-BR'))){nome=criatura.nome+' ('+sufixo+')';sufixo++;}
-      novas.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).slice(0,40),nome,tipo:'criatura',
-        agi:criatura.atributos.agi,bonusIniciativa:criatura.iniciativa,d20:0,iniciativa:0,
-        criaturaId:criatura.id,pvAtual:criatura.categoria==='Perseguidor'?criatura.pvPerseguicao:criatura.pv,
-        pvMaximo:criatura.categoria==='Perseguidor'?criatura.pvPerseguicao:criatura.pv,defesa:criatura.defesa,movimento:criatura.movimento,
-        ...(criatura.categoria==='Perseguidor'?{perseguidor:true,fase:'perseguicao',pvPerseguicaoMaximo:criatura.pvPerseguicao,proximidadePerseguidor:5,
-          pvCombateMaximo:(window.BESTIARIO_AB||[]).find(x=>x.id===criatura.formaCombateId)?.pv||null}:{}),
-        entradaTardia:combateMestre.combateAtivo,ordem:proximaOrdemCombate()+novas.length});
+      const nome=nomeLivreCombate(quantidade>1?criatura.nome+' '+(i+1):criatura.nome,novas);
+      novas.push(participanteDeCriatura(criatura,nome,proximaOrdemCombate()+novas.length));
     }
   }
   if(!novas.length){mensagem($('aviso-mesa'),'As criaturas deste encontro não foram encontradas no Bestiário.','aviso');return;}
   if(combateMestre.participantes.length+novas.length>30){mensagem($('aviso-mesa'),'O combate aceita até 30 participantes. Remova alguém antes de adicionar este encontro.','aviso');return;}
-  combateMestre.participantes.push(...novas);ordenarCombateMestre();salvarCombateMestre();
-  mensagem($('aviso-mesa'),novas.length+' criatura(s) adicionada(s) à ordem de combate. Role a Iniciativa quando estiver pronto.','info');
-  $('bloco-combate-mestre')?.scrollIntoView({behavior:'smooth',block:'start'});
+  combateMestre.participantes.push(...novas);salvarCombateMestre();
+  mensagem($('aviso-mesa'),novas.length+' criatura(s) adicionada(s) à ordem de combate. Informe a Iniciativa de cada uma.','info');
+  if(typeof abrirSecaoPainel==='function')abrirSecaoPainel('combate');
 }
 if(typeof window!=='undefined')window.prepararEncontroNoCombate=prepararEncontroNoCombate;
 
-function selecionarCriaturaIniciativa(){
-  const id=$('combate-criatura-catalogo')?.value;
-  const criatura=(window.BESTIARIO_AB||[]).find(x=>x.id===id);
-  if(!criatura)return;
-  $('combate-tipo').value='criatura';
-  $('combate-nome').value=criatura.nome;
-  $('combate-agi').value=criatura.atributos.agi;
-  $('combate-bonus').value=criatura.iniciativa;
-}
-function adicionarParticipanteCombate(ev){
-  ev.preventDefault();
+function adicionarCriaturaCombate(){
   const criatura=(window.BESTIARIO_AB||[]).find(x=>x.id===$('combate-criatura-catalogo')?.value);
-  const nome=$('combate-nome').value.trim()||(criatura?.nome||''),tipo=criatura?'criatura':$('combate-tipo').value;
-  const agi=criatura?criatura.atributos.agi:Number($('combate-agi').value),bonus=criatura?criatura.iniciativa:Number($('combate-bonus').value);
-  if(!nome||!Number.isInteger(agi)||agi < -10||agi>30||!Number.isInteger(bonus)||bonus < -10||bonus>30){mensagem($('combate-msg'),'Informe nome, AGI e bônus de Iniciativa válidos.','erro');return;}
-  if(combateMestre.participantes.some(p=>p.nome.toLocaleLowerCase('pt-BR')===nome.toLocaleLowerCase('pt-BR'))){mensagem($('combate-msg'),'Já existe um participante com esse nome.','erro');return;}
-  const participante={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).slice(0,40),nome,tipo,agi,bonusIniciativa:bonus,d20:0,iniciativa:0,entradaTardia:combateMestre.combateAtivo,ordem:proximaOrdemCombate()};
-  if(criatura)Object.assign(participante,{criaturaId:criatura.id,pvAtual:criatura.categoria==='Perseguidor'?criatura.pvPerseguicao:criatura.pv,
-    pvMaximo:criatura.categoria==='Perseguidor'?criatura.pvPerseguicao:criatura.pv,defesa:criatura.defesa,movimento:criatura.movimento,
-    ...(criatura.categoria==='Perseguidor'?{perseguidor:true,fase:'perseguicao',pvPerseguicaoMaximo:criatura.pvPerseguicao,proximidadePerseguidor:5,
-      pvCombateMaximo:(window.BESTIARIO_AB||[]).find(x=>x.id===criatura.formaCombateId)?.pv||null}:{})});
-  combateMestre.participantes.push(participante);
-  $('combate-nome').value='';$('combate-criatura-catalogo').value='';ordenarCombateMestre();salvarCombateMestre();
+  if(!criatura){mensagem($('combate-msg'),'Escolha uma criatura do Bestiário.','erro');return;}
+  if(combateMestre.participantes.length>=30){mensagem($('combate-msg'),'O combate aceita até 30 participantes.','aviso');return;}
+  combateMestre.participantes.push(participanteDeCriatura(criatura,nomeLivreCombate(criatura.nome),proximaOrdemCombate()));
+  $('combate-criatura-catalogo').value='';salvarCombateMestre();
 }
-function rolarIniciativasCombate(){
+function adicionarPersonagemCombate(){
+  const ficha=(resumoFichasMestre||[]).find(f=>String(f.id)===$('combate-personagem-catalogo')?.value);
+  if(!ficha){mensagem($('combate-msg'),'Escolha um personagem da Mesa.','erro');return;}
+  adicionarFichaAtivaAoCombate(ficha);
+}
+function adicionarFichaAtivaAoCombate(ficha){
+  if(!combateMestre||!ficha){mensagem($('aviso-mesa'),'O combate ainda não está carregado. Tente novamente em instantes.','aviso');return;}
+  const nome=String(ficha.personagem||'').trim();
+  const agi=Number(ficha.iniciativa);
+  if(!nome||!Number.isInteger(agi)||agi<-10||agi>30){mensagem($('combate-msg'),'Não foi possível obter nome e AGI válidos desta Ficha Ativa.','erro');return;}
+  if(combateMestre.participantes.length>=30){mensagem($('combate-msg'),'O combate aceita até 30 participantes.','aviso');return;}
+  if(combateMestre.participantes.some(p=>p.nome.toLocaleLowerCase('pt-BR')===nome.toLocaleLowerCase('pt-BR'))){mensagem($('combate-msg'),'Este personagem já está na ordem de combate.','aviso');return;}
+  combateMestre.participantes.push({id:novoIdCombate(),nome,tipo:'personagem',agi,bonusIniciativa:agi,fichaId:String(ficha.id),
+    d20:0,iniciativa:0,iniciativaDefinida:false,entradaTardia:Boolean(combateMestre.combateAtivo),ordem:proximaOrdemCombate()});
+  salvarCombateMestre();
+}
+// Só criaturas rolam (e só no modo Automático): o Mestre nunca rola pelos Jogadores.
+function rolarIniciativaCriatura(id){
+  const p=combateMestre.participantes.find(x=>x.id===id);
+  if(!p||p.tipo!=='criatura')return;
+  p.d20=Math.floor(Math.random()*20)+1;p.iniciativa=p.d20+p.bonusIniciativa;p.iniciativaDefinida=true;
+  salvarCombateMestre();
+}
+function definirIniciativaCombate(id,valor){
+  const p=combateMestre.participantes.find(x=>x.id===id);
+  if(!p)return;
+  if(String(valor).trim()===''){p.iniciativa=0;p.d20=0;p.iniciativaDefinida=false;salvarCombateMestre();return;}
+  const n=Number(valor);
+  if(!Number.isInteger(n)||n<-50||n>99){desenharCombateMestre();return;}
+  p.iniciativa=n;p.d20=0;p.iniciativaDefinida=true;salvarCombateMestre();
+}
+function ordenarIniciativaPeloBotao(){
   if(!combateMestre.participantes.length)return;
-  for(const p of combateMestre.participantes){p.d20=Math.floor(Math.random()*20)+1;p.iniciativa=p.d20+p.bonusIniciativa;}
-  ordenarCombateMestre();combateMestre.turnoAtual=combateMestre.participantes[0]?.id||null;combateMestre.combateAtivo=true;combateMestre.rodada=1;salvarCombateMestre();
+  ordenarCombateMestre();salvarCombateMestre();
 }
-function ajustarD20Combate(id,valor){
-  const p=combateMestre.participantes.find(x=>x.id===id),n=Number(valor);
-  if(!p||!Number.isInteger(n)||n<1||n>20)return;
-  p.d20=n;p.iniciativa=n+p.bonusIniciativa;ordenarCombateMestre();salvarCombateMestre();
+function empateIniciativaMestre(){
+  const a=combateMestre.participantes.filter(iniciativaDefinida);
+  return a.some((p,i)=>a.some((q,j)=>j>i&&q.iniciativa===p.iniciativa&&q.agi===p.agi));
 }
+function descreverFimCondicao(p,c){return 'A condição '+c.nome+' de '+p.nome+' terminou.';}
 function avancarTurnoCombate(){
   const lista=combateMestre.participantes;if(!lista.length)return;
+  if(!combateMestre.combateAtivo){
+    if(lista.some(p=>!iniciativaDefinida(p))){mensagem($('combate-msg'),'Informe a Iniciativa de todos os participantes antes de começar.','aviso');return;}
+    ordenarCombateMestre();combateMestre.combateAtivo=true;combateMestre.rodada=1;combateMestre.turnoAtual=lista[0].id;
+    salvarCombateMestre();return;
+  }
   const i=lista.findIndex(p=>p.id===combateMestre.turnoAtual);
+  const avisos=[];
+  // Ao fim do turno de quem agiu, a Duração das condições dele diminui; ao chegar a 0, a condição termina.
+  if(i>=0){
+    const quem=lista[i];
+    quem.condicoes=(quem.condicoes||[]).filter(c=>{
+      if(!(c.rodadas>0))return true;
+      c.rodadas--;c.duracao=c.rodadas>0?c.rodadas+' rodada(s) restante(s)':'termina agora';
+      if(c.rodadas===0){avisos.push(descreverFimCondicao(quem,c));return false;}
+      return true;
+    });
+  }
   if(i<0||i===lista.length-1){
     for(const p of lista){
       if(p.perseguidor&&p.fase==='perseguicao'&&p.aguardandoRetorno&&
@@ -277,7 +334,9 @@ function avancarTurnoCombate(){
     atual.aguardandoRetorno=false;atual.rodadaInicioAtordoado=null;
   }
   salvarCombateMestre();
+  if(avisos.length)mensagem($('combate-msg'),avisos.join(' '),'info');
 }
+
 function removerParticipanteCombate(id){
   const i=combateMestre.participantes.findIndex(p=>p.id===id);if(i<0)return;
   const eraAtual=combateMestre.turnoAtual===id;combateMestre.participantes.splice(i,1);
@@ -286,40 +345,26 @@ function removerParticipanteCombate(id){
 }
 function novoCombateMestre(){
   if(!confirm('Iniciar novo combate? A ordem e a rodada atuais serão reiniciadas.'))return;
-  combateMestre={mesaId:estado.mesaId,versao:Number(combateMestre.versao)||0,combateAtivo:false,rodada:1,turnoAtual:null,participantes:[]};salvarCombateMestre();
+  combateMestre={mesaId:estado.mesaId,versao:Number(combateMestre.versao)||0,ordemManual:true,combateAtivo:false,rodada:1,turnoAtual:null,participantes:[]};salvarCombateMestre();
 }
-function empateIniciativaMestre(){
-  const a=combateMestre.participantes;
-  return a.some((p,i)=>i>0&&p.d20>0&&a[i-1].d20>0&&!p.entradaTardia&&!a[i-1].entradaTardia&&p.iniciativa===a[i-1].iniciativa&&p.agi===a[i-1].agi&&p.d20===a[i-1].d20);
-}
-function rerrolarEmpatesIniciativaMestre(){
-  const lista=combateMestre.participantes,empatados=new Set();
-  for(let i=1;i<lista.length;i++){
-    const atual=lista[i],anterior=lista[i-1];
-    if(atual.d20>0&&anterior.d20>0&&!atual.entradaTardia&&!anterior.entradaTardia&&atual.iniciativa===anterior.iniciativa&&atual.agi===anterior.agi&&atual.d20===anterior.d20){
-      empatados.add(atual.id);empatados.add(anterior.id);
-    }
-  }
-  if(!empatados.size)return;
-  for(const p of lista){
-    if(empatados.has(p.id)){p.d20=Math.floor(Math.random()*20)+1;p.iniciativa=p.d20+p.bonusIniciativa;}
-  }
-  ordenarCombateMestre();salvarCombateMestre();
-}
+// Rascunho dos campos de condição por participante: a lista é redesenhada com frequência (SSE e consulta a cada 4 s).
+const rascunhosCondicao=new Map();
+function rascunhoCondicao(id){if(!rascunhosCondicao.has(id))rascunhosCondicao.set(id,{sel:'',manual:'',rod:0,obs:''});return rascunhosCondicao.get(id);}
 function adicionarCondicaoCombate(id){
   const p=combateMestre.participantes.find(x=>x.id===id);if(!p)return;
-  const select=$('condicao-selecao-'+id),manualInput=$('condicao-manual-'+id);
-  const nome=select?.value==='__manual__'?manualInput?.value.trim():select?.value;
+  const r=rascunhoCondicao(id);
+  const nome=r.sel==='__manual__'?r.manual.trim():r.sel;
   if(!nome){mensagem($('aviso-mesa'),'Selecione uma condição ou informe o nome personalizado.','erro');return;}
-  const duracao=$('condicao-duracao-'+id)?.value.trim()||'';
-  const observacao=$('condicao-observacao-'+id)?.value.trim()||'';
+  const rodadas=Math.max(0,Math.min(99,Number(r.rod)||0));
+  const observacao=r.obs.trim();
   p.condicoes=p.condicoes||[];
   if(p.condicoes.some(x=>x.nome.toLocaleLowerCase('pt-BR')===nome.toLocaleLowerCase('pt-BR'))){
     mensagem($('aviso-mesa'),'Os efeitos mecânicos da mesma condição não se acumulam; esta nova instância terá sua duração acompanhada separadamente.','aviso');
   }
   const itemOficial=CONDICOES_OFICIAIS_AB.find(x=>x.nome===nome);
   const tipo=itemOficial?.tipo==='progressao'?'progressao':'condicao';
-  p.condicoes.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),tipo,nome,duracao,observacao,notificacao:{id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),estado:'pendente',criadaEm:new Date().toISOString()}});
+  p.condicoes.push({id:novoIdCombate(),tipo,nome,rodadas,duracao:rodadas>0?rodadas+' rodada(s)':'',observacao,notificacao:{id:novoIdCombate(),estado:'pendente',criadaEm:new Date().toISOString()}});
+  rascunhosCondicao.delete(id);
   salvarCombateMestre();
 }
 function ajustarProximidadePerseguidor(id,delta){
@@ -340,15 +385,21 @@ function desenharCombateMestre(){
     const li=document.createElement('li');li.className='combate-participante'+(p.id===combateMestre.turnoAtual?' turno-atual':'')+(p.entradaTardia?' entrada-tardia':'');
     const identidade=document.createElement('div');identidade.className='combate-identidade';
     const nome=document.createElement('strong');nome.textContent=p.nome;
-    const tipo=document.createElement('span');tipo.className='dica';tipo.textContent=(p.tipo==='criatura'?'Criatura':'Personagem')+(p.entradaTardia?' · entrou após o início':'');
+    const fichaDoPersonagem=p.tipo==='personagem'&&p.fichaId?(resumoFichasMestre||[]).find(f=>f.id===p.fichaId):null;
+    const tipo=document.createElement('span');tipo.className='dica';tipo.textContent=(p.tipo==='criatura'?'Criatura':'Personagem'+(fichaDoPersonagem?' · '+fichaDoPersonagem.jogador:''))+(p.entradaTardia?' · entrou após o início':'');
     identidade.append(nome,tipo);
-    const dados=document.createElement('div');dados.className='combate-dados';
-    const total=document.createElement('strong');total.textContent=p.d20?String(p.iniciativa):'—';
-    const detalhe=document.createElement('span');detalhe.className='dica';detalhe.textContent=p.d20?'d20 '+p.d20+' + '+p.bonusIniciativa:'AGI '+p.agi+' · bônus '+p.bonusIniciativa;
-    dados.append(total,detalhe);
-    const d20=document.createElement('input');d20.type='number';d20.min='1';d20.max='20';d20.value=p.d20||'';d20.placeholder='d20';d20.setAttribute('aria-label','Resultado natural do d20 de '+p.nome);d20.addEventListener('change',()=>ajustarD20Combate(p.id,d20.value));
+    const total=document.createElement('input');total.type='number';total.inputMode='numeric';total.min='-50';total.max='99';total.step='1';
+    total.value=iniciativaDefinida(p)?String(p.iniciativa):'';total.placeholder='Init.';total.className='combate-iniciativa';
+    total.setAttribute('aria-label','Total de Iniciativa de '+p.nome);total.addEventListener('change',()=>definirIniciativaCombate(p.id,total.value));
     const remover=document.createElement('button');remover.type='button';remover.className='botao pequeno perigo';remover.textContent='Remover';remover.addEventListener('click',()=>removerParticipanteCombate(p.id));
-    li.append(identidade,dados,d20,remover);
+    li.append(identidade,total);
+    // Só criaturas têm "Rolar iniciativa", e só no modo Automático (mesmos critérios da Ficha).
+    if(p.tipo==='criatura'&&modoAuto()){
+      const rolar=document.createElement('button');rolar.type='button';rolar.className='botao pequeno primario';rolar.textContent='Rolar';
+      rolar.title='Rolar 1d20 + Iniciativa da criatura ('+p.bonusIniciativa+')';rolar.setAttribute('aria-label','Rolar iniciativa de '+p.nome);
+      rolar.addEventListener('click',()=>rolarIniciativaCriatura(p.id));li.append(rolar);
+    }
+    li.append(remover);
     if(p.tipo==='personagem'&&p.fichaId){
       const fichaVinculada=(resumoFichasMestre||[]).find(f=>f.id===p.fichaId);
       if(fichaVinculada){
@@ -374,7 +425,7 @@ function desenharCombateMestre(){
           salvarCombateMestre();
         }else pv.value=p.pvAtual;
       });
-      li.append(ficha,pv);
+      const linhaPv=document.createElement('div');linhaPv.className='combate-pv';linhaPv.append(ficha,pv);li.append(linhaPv);
       if(p.perseguidor&&p.fase==='perseguicao'){
         if(p.aguardandoRetorno){
           const atordoado=document.createElement('p');atordoado.className='mensagem aviso';
@@ -408,41 +459,61 @@ function desenharCombateMestre(){
     const condicoes=document.createElement('div');condicoes.className='combate-condicoes';
     for(const condicao of (p.condicoes||[])){
       const tag=document.createElement('div');tag.className='condicao-combate';
-      const texto=document.createElement('span');texto.textContent=(condicao.tipo==='progressao'?'Progressão · ':'')+condicao.nome+' · '+(condicao.duracao||'término não registrado')+(condicao.observacao?' · '+condicao.observacao:'')+(condicao.notificacao?.estado==='pendente'?' · aviso pendente de entrega':condicao.notificacao?.estado==='entregue'?' · aviso entregue':'');
-      const editar=document.createElement('button');editar.type='button';editar.className='botao pequeno';editar.textContent='Editar';editar.setAttribute('aria-label','Editar duração e observação de '+condicao.nome);
+      const texto=document.createElement('span');texto.textContent=(condicao.tipo==='progressao'?'Progressão · ':'')+condicao.nome+' · '+(condicao.rodadas>0?condicao.rodadas+' rodada(s)':'sem duração definida')+(condicao.observacao?' · '+condicao.observacao:'')+(condicao.notificacao?.estado==='pendente'?' · aviso pendente de entrega':condicao.notificacao?.estado==='entregue'?' · aviso entregue':'');
+      const editar=document.createElement('button');editar.type='button';editar.className='botao pequeno';editar.textContent='Editar';editar.setAttribute('aria-label','Editar observação de '+condicao.nome);
       const excluir=document.createElement('button');excluir.type='button';excluir.className='botao pequeno';excluir.textContent='×';excluir.setAttribute('aria-label','Remover condição '+condicao.nome);
+      // A Duração fica fixa depois de aplicada; só a observação pode mudar.
       const editorEdicao=document.createElement('div');editorEdicao.className='condicao-edicao';editorEdicao.hidden=true;
-      const duracaoEdicao=document.createElement('input');duracaoEdicao.type='text';duracaoEdicao.maxLength=80;duracaoEdicao.value=condicao.duracao||'';duracaoEdicao.setAttribute('aria-label','Duração ou término de '+condicao.nome);
       const observacaoEdicao=document.createElement('textarea');observacaoEdicao.rows=2;observacaoEdicao.maxLength=300;observacaoEdicao.value=condicao.observacao||'';observacaoEdicao.setAttribute('aria-label','Observação de '+condicao.nome);
       const salvarEdicao=document.createElement('button');salvarEdicao.type='button';salvarEdicao.className='botao pequeno primario';salvarEdicao.textContent='Salvar';
       const cancelarEdicao=document.createElement('button');cancelarEdicao.type='button';cancelarEdicao.className='botao pequeno';cancelarEdicao.textContent='Cancelar';
-      editar.addEventListener('click',()=>{editorEdicao.hidden=!editorEdicao.hidden;if(!editorEdicao.hidden)duracaoEdicao.focus();});
-      salvarEdicao.addEventListener('click',()=>{condicao.duracao=duracaoEdicao.value.trim();condicao.observacao=observacaoEdicao.value.trim();salvarCombateMestre();});
+      editar.addEventListener('click',()=>{editorEdicao.hidden=!editorEdicao.hidden;if(!editorEdicao.hidden)observacaoEdicao.focus();});
+      salvarEdicao.addEventListener('click',()=>{condicao.observacao=observacaoEdicao.value.trim();salvarCombateMestre();});
       cancelarEdicao.addEventListener('click',()=>{editorEdicao.hidden=true;});
       excluir.addEventListener('click',()=>removerCondicaoCombate(p.id,condicao.id));
-      editorEdicao.append(duracaoEdicao,observacaoEdicao,salvarEdicao,cancelarEdicao);
+      editorEdicao.append(observacaoEdicao,salvarEdicao,cancelarEdicao);
       tag.append(texto,editar,excluir,editorEdicao);condicoes.append(tag);
     }
+    const rasc=rascunhoCondicao(p.id);
     const seletor=document.createElement('select');seletor.id='condicao-selecao-'+p.id;seletor.className='condicao-seletor';seletor.setAttribute('aria-label','Selecionar condição para '+p.nome);
-    const instrucao=document.createElement('option');instrucao.value='';instrucao.textContent='Selecionar condição oficial…';seletor.append(instrucao);
+    const instrucao=document.createElement('option');instrucao.value='';instrucao.textContent='Condição…';seletor.append(instrucao);
     for(const item of CONDICOES_OFICIAIS_AB){const opcao=document.createElement('option');opcao.value=item.nome;opcao.textContent=item.nome;seletor.append(opcao);}
     const manual=document.createElement('option');manual.value='__manual__';manual.textContent='Outra condição (inserir manualmente)';seletor.append(manual);
-    const referencia=document.createElement('div');referencia.className='condicao-referencia dica';referencia.setAttribute('aria-live','polite');referencia.textContent='Selecione uma condição para consultar seu efeito e a orientação de duração do livro.';
-    const manualInput=document.createElement('input');manualInput.id='condicao-manual-'+p.id;manualInput.type='text';manualInput.maxLength=60;manualInput.placeholder='Nome da condição personalizada';manualInput.setAttribute('aria-label','Nome da condição personalizada');manualInput.hidden=true;
-    const duracaoRotulo=document.createElement('label');duracaoRotulo.textContent='Duração / término desta aplicação';const duracao=document.createElement('input');duracao.id='condicao-duracao-'+p.id;duracao.type='text';duracao.maxLength=80;duracao.placeholder='Registre quando esta aplicação termina';duracao.setAttribute('aria-label','Duração ou momento de término');
-    const observacaoRotulo=document.createElement('label');observacaoRotulo.textContent='Observação (opcional)';const observacao=document.createElement('textarea');observacao.id='condicao-observacao-'+p.id;observacao.rows=2;observacao.maxLength=300;observacao.placeholder='Fonte, teste necessário ou detalhe da cena';observacao.setAttribute('aria-label','Observação da condição');
-    function atualizarReferencia(){const item=CONDICOES_OFICIAIS_AB.find(x=>x.nome===seletor.value);referencia.replaceChildren();if(item){const efeito=document.createElement('p');efeito.textContent='Efeito: '+item.efeito;const dur=document.createElement('p');dur.textContent='Duração/remoção no livro: '+item.duracao;const pagina=document.createElement('p');pagina.className='condicao-pagina';pagina.textContent=referenciaPaginaCondicao(item);referencia.append(efeito,dur,pagina);duracao.value=duracaoInicialCondicao(item);}else{referencia.textContent=seletor.value==='__manual__'?'Condição personalizada: registre o efeito e o término nas observações.':'Selecione uma condição para consultar seu efeito e a orientação de duração do livro.';duracao.value='';}manualInput.hidden=seletor.value!=='__manual__';}
-    seletor.addEventListener('change',atualizarReferencia);
+    seletor.value=rasc.sel;
+    const passo=document.createElement('div');passo.className='passo-duracao';passo.setAttribute('role','group');passo.setAttribute('aria-label','Duração em rodadas');
+    const menos=document.createElement('button');menos.type='button';menos.className='botao pequeno';menos.textContent='−';menos.setAttribute('aria-label','Diminuir duração');
+    const mais=document.createElement('button');mais.type='button';mais.className='botao pequeno';mais.textContent='+';mais.setAttribute('aria-label','Aumentar duração');
+    const valorDuracao=document.createElement('output');valorDuracao.id='condicao-duracao-'+p.id;valorDuracao.textContent=String(rasc.rod);valorDuracao.title='Duração em rodadas (0 = sem duração definida)';
+    const rotuloPasso=document.createElement('span');rotuloPasso.className='dica';rotuloPasso.textContent='Duração';
+    menos.addEventListener('click',()=>{rasc.rod=Math.max(0,rasc.rod-1);valorDuracao.textContent=String(rasc.rod);});
+    mais.addEventListener('click',()=>{rasc.rod=Math.min(99,rasc.rod+1);valorDuracao.textContent=String(rasc.rod);});
+    passo.append(rotuloPasso,menos,valorDuracao,mais);
+    const referencia=document.createElement('div');referencia.className='condicao-referencia dica';referencia.setAttribute('aria-live','polite');
+    const manualInput=document.createElement('input');manualInput.id='condicao-manual-'+p.id;manualInput.type='text';manualInput.maxLength=60;manualInput.placeholder='Nome da condição personalizada';manualInput.setAttribute('aria-label','Nome da condição personalizada');manualInput.value=rasc.manual;
+    manualInput.addEventListener('input',()=>{rasc.manual=manualInput.value;});
+    const observacao=document.createElement('textarea');observacao.id='condicao-observacao-'+p.id;observacao.rows=2;observacao.maxLength=300;observacao.placeholder='Observação (opcional): fonte, teste necessário ou detalhe da cena';observacao.setAttribute('aria-label','Observação da condição');observacao.value=rasc.obs;
+    observacao.addEventListener('input',()=>{rasc.obs=observacao.value;});
+    function atualizarReferencia(){
+      const item=CONDICOES_OFICIAIS_AB.find(x=>x.nome===seletor.value);referencia.replaceChildren();
+      if(item){const efeito=document.createElement('p');efeito.textContent='Efeito: '+item.efeito;const dur=document.createElement('p');dur.textContent='Duração/remoção no livro: '+item.duracao;const pagina=document.createElement('p');pagina.className='condicao-pagina';pagina.textContent=referenciaPaginaCondicao(item);referencia.append(efeito,dur,pagina);}
+      else if(seletor.value==='__manual__')referencia.textContent='Condição personalizada: registre o efeito e o término nas observações.';
+      manualInput.hidden=seletor.value!=='__manual__';
+    }
+    seletor.addEventListener('change',()=>{rasc.sel=seletor.value;atualizarReferencia();});
+    atualizarReferencia();
     const adicionar=document.createElement('button');adicionar.type='button';adicionar.className='botao pequeno';adicionar.textContent='Aplicar condição';adicionar.addEventListener('click',()=>adicionarCondicaoCombate(p.id));
-    condicoes.append(seletor,referencia,manualInput,duracaoRotulo,duracao,observacaoRotulo,observacao,adicionar);li.append(condicoes);lista.append(li);
+    const linhaCond=document.createElement('div');linhaCond.className='condicao-linha';linhaCond.append(seletor,passo);
+    condicoes.append(linhaCond,referencia,manualInput,observacao,adicionar);li.append(condicoes);lista.append(li);
   }
   $('combate-rodada').textContent=String(combateMestre.rodada);
   $('combate-status').textContent=combateMestre.combateAtivo?'Combate em andamento':'Preparação';
-  $('combate-avancar').disabled=!combateMestre.combateAtivo||!combateMestre.participantes.length;
+  $('combate-avancar').disabled=!combateMestre.participantes.length;
+  $('combate-avancar').textContent=combateMestre.combateAtivo?'Próximo turno':'Iniciar combate';
+  $('combate-ordenar').disabled=combateMestre.participantes.length<2;
+  preencherSeletorPersonagensCombate();preencherSeletorCriaturasCombate();
   const conflito=$('combate-conflito');if(conflito)conflito.hidden=!conflitoCombate;
   const haEmpate=empateIniciativaMestre();
   $('combate-empate').hidden=!haEmpate;
-  $('combate-rerrolar').hidden=!haEmpate;
   $('combate-vazio').hidden=combateMestre.participantes.length>0;
   raiz.hidden=false;
 }
@@ -460,27 +531,26 @@ function montarPainelCombateMestre(){
     const recarregar=document.createElement('button');recarregar.type='button';recarregar.className='botao pequeno';recarregar.textContent='Descartar alterações locais e carregar versão do servidor';
     recarregar.addEventListener('click',()=>{if(confirm('Isso substituirá os dados locais deste combate pela versão salva no servidor. Deseja continuar?'))carregarCombateMestre(false,true);});
     conflito.append(conflitoTexto,recarregar);
-    const ajuda=document.createElement('p');ajuda.className='dica';ajuda.textContent='Personagens: 1d20 + AGI. Criaturas: 1d20 + Iniciativa da ficha. Empates: AGI, depois resultado natural; persistindo, role novamente.';
+    const ajuda=document.createElement('p');ajuda.className='dica';ajuda.textContent='Personagens: o Jogador rola 1d20 + AGI e informa o total. Criaturas: 1d20 + Iniciativa da ficha (o botão Rolar aparece no modo Automático). Empates: AGI, depois resultado natural; persistindo, role novamente.';
     const empate=document.createElement('p');empate.id='combate-empate';empate.className='mensagem aviso';empate.hidden=true;empate.textContent='Empate persistente: os participantes empatados devem rolar novamente.';
-    const rerrolar=document.createElement('button');rerrolar.type='button';rerrolar.id='combate-rerrolar';rerrolar.className='botao pequeno';rerrolar.textContent='Rerrolar desempate';rerrolar.hidden=true;rerrolar.addEventListener('click',rerrolarEmpatesIniciativaMestre);
-    const form=document.createElement('form');form.id='combate-form';form.className='combate-form';form.addEventListener('submit',adicionarParticipanteCombate);
-    function campo(rotulo,id,tipo,valor){const l=document.createElement('label');l.textContent=rotulo;const e=document.createElement(tipo);e.id=id;if(tipo==='input'){e.type='number';e.min='-10';e.max='30';e.value=valor;e.required=true;}return [l,e];}
-    const lc=document.createElement('label');lc.textContent='Criatura do Bestiário';const catalogo=document.createElement('select');catalogo.id='combate-criatura-catalogo';catalogo.addEventListener('change',selecionarCriaturaIniciativa);
-    const ln=document.createElement('label');ln.textContent='Participante';const nome=document.createElement('input');nome.id='combate-nome';nome.required=true;nome.maxLength=40;nome.placeholder='Nome do personagem ou criatura';
-    const lt=document.createElement('label');lt.textContent='Tipo';const tipo=document.createElement('select');tipo.id='combate-tipo';
-    for(const x of [['personagem','Personagem'],['criatura','Criatura']]){const o=document.createElement('option');o.value=x[0];o.textContent=x[1];tipo.append(o);}
-    const [la,agi]=campo('AGI (desempate)','combate-agi','input','0');const [lb,bonus]=campo('Bônus de Iniciativa','combate-bonus','input','0');
-    agi.addEventListener('change',()=>{if(tipo.value==='personagem')bonus.value=agi.value;});
-    tipo.addEventListener('change',()=>{if(tipo.value==='personagem'){bonus.value=agi.value;catalogo.value='';}});
-    const add=document.createElement('button');add.type='submit';add.className='botao primario';add.textContent='Adicionar';form.append(lc,catalogo,ln,nome,lt,tipo,la,agi,lb,bonus,add);
-    preencherSeletorCriaturasCombate();
+    const form=document.createElement('div');form.id='combate-form';form.className='combate-form';
+    function coluna(rotulo,seletor,idSeletor,rotuloBotao,fn){
+      const col=document.createElement('div');col.className='combate-coluna';
+      const l=document.createElement('label');l.textContent=rotulo;l.htmlFor=idSeletor;seletor.id=idSeletor;
+      const b=document.createElement('button');b.type='button';b.className='botao primario';b.textContent=rotuloBotao;b.addEventListener('click',fn);
+      col.append(l,seletor,b);return col;
+    }
+    form.append(coluna('Criatura do Bestiário',document.createElement('select'),'combate-criatura-catalogo','Adicionar',adicionarCriaturaCombate),
+      coluna('Personagem da Mesa',document.createElement('select'),'combate-personagem-catalogo','Adicionar',adicionarPersonagemCombate));
     const msg=document.createElement('p');msg.id='combate-msg';msg.className='mensagem';msg.hidden=true;
     const acoes=document.createElement('div');acoes.className='linha combate-acoes';
     function acao(texto,classe,fn,id){const b=document.createElement('button');b.type='button';b.className='botao '+classe;b.textContent=texto;if(id)b.id=id;b.addEventListener('click',fn);return b;}
-    acoes.append(acao('Rolar iniciativa','primario',rolarIniciativasCombate),acao('Próximo turno','',avancarTurnoCombate,'combate-avancar'),acao('Novo combate','',novoCombateMestre));
+    acoes.append(acao('Ordenar','',ordenarIniciativaPeloBotao,'combate-ordenar'),acao('Próximo turno','primario',avancarTurnoCombate,'combate-avancar'),acao('Novo combate','',novoCombateMestre));
     const vazio=document.createElement('p');vazio.id='combate-vazio';vazio.className='dica';vazio.textContent='Adicione personagens e criaturas para preparar a ordem de iniciativa.';
     const ul=document.createElement('ol');ul.id='combate-lista';ul.className='lista combate-lista';
-    card.append(h,resumo,conflito,ajuda,empate,rerrolar,form,msg,acoes,vazio,ul);raiz.append(card);
+    card.append(h,resumo,conflito,ajuda,empate,form,msg,vazio,ul,acoes);raiz.append(card);
+    // Só agora os menus estão na página: antes disso o preenchimento não achava o elemento (menu do Bestiário ficava vazio).
+    preencherSeletorCriaturasCombate();preencherSeletorPersonagensCombate();
   }
   if(combateMestre)desenharCombateMestre();
 }
@@ -514,6 +584,7 @@ async function carregarResumoFichasMestre() {
     });
     resumoFichasMestre = Array.isArray(r.fichas) ? r.fichas : [];
     montarResumoFichasMestre();
+    if (combateMestre && !painelMestreEmEdicao()) desenharCombateMestre();
   } catch {
     // Compatibilidade durante a integração entre branches: a rota só existe
     // quando o servidor recebe também os módulos de Ficha da main.
@@ -521,102 +592,77 @@ async function carregarResumoFichasMestre() {
     carregandoResumoFichasMestre = false;
   }
 }
-function adicionarFichaAtivaAoCombate(ficha) {
-  if (!combateMestre || !ficha) {
-    mensagem($('aviso-mesa'), 'O combate ainda não está carregado. Tente novamente em instantes.', 'aviso');
-    return;
-  }
-  const nome = String(ficha.personagem || '').trim();
-  const agi = Number(ficha.iniciativa);
-  if (!nome || !Number.isInteger(agi) || agi < -10 || agi > 30) {
-    mensagem($('aviso-mesa'), 'Não foi possível obter nome e AGI válidos desta Ficha Ativa.', 'erro');
-    return;
-  }
-  if (combateMestre.participantes.length >= 30) {
-    mensagem($('aviso-mesa'), 'O combate aceita até 30 participantes.', 'aviso');
-    return;
-  }
-  if (combateMestre.participantes.some(p => p.nome.toLocaleLowerCase('pt-BR') === nome.toLocaleLowerCase('pt-BR'))) {
-    mensagem($('aviso-mesa'), 'Este personagem já está na ordem de combate.', 'aviso');
-    return;
-  }
-  const participante = {
-    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).slice(0, 40),
-    nome, tipo: 'personagem', agi, bonusIniciativa: agi, fichaId: String(ficha.id),
-    d20: 0, iniciativa: 0,
-    entradaTardia: Boolean(combateMestre.combateAtivo),
-    ordem: combateMestre.participantes.length,
-  };
-  combateMestre.participantes.push(participante);
-  ordenarCombateMestre();
-  salvarCombateMestre();
+// Barra persistente "Personagens da Mesa": só nomes (personagem e jogador), 2 linhas, rolagem lateral.
+// O resumo operacional (somente leitura) abre ao tocar no nome do personagem.
+let personagemAbertoMestre = null;
+function definirModoPainel(modo) {
+  modoRolagem = modo;
+  try { localStorage.setItem('ab-modo-rolagem', modoRolagem); } catch {}
   montarResumoFichasMestre();
-  mensagem($('aviso-mesa'), nome + ' foi adicionado à iniciativa usando a AGI da Ficha Ativa.', 'info');
-  $('bloco-combate-mestre')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (combateMestre) desenharCombateMestre();
+  const sortear = $('encontro-sortear'); if (sortear) sortear.hidden = !modoAuto();
 }
 function montarResumoFichasMestre() {
-  if (estado.mesaAtual?.papel !== 'mestre' || estado.tela !== 'mesa') return;
-  const raiz = $('conteudo-mesa');
-  if (!raiz) return;
-  let card = $('bloco-resumo-fichas-mestre');
-  if (!card) {
-    card = document.createElement('section');
-    card.id = 'bloco-resumo-fichas-mestre';
-    card.className = 'cartao painel-combate';
-    const titulo = document.createElement('h2');
-    titulo.textContent = 'Personagens da Mesa';
-    const ajuda = document.createElement('p');
-    ajuda.className = 'dica';
-    ajuda.textContent = 'Resumo operacional das Fichas Ativas aprovadas. O conteúdo completo das Fichas continua privado dos Jogadores.';
-    const lista = document.createElement('div');
-    lista.id = 'resumo-fichas-lista';
-    card.append(titulo, ajuda, lista);
-    raiz.prepend(card);
+  const eMestre = estado.mesaAtual?.papel === 'mestre' && estado.tela === 'mesa';
+  let barra = $('barra-personagens-mestre');
+  if (!eMestre) { barra?.remove(); return; }
+  if (!barra) {
+    barra = document.createElement('section');
+    barra.id = 'barra-personagens-mestre';
+    barra.className = 'barra-personagens';
+    barra.setAttribute('aria-label', 'Personagens da Mesa');
+    const fila = document.createElement('div'); fila.id = 'personagens-fila'; fila.className = 'personagens-fila';
+    const painel = document.createElement('div'); painel.id = 'personagem-resumo'; painel.className = 'personagem-resumo'; painel.hidden = true;
+    // Manual/Auto: mesmos critérios da Ficha (Manual esconde os roladores; Auto mostra). O ajuste é o mesmo da Ficha.
+    const modo = document.createElement('div'); modo.id = 'modo-painel'; modo.className = 'modo-painel'; modo.setAttribute('role', 'group'); modo.setAttribute('aria-label', 'Modo de rolagem');
+    for (const [id, valor, rotulo, dica] of [['modo-painel-manual', 'manual', 'Manual', 'Manual: você e os Jogadores rolam os dados na mesa; o Painel só registra os valores.'],
+      ['modo-painel-auto', 'automatico', 'Auto', 'Auto: o Painel rola os dados das criaturas e do sorteio de encontros.']]) {
+      const bt = document.createElement('button'); bt.type = 'button'; bt.id = id; bt.className = 'botao pequeno'; bt.textContent = rotulo; bt.title = dica;
+      bt.addEventListener('click', () => definirModoPainel(valor)); modo.append(bt);
+    }
+    const linha = document.createElement('div'); linha.className = 'barra-linha'; linha.append(fila, modo);
+    barra.append(linha, painel);
+    $('conteudo-mesa').before(barra);
   }
-  const lista = $('resumo-fichas-lista');
-  lista.replaceChildren();
+  for (const [id, valor] of [['modo-painel-manual', 'manual'], ['modo-painel-auto', 'automatico']]) {
+    const bt = $(id); const on = (valor === 'automatico') === modoAuto();
+    bt.classList.toggle('ativo', on); bt.setAttribute('aria-pressed', String(on));
+  }
+  const fila = $('personagens-fila');
+  const rolagem = fila.scrollLeft;
+  fila.replaceChildren();
   if (!resumoFichasMestre.length) {
-    const vazio = document.createElement('p');
-    vazio.className = 'dica';
-    vazio.textContent = 'Nenhuma Ficha Ativa aprovada nesta Mesa.';
-    lista.append(vazio);
-    return;
+    const vazio = document.createElement('span'); vazio.className = 'dica'; vazio.textContent = 'Personagens da Mesa: nenhuma Ficha Ativa aprovada ainda.';
+    fila.append(vazio);
   }
   for (const ficha of resumoFichasMestre) {
-    const item = document.createElement('article');
-    item.className = 'subpainel-mestre';
-    const nome = document.createElement('h3');
-    nome.textContent = ficha.personagem;
-    const jogador = document.createElement('p');
-    jogador.className = 'dica';
-    jogador.textContent = 'Jogador: ' + ficha.jogador;
-    const recursos = document.createElement('p');
-    recursos.textContent = 'PV ' + ficha.pv.atual + '/' + ficha.pv.maximo +
-      ' · SA ' + ficha.sa.atual + '/' + ficha.sa.maximo +
-      ' · BI ' + ficha.bi.atual + '/' + ficha.bi.maximo;
-    const combate = document.createElement('p');
-    combate.textContent = 'Defesa ' + ficha.defesa + ' · Iniciativa ' + ficha.iniciativa;
-    const condicoes = document.createElement('p');
-    condicoes.textContent = 'Condições — ' + (Array.isArray(ficha.condicoes) && ficha.condicoes.length ? ficha.condicoes.join(', ') : 'Nenhuma');
-    const passivos = ficha.periciasPassivas || {};
-    const testes = document.createElement('p');
-    testes.textContent = 'Passivos — Percepção ' + (passivos.percepcao ?? '—') +
-      ' · Fortitude ' + (passivos.fortitude ?? '—') +
-      ' · Reflexos ' + (passivos.reflexos ?? '—') +
-      ' · Vontade ' + (passivos.vontade ?? '—');
-    const acoes = document.createElement('div');
-    acoes.className = 'linha';
-    const adicionar = document.createElement('button');
-    adicionar.type = 'button';
-    adicionar.className = 'botao pequeno primario';
-    const jaNaIniciativa = Boolean(combateMestre?.participantes.some(p =>
-      p.nome.toLocaleLowerCase('pt-BR') === String(ficha.personagem || '').toLocaleLowerCase('pt-BR')));
-    adicionar.textContent = jaNaIniciativa ? 'Já está na iniciativa' : 'Adicionar à iniciativa';
-    adicionar.disabled = jaNaIniciativa || !combateMestre || combateMestre.participantes.length >= 30;
-    adicionar.addEventListener('click', () => adicionarFichaAtivaAoCombate(ficha));
-    acoes.append(adicionar);
-    item.append(nome, jogador, recursos, combate, condicoes, testes, acoes);
-    lista.append(item);
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'personagem-chip' + (personagemAbertoMestre === ficha.id ? ' ativo' : '');
+    chip.setAttribute('aria-expanded', String(personagemAbertoMestre === ficha.id));
+    const n = document.createElement('strong'); n.textContent = ficha.personagem;
+    const j = document.createElement('span'); j.textContent = ficha.jogador;
+    chip.append(n, j);
+    chip.addEventListener('click', () => { personagemAbertoMestre = personagemAbertoMestre === ficha.id ? null : ficha.id; montarResumoFichasMestre(); });
+    fila.append(chip);
   }
+  fila.scrollLeft = rolagem;
+  const painel = $('personagem-resumo');
+  const ficha = resumoFichasMestre.find(f => f.id === personagemAbertoMestre);
+  painel.hidden = !ficha;
+  painel.replaceChildren();
+  if (!ficha) { if (personagemAbertoMestre) personagemAbertoMestre = null; return; }
+  const linha = (rotulo, valor) => { const d = document.createElement('div'); const r = document.createElement('span'); r.className = 'dica'; r.textContent = rotulo; const v = document.createElement('strong'); v.textContent = valor; d.append(r, v); return d; };
+  const passivos = ficha.periciasPassivas || {};
+  const grade = document.createElement('div'); grade.className = "resumo-grade-mestre";
+  grade.append(
+    linha('PV', ficha.pv.atual + '/' + ficha.pv.maximo), linha('SA', ficha.sa.atual + '/' + ficha.sa.maximo), linha('BI', ficha.bi.atual + '/' + ficha.bi.maximo),
+    linha('Defesa', String(ficha.defesa)), linha('Iniciativa', String(ficha.iniciativa)),
+    linha('Percepção', String(passivos.percepcao ?? '—')), linha('Fortitude', String(passivos.fortitude ?? '—')),
+    linha('Reflexos', String(passivos.reflexos ?? '—')), linha('Vontade', String(passivos.vontade ?? '—')));
+  const titulo = document.createElement('p'); titulo.className = 'resumo-titulo';
+  const tn = document.createElement('strong'); tn.textContent = ficha.personagem; titulo.append(tn, ' · Jogador: ' + ficha.jogador);
+  const cond = document.createElement('p'); cond.className = 'dica';
+  cond.textContent = 'Condições — ' + (Array.isArray(ficha.condicoes) && ficha.condicoes.length ? ficha.condicoes.join(', ') : 'Nenhuma') + ' · Somente leitura.';
+  painel.append(titulo, grade, cond);
 }
-

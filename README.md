@@ -46,6 +46,9 @@ Depois de fazer login, o Laboratório mostra **Local**.
 3. O Mestre vê o pedido no Painel e toca em **Aprovar** ou **Recusar**. Quem foi aprovado vê a Mesa em tempo real.
 4. O Mestre pode gerar um novo código, mudar os limites, remover jogadores e encerrar a Mesa. O Mestre **não acessa as Fichas** dos jogadores.
 
+## Painel do Mestre
+Cada seção do Painel abre e fecha (dropdown); a barra de baixo leva a cada uma e a barra de cima lista os personagens da Mesa. O Laboratório tem **Importar Mesa** ao lado de **Criar Mesa**, e recarregar a página volta para a Mesa/Ficha em que você estava.
+
 ## Estrutura
 
 | Pasta | O que tem |

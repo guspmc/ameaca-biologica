@@ -301,6 +301,11 @@ function campoConteudo(rotulo, id, tipo = 'input', valor = '') {
   if (tipo === 'input') e.maxLength = 100;
   return [l, e];
 }
+// Campos lado a lado: cada par (rótulo + controle) vira uma célula; células seguidas dividem a linha.
+function parCampos(...pares) {
+  return pares.map(([r, c]) => { const d = elemento('div', '', 'campo-celula'); d.append(...[].concat(r, c)); return d; });
+}
+function linhaBotoes(...botoes) { const d = elemento('div', '', 'linha botoes-form'); d.append(...botoes); return d; }
 function novoIdConteudo() { return crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2); }
 
 let documentoEmEdicao = null;
@@ -576,7 +581,7 @@ function montarConteudoMestre() {
   const card = elemento('section', '', 'cartao painel-conteudo'); card.id = 'bloco-conteudo-mestre';
   card.append(elemento('h2', 'Painel de conteúdo'));
   const menu = elemento('nav', '', 'menu-conteudo-mestre'); menu.setAttribute('aria-label', 'Seções do Painel do Mestre');
-  const abas = [['itens','Itens personalizados'],['documentos','Documentações / Files'],['mapas','Mapas'],['bestiario','Bestiário'],['encontros','Encontros e anotações']];
+  const abas = [['itens','Itens'],['documentos','Docs / Files'],['mapas','Mapas'],['bestiario','Bestiário'],['encontros','Encontros e notas']];
   const paineis = {};
   const trocarAba = (nome) => { abaConteudoMestre = nome; for (const [chave] of abas) { if (paineis[chave]) paineis[chave].hidden = chave !== nome; const botao = menu.querySelector('[data-aba="' + chave + '"]'); if (botao) { botao.setAttribute('aria-selected', String(chave === nome)); botao.tabIndex = chave === nome ? 0 : -1; } } };
   for (const [chave, rotulo] of abas) { const botao = elemento('button', rotulo, 'botao pequeno'); botao.type = 'button'; botao.dataset.aba = chave; botao.setAttribute('role','tab'); botao.setAttribute('aria-selected',String(chave==='itens')); botao.addEventListener('click',()=>trocarAba(chave)); menu.append(botao); }
@@ -650,7 +655,8 @@ function montarConteudoMestre() {
   const [lc, cenario] = campoConteudo('Cenário', 'encontro-cenario');
   const [ldir, direcao] = campoConteudo('Direção / comportamento', 'encontro-direcao', 'textarea');
   const salvarEncontro = elemento('button', 'Guardar encontro', 'botao'); salvarEncontro.type = 'submit';
-  form.append(ln, nivel, lj, jogadores, ld, dificuldade, gerar, resultado, manual, lc, cenario, ldir, direcao, salvarEncontro);
+  gerar.id = 'encontro-sortear'; gerar.hidden = !modoAuto();
+  form.append(...parCampos([ln, nivel], [lj, jogadores], [ld, dificuldade]), gerar, resultado, manual, ...parCampos([lc, cenario], [ldir, direcao]), salvarEncontro);
   form.addEventListener('submit', e => {
     e.preventDefault();
     let s; try { s = JSON.parse(form.dataset.sorteio || 'null'); } catch {}
@@ -696,7 +702,8 @@ function montarConteudoMestre() {
   const lv = elemento('label', 'Preparar para compartilhar com os Jogadores'); lv.prepend(visivel);
   const guardarDoc = elemento('button', 'Salvar documento', 'botao'); guardarDoc.type = 'submit'; guardarDoc.id = 'doc-guardar';
   const cancelarDoc = elemento('button', 'Cancelar edição', 'botao pequeno'); cancelarDoc.type = 'button'; cancelarDoc.id = 'doc-cancelar'; cancelarDoc.hidden = true; cancelarDoc.addEventListener('click', cancelarEdicaoDocumento);
-  fd.append(ldt, tituloDoc, ldtipo, tipoDoc, ldc, conteudoDoc, larq, arquivoDoc, uploadDoc, enviarDoc, lv, guardarDoc, cancelarDoc);
+  const celulaUploadDoc = elemento('div', '', 'campo-celula'); celulaUploadDoc.append(elemento('label', 'Arquivo do computador'), uploadDoc, enviarDoc);
+  fd.append(...parCampos([ldt, tituloDoc], [ldtipo, tipoDoc]), ldc, conteudoDoc, ...parCampos([larq, arquivoDoc]), celulaUploadDoc, lv, linhaBotoes(guardarDoc, cancelarDoc));
   fd.addEventListener('submit', e => { e.preventDefault(); if (!tituloDoc.value.trim() || !conteudoDoc.value.trim()) return;
     const dados = { titulo: tituloDoc.value.trim(), tipo: tipoDoc.value, conteudo: conteudoDoc.value, arquivoUrl: arquivoDoc.value.trim(), visivel: visivel.checked };
     if (documentoEmEdicao) { const doc = conteudoMestre.documentos.find(x => x.id === documentoEmEdicao); if (doc) Object.assign(doc, dados); }
@@ -732,7 +739,8 @@ function montarConteudoMestre() {
   const labelPublicarItem = elemento('label', 'Compartilhar item com os Jogadores'); labelPublicarItem.prepend(publicarItem);
   const guardarItem = elemento('button', 'Salvar item', 'botao'); guardarItem.type = 'submit'; guardarItem.id = 'item-guardar';
   const cancelarItem = elemento('button', 'Cancelar edição', 'botao pequeno'); cancelarItem.type = 'button'; cancelarItem.id = 'item-cancelar'; cancelarItem.hidden = true; cancelarItem.addEventListener('click', cancelarEdicaoItem);
-  fi.append(li, nomeItem, lic, catItem, lid, descItem, lie, efeitoItem, les, espacosItem, lim, imagemItem, uploadImagem, previewItem, labelPublicarItem, guardarItem, cancelarItem);
+  const celulaUploadItem = elemento('div', '', 'campo-celula'); celulaUploadItem.append(elemento('label', 'Arquivo do computador'), uploadImagem);
+  fi.append(...parCampos([li, nomeItem], [lic, catItem]), ...parCampos([lid, descItem], [lie, efeitoItem]), ...parCampos([les, espacosItem], [lim, imagemItem]), celulaUploadItem, previewItem, labelPublicarItem, linhaBotoes(guardarItem, cancelarItem));
   fi.addEventListener('submit', e => { e.preventDefault(); if (!nomeItem.value.trim()) return;
     if (enviandoImagem) { mensagem(msg, 'Aguarde o envio da imagem terminar.', 'aviso'); return; }
     const espacos = Number(espacosItem.value);
@@ -763,7 +771,8 @@ function montarConteudoMestre() {
   const lpm = elemento('label', 'Compartilhar mapa com os Jogadores'); lpm.prepend(publicarMapaCk);
   const guardarMapa = elemento('button', 'Salvar mapa', 'botao'); guardarMapa.type = 'submit'; guardarMapa.id = 'mapa-guardar';
   const cancelarMapa = elemento('button', 'Cancelar edição', 'botao pequeno'); cancelarMapa.type = 'button'; cancelarMapa.id = 'mapa-cancelar'; cancelarMapa.hidden = true; cancelarMapa.addEventListener('click', cancelarEdicaoMapa);
-  fmapa.append(lmt, tituloMapa, lmd, descMapa, lma, arquivoMapa, uploadMapa, lpm, guardarMapa, cancelarMapa);
+  const celulaUploadMapa = elemento('div', '', 'campo-celula'); celulaUploadMapa.append(elemento('label', 'Arquivo do computador'), uploadMapa);
+  fmapa.append(...parCampos([lmt, tituloMapa], [lmd, descMapa]), ...parCampos([lma, arquivoMapa]), celulaUploadMapa, lpm, linhaBotoes(guardarMapa, cancelarMapa));
   fmapa.addEventListener('submit', e => { e.preventDefault(); if (!tituloMapa.value.trim()) return;
     if (enviandoMapa) { mensagem(msg, 'Aguarde o envio do mapa terminar.', 'aviso'); return; }
     if (!Array.isArray(conteudoMestre.mapas)) conteudoMestre.mapas = [];
