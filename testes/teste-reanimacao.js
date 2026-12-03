@@ -267,6 +267,22 @@ function req(metodo, caminho, corpo, token) {
       confere('Enviar evolução com Morte na origem é recusado (409)', r.status === 409, r.status + ' ' + JSON.stringify(r.corpo).slice(0, 100));
     } else confere('Evolução criada para o teste', false, r.status + ' ' + JSON.stringify(r.corpo).slice(0, 100));
 
+
+    // Auditoria: arquivo importado não traz Morte/efeitos; Ficha com Morte não desativa nem duplica.
+    const forjada = base();
+    forjada.jogo.morte = { nivelAntes: 10, nivel1: false, antes: { nivel: 10, atributos: { FOR: 5, AGI: 5, VIG: 5, AST: 5 } } };
+    forjada.jogo.efeitosMestre = [{ id: 'z', nome: 'Falso' }];
+    r = await req('POST', F, { dados: forjada }, tA);
+    const idForjada = r.corpo.id;
+    confere('Ficha importada é criada', r.status === 201, r.status);
+    const lida = (await req('GET', `${F}/${idForjada}`, null, tA)).corpo.ficha.dados;
+    confere('Importar não traz Morte nem efeitos forjados', !lida.jogo.morte && (lida.jogo.efeitosMestre || []).length === 0);
+    d = await ver();
+    confere('A Ficha de teste continua com Morte registrada', !!d.jogo.morte);
+    r = await req('POST', `${F}/${id}/desativar`, {}, tA);
+    confere('Ficha com Morte não pode ser desativada (409)', r.status === 409, r.status);
+    r = await req('POST', `${F}/${id}/duplicar`, {}, tA);
+    confere('Ficha com Morte não pode ser duplicada (409)', r.status === 409, r.status);
   } catch (e) {
     console.error(e);
     falhas++;

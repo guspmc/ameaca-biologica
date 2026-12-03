@@ -127,8 +127,9 @@ function secaoReanimacao(d) {
     h('div', { class: 'rea-extras' },
       rea.tentativas.length && !acabou ? h('button', { type: 'button', class: 'botao pequeno', onclick: desfazerUltimo }, 'Desfazer último registro') : null,
       !rea.tentativas.length ? h('button', { type: 'button', class: 'botao pequeno', onclick: desfazerQueda }, 'Desfazer queda a 0 PV') : null,
-      acabou ? h('button', { type: 'button', id: 'btn-registrar-morte', class: 'botao perigo', onclick: registrarMorteFicha }, 'Registrar Morte') : null),
-    acabou ? h('p', { class: 'dica' }, '3 Falhas: a personagem morreu. Registrar a Morte aplica as penalidades do livro (perde 1 Nível; no Nível 1, −2 nos Testes).') : null);
+      acabou && !d.jogo.morte ? h('button', { type: 'button', id: 'btn-registrar-morte', class: 'botao perigo', onclick: registrarMorteFicha }, 'Registrar Morte') : null),
+    acabou && d.jogo.morte ? h('p', { class: 'dica' }, 'A Morte já está registrada e só uma Morte vale por vez. Faça um Descanso Completo para sair do 0 PV (ou peça ao Mestre).') : null,
+    acabou && !d.jogo.morte ? h('p', { class: 'dica' }, '3 Falhas: a personagem morreu. Registrar a Morte aplica as penalidades do livro (perde 1 Nível; no Nível 1, −2 nos Testes).') : null);
 }
 
 /* ---------- Fim da Ficha Manual: Reverter Morte ---------- */
@@ -215,8 +216,7 @@ function sincronizarComServidor(remota) {
     if (typeof limparAtaques === 'function') limparAtaques();
     invSelecionado = null; invBalao = null; invExame = null;
     atualizarBarraSuperior();
-    redesenhar();
-    return;
+    if (JSON.stringify(remota.dados.jogo.efeitosMestre) === JSON.stringify(local.jogo.efeitosMestre)) { redesenhar(); return; }
   }
   const mudouMorte = JSON.stringify(remota.dados.jogo.morte) !== JSON.stringify(local.jogo.morte);
   const mudouEfeitos = JSON.stringify(remota.dados.jogo.efeitosMestre) !== JSON.stringify(local.jogo.efeitosMestre);

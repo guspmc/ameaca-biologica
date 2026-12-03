@@ -122,6 +122,10 @@ function criarFichas({ carregar, salvar, infoMesa }) {
         atualizadaEm: agora,
         dados: entrada && typeof entrada === 'object' && Object.keys(entrada).length ? REGRAS.normalizar(entrada) : REGRAS.novaFicha(),
       };
+      // Estado de jogo (Morte, efeitos do Mestre, Reanimação, histórico de Níveis) é do servidor: um arquivo importado não o traz.
+      const nova = fichas[mesaId][id];
+      Object.assign(nova.dados.jogo, { efeitosMestre: [], reanimacao: null, morte: null });
+      nova.dados.historico = {};
       gravar();
       return { ok: true, status: 201, id };
     },
@@ -152,7 +156,10 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       const dados = REGRAS.normalizar(JSON.parse(JSON.stringify(f.dados)));
       dados.jogo.efeitosMestre = []; dados.jogo.reanimacao = null; // cópia/evolução não herda efeitos nem Reanimação em andamento
       if (evoluir) dados.nivel = f.dados.nivel + 1;
-      else { dados.jogo.morte = null; dados.historico = {}; }
+      else {
+        if (f.dados.jogo.morte) return erro(409, 'Esta Ficha tem Morte registrada. Reverta a Morte antes de duplicá-la.');
+        dados.jogo.morte = null; dados.historico = {};
+      }
       if (!evoluir) dados.nome = (dados.nome ? dados.nome + ' ' : '') + '(cópia)';
       const id = crypto.randomBytes(8).toString('hex');
       const agora = new Date().toISOString();
@@ -477,6 +484,9 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       if (!mesmo(f.usuario, usuario)) return erro(403, 'Esta ficha não é sua.');
       if (f.estado !== 'ativa') return erro(409, 'Só fichas ativas podem ser desativadas.');
       if (doJogador(mesaId, usuario).some((x) => x.substitui === f.id)) return erro(409, 'Esta Ficha tem uma evolução em andamento. Exclua ou conclua a evolução antes.');
+      // Rascunho não guarda Morte nem efeitos do Mestre: desativar apagaria penalidades e devolveria o Nível perdido.
+      if (f.dados.jogo.morte) return erro(409, 'Esta Ficha tem Morte registrada. Reverta a Morte antes de desativá-la.');
+      if ((f.dados.jogo.efeitosMestre || []).length) return erro(409, 'Esta Ficha tem efeitos aplicados pelo Mestre. Peça ao Mestre para removê-los antes de desativá-la.');
 
       f.estado = 'rascunho';
       f.atualizadaEm = new Date().toISOString();
