@@ -172,6 +172,7 @@ function descricaoDoItem(item) {
     } else if (cat.efeito) linhas.push(cat.efeito);
     return linhas;
   }
+  if (item.especial) return [item.especial.categoria, item.especial.descricao, item.especial.efeito, item.nota].filter(Boolean); // item que veio do Mestre (cópia)
   return [item.nota || 'Item sem descrição.'];
 }
 
@@ -224,7 +225,10 @@ function balaoDoInventario(d, blocos) {
   } else {
     const item = d.itens[b.idx];
     titulo = item.nome;
-    corpo = [...descricaoDoItem(item).map((t) => h('p', {}, t)),
+    corpo = [
+      item.especial && item.especial.imagemUrl ? h('button', { type: 'button', class: 'miniatura', title: 'Ver em tamanho maior', onclick: () => { invExame = 'inv:' + b.idx; redesenhar(); } },
+        imagemDoMestre(String(item.especial.imagemUrl), item.nome, 'balao-imagem')) : null,
+      ...descricaoDoItem(item).map((t) => h('p', {}, t)),
       h('div', { class: 'balao-acoes' },
         h('button', { type: 'button', class: 'botao pequeno', onclick: () => { invSelecionado = b.idx; invBalao = null; redesenhar(); } }, 'Opções do item'))];
   }
@@ -322,6 +326,10 @@ function painelEspacos(d) {
         'data-ancora': invBalao === chaveDoBloco(b) ? '1' : null,
         onclick: () => { invBalao = invBalao === chaveDoBloco(b) ? null : chaveDoBloco(b); invSelecionado = null; redesenhar(); } }, d.itens[b.idx].nome))) : null,
     balaoDoInventario(d, { blocos, semEspaco }),
+    (() => { // imagem de item do Mestre em tamanho maior (a cópia vive na Ficha, o Mestre não a altera mais)
+      const it = invExame && String(invExame).startsWith('inv:') ? d.itens[Number(String(invExame).slice(4))] : null;
+      return it && it.especial ? janelaDeExame({ ...it.especial, nome: it.nome }) : null;
+    })(),
     invSeletorAberto ? seletorDeItens(d, livres) : null,
     detalhe);
 }

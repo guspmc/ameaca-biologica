@@ -459,7 +459,7 @@ function desenharCombateMestre(){
     const condicoes=document.createElement('div');condicoes.className='combate-condicoes';
     for(const condicao of (p.condicoes||[])){
       const tag=document.createElement('div');tag.className='condicao-combate';
-      const texto=document.createElement('span');texto.textContent=(condicao.tipo==='progressao'?'Progressão · ':'')+condicao.nome+' · '+(condicao.rodadas>0?condicao.rodadas+' rodada(s)':'sem duração definida')+(condicao.observacao?' · '+condicao.observacao:'')+(condicao.notificacao?.estado==='pendente'?' · aviso pendente de entrega':condicao.notificacao?.estado==='entregue'?' · aviso entregue':'');
+      const texto=document.createElement('span');texto.textContent=(condicao.tipo==='progressao'?'Progressão · ':'')+condicao.nome+' · '+(condicao.rodadas>0?condicao.rodadas+' rodada(s)':'sem duração definida')+(condicao.observacao?' · '+condicao.observacao:'')+(p.tipo==='personagem'&&p.fichaId?' · ativo na Ficha (sai quando você remover)':'');
       const editar=document.createElement('button');editar.type='button';editar.className='botao pequeno';editar.textContent='Editar';editar.setAttribute('aria-label','Editar observação de '+condicao.nome);
       const excluir=document.createElement('button');excluir.type='button';excluir.className='botao pequeno';excluir.textContent='×';excluir.setAttribute('aria-label','Remover condição '+condicao.nome);
       // A Duração fica fixa depois de aplicada; só a observação pode mudar.
@@ -643,6 +643,7 @@ function montarResumoFichasMestre() {
     const n = document.createElement('strong'); n.textContent = ficha.personagem;
     const j = document.createElement('span'); j.textContent = ficha.jogador;
     chip.append(n, j);
+    if (ficha.morte) { const m = document.createElement('em'); m.className = 'chip-morte'; m.textContent = '† Morte'; chip.append(m); }
     chip.addEventListener('click', () => { personagemAbertoMestre = personagemAbertoMestre === ficha.id ? null : ficha.id; montarResumoFichasMestre(); });
     fila.append(chip);
   }
@@ -665,4 +666,18 @@ function montarResumoFichasMestre() {
   const cond = document.createElement('p'); cond.className = 'dica';
   cond.textContent = 'Condições — ' + (Array.isArray(ficha.condicoes) && ficha.condicoes.length ? ficha.condicoes.join(', ') : 'Nenhuma') + ' · Somente leitura.';
   painel.append(titulo, grade, cond);
+  // Morte registrada na Ficha: o Mestre pode desfazer (corrige qualquer erro, sem precisar ver o resto da Ficha).
+  if (ficha.morte) {
+    const aviso = document.createElement('p'); aviso.className = 'dica';
+    aviso.textContent = ficha.morte.nivel1 ? 'Morte registrada: −2 em Testes de Atributo, Perícia e Ataque até subir de Nível.' : 'Morte registrada: a personagem perdeu 1 Nível.';
+    const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'btn-reverter-morte-mestre'; bt.className = 'botao pequeno';
+    bt.textContent = 'Reverter Morte';
+    bt.addEventListener('click', async () => {
+      if (!confirm('Reverter a Morte de ' + ficha.personagem + '? O Nível e os benefícios perdidos voltam.')) return;
+      bt.disabled = true;
+      try { await apiFichas('/fichas/' + encodeURIComponent(ficha.id) + '/reverter-morte', 'POST', { modo: 'mestre' }); await carregarResumoFichasMestre(); }
+      catch (e) { mensagem($('aviso-mesa'), e.message || 'Não foi possível reverter a Morte.', 'erro'); bt.disabled = false; }
+    });
+    painel.append(aviso, bt);
+  }
 }

@@ -49,7 +49,7 @@ assert.deepEqual(resumo.bi, { atual: 1, maximo: 3 });
 assert.deepEqual(resumo.periciasPassivas, { percepcao: 15, fortitude: 12, reflexos: 14, vontade: 11 });
 assert.deepEqual(resumo.condicoes, ['Cego', 'Corrosão'], 'Mestre recebe somente nomes de condições oficiais da Ficha Ativa');
 assert.deepEqual(Object.keys(resumo).sort(), [
-  'bi', 'condicoes', 'defesa', 'id', 'iniciativa', 'jogador', 'personagem', 'periciasPassivas', 'pv', 'sa',
+  'bi', 'condicoes', 'defesa', 'id', 'iniciativa', 'jogador', 'morte', 'personagem', 'periciasPassivas', 'pv', 'sa',
 ].sort());
 assert.ok(!JSON.stringify(resumo).includes('SEGREDO'));
 assert.ok(!JSON.stringify(resumo).includes('ANOTAÇÃO PRIVADA'));

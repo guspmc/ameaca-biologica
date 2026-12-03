@@ -142,6 +142,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
         if (f.dados.nivel >= teto) return erro(409, `Esta Mesa só permite Nível até ${r.info.limiteNivel}.`);
         if (f.dados.nivel >= r.info.nivelLiberado) return erro(409, `O Mestre ainda não liberou o Nível ${f.dados.nivel + 1} (Missões Completadas ou Marco Narrativo).`);
         if (doJogador(mesaId, usuario).some((x) => x.substitui === f.id)) return erro(409, 'Esta Ficha já tem uma evolução em andamento.');
+        if (f.dados.jogo.morte) return erro(409, 'Morte registrada: para recuperar o Nível é preciso uma nova Missão (ou Marco) e um Descanso Completo.');
       }
       const rascunhos = doJogador(mesaId, usuario).filter((x) => x.estado === 'rascunho').length;
       if (rascunhos >= REGRAS.LIMITES.rascunhos) {
@@ -149,8 +150,10 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       }
 
       const dados = REGRAS.normalizar(JSON.parse(JSON.stringify(f.dados)));
+      dados.jogo.efeitosMestre = []; dados.jogo.reanimacao = null; // cópia/evolução não herda efeitos nem Reanimação em andamento
       if (evoluir) dados.nivel = f.dados.nivel + 1;
-      else dados.nome = (dados.nome ? dados.nome + ' ' : '') + '(cópia)';
+      else { dados.jogo.morte = null; dados.historico = {}; }
+      if (!evoluir) dados.nome = (dados.nome ? dados.nome + ' ' : '') + '(cópia)';
       const id = crypto.randomBytes(8).toString('hex');
       const agora = new Date().toISOString();
       fichas[mesaId][id] = { id, usuario, estado: 'rascunho', criadaEm: agora, atualizadaEm: agora, dados, ...(evoluir ? { substitui: f.id, base: REGRAS.fotoBase(f.dados) } : {}) };
@@ -182,6 +185,9 @@ function criarFichas({ carregar, salvar, infoMesa }) {
         }), f.base);
       } else if (f.estado === 'rascunho') {
         f.dados = REGRAS.normalizar(dadosEntrada);
+        // Rascunho não tem estado de jogo nem histórico de Níveis (isso é do servidor, depois de aprovado).
+        Object.assign(f.dados.jogo, { efeitosMestre: [], reanimacao: null, morte: null });
+        f.dados.historico = {};
       } else {
         // Ativa: só campos de jogo.
         const j = dadosEntrada && dadosEntrada.jogo ? dadosEntrada.jogo : {};
@@ -192,7 +198,8 @@ function criarFichas({ carregar, salvar, infoMesa }) {
         obsoleta = typeof e.invBase === 'string' && e.invBase !== impressaoInventario(f.dados);
         const novo = REGRAS.normalizar({
           ...f.dados,
-          jogo: j,
+          // Efeitos do Mestre e Morte são do servidor: o aparelho não os altera por aqui.
+          jogo: { ...j, efeitosMestre: f.dados.jogo.efeitosMestre, morte: f.dados.jogo.morte },
           itens: !obsoleta && Array.isArray(e.itens) ? e.itens : f.dados.itens,
           moedas: !obsoleta && e.moedas !== undefined ? e.moedas : f.dados.moedas,
           municoes: !obsoleta && e.municoes && typeof e.municoes === 'object' ? e.municoes : f.dados.municoes,
@@ -210,7 +217,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       gravar();
       // Ficha Ativa: o Painel do Mestre (somente leitura) acompanha PV/SA/BI e Condições em tempo real.
       const avisar = f.estado === 'ativa' ? [r.info.mestre] : undefined;
-      return { ok: true, status: 200, id: fichaId, avisar, invBase: impressaoInventario(f.dados), ...(obsoleta ? { desatualizada: true, dados: f.dados } : {}) };
+      return { ok: true, status: 200, id: fichaId, avisar, invBase: impressaoInventario(f.dados), efeitosMestre: f.dados.jogo.efeitosMestre, ...(obsoleta ? { desatualizada: true, dados: f.dados } : {}) };
     },
 
     // Usado pelo Baú Compartilhado: altera itens/munição/moedas de uma Ficha Ativa do próprio Jogador, de uma vez só.
@@ -234,6 +241,87 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       f.atualizadaEm = new Date().toISOString();
       gravar();
       return { ok: true, status: 200, extra: res && res.extra, dados: novo, avisar: [r.info.mestre] };
+    },
+
+    // ---- Reanimação / Morte (capítulo 4, "0 PV") ----
+
+    // Jogador registra a Morte (3 Falhas na Reanimação): perde 1 Nível ou, no Nível 1, fica com −2 nos Testes.
+    registrarMorte(mesaId, usuario, fichaId) {
+      const r = verificarAcesso(mesaId, usuario);
+      if (r.falha) return r.falha;
+      if (r.papel === 'mestre') return erro(403, 'Só o Jogador registra a Morte da própria personagem.');
+      const f = achar(mesaId, fichaId);
+      if (!f || !mesmo(f.usuario, usuario)) return erro(404, 'Ficha não encontrada.');
+      if (f.estado !== 'ativa') return erro(409, 'Só Fichas Ativas registram Morte.');
+      const re = REGRAS.estadoReanimacao(f.dados);
+      if (REGRAS.calcular(f.dados).pv !== 0 || !re.morreu) return erro(409, 'A Morte só pode ser registrada depois de 3 Falhas na Reanimação.');
+      const copia = JSON.parse(JSON.stringify(f.dados));
+      const res = REGRAS.aplicarMorte(copia, { missoes: r.info.missoes, marco: r.info.nivelMarco });
+      if (res.erro) return erro(409, res.erro);
+      f.dados = REGRAS.normalizar(copia);
+      f.atualizadaEm = new Date().toISOString();
+      gravar();
+      return { ok: true, status: 200, id: fichaId, dados: f.dados, perdeu: res.perdeu, avisar: [r.info.mestre] };
+    },
+
+    // Reverte a Morte. Mestre: sempre (desfaz erro). Jogador: modo 'manual' (botão) sempre; modo 'auto' (depois de um Descanso Completo)
+    // só se houve nova Missão ou Marco desde a Morte.
+    reverterMorte(mesaId, usuario, fichaId, modo) {
+      const r = verificarAcesso(mesaId, usuario);
+      if (r.falha) return r.falha;
+      const f = achar(mesaId, fichaId);
+      if (!f || f.estado !== 'ativa') return erro(404, 'Ficha ativa não encontrada.');
+      const doMestre = r.papel === 'mestre';
+      if (!doMestre && !mesmo(f.usuario, usuario)) return erro(403, 'Esta ficha não é sua.');
+      if (!f.dados.jogo.morte) return erro(409, 'Não há Morte registrada.');
+      const avisar = doMestre ? [f.usuario] : [r.info.mestre];
+      if (!doMestre && modo === 'auto' && !REGRAS.podeReverterMorte(f.dados, { missoes: r.info.missoes, marco: r.info.nivelMarco })) {
+        return { ok: true, status: 200, id: fichaId, revertido: false, dados: f.dados };
+      }
+      const copia = JSON.parse(JSON.stringify(f.dados));
+      const res = REGRAS.reverterMorte(copia);
+      if (res.erro) return erro(409, res.erro);
+      f.dados = REGRAS.normalizar(copia);
+      f.atualizadaEm = new Date().toISOString();
+      gravar();
+      return { ok: true, status: 200, id: fichaId, revertido: true, dados: f.dados, avisar: [...avisar, r.info.mestre] };
+    },
+
+    // Painel do Mestre: espelha os efeitos (condições) dos personagens em combate nas Fichas Ativas ligadas a eles.
+    // Quem não está mais no combate perde os efeitos. Devolve os Jogadores que precisam ser avisados.
+    sincronizarEfeitos(mesaId, participantes) {
+      const porFicha = new Map();
+      for (const p of Array.isArray(participantes) ? participantes : []) {
+        if (p.tipo === 'personagem' && p.fichaId) {
+          porFicha.set(p.fichaId, (p.condicoes || []).map((c) => ({
+            id: c.id, nome: c.nome, tipo: c.tipo === 'progressao' ? 'progressao' : 'condicao', observacao: c.observacao || '',
+            duracao: c.rodadas > 0 ? c.rodadas + ' rodada(s)' : (c.duracao || ''),
+          })));
+        }
+      }
+      const avisar = [];
+      let mudou = false;
+      for (const f of Object.values(porMesa(mesaId))) {
+        if (f.estado !== 'ativa') continue;
+        const novos = REGRAS.normalizar({ jogo: { efeitosMestre: porFicha.get(f.id) || [] } }).jogo.efeitosMestre;
+        if (JSON.stringify(novos) === JSON.stringify(f.dados.jogo.efeitosMestre)) continue;
+        f.dados.jogo.efeitosMestre = novos;
+        f.atualizadaEm = new Date().toISOString();
+        avisar.push({ usuario: f.usuario, fichaId: f.id });
+        mudou = true;
+      }
+      if (mudou) gravar();
+      return avisar;
+    },
+
+    // Imagens de itens do Mestre que o Jogador carrega nas próprias Fichas (a cópia fica com ele, mesmo se o Mestre despublicar o item).
+    imagensEspeciais(mesaId, usuario) {
+      const urls = [];
+      for (const f of Object.values(porMesa(mesaId))) {
+        if (!mesmo(f.usuario, usuario) || !f.dados) continue;
+        for (const it of f.dados.itens || []) if (it.especial && it.especial.imagemUrl) urls.push(it.especial.imagemUrl);
+      }
+      return urls;
     },
 
     // Usado pela Troca entre Jogadores: Fichas Ativas dos outros Jogadores da Mesa (só id, dono e nome do personagem).
@@ -412,7 +500,8 @@ function criarFichas({ carregar, salvar, infoMesa }) {
           const o = antiga.dados;
           f.dados = REGRAS.normalizar({
             ...f.dados, itens: o.itens, municoes: o.municoes, kendo: o.kendo, moedas: o.moedas, anotacoes: o.anotacoes, receitas: o.receitas,
-            jogo: { ...o.jogo, pv: null, sa: null },
+            jogo: { ...o.jogo, pv: null, sa: null, reanimacao: null },
+            historico: { ...(o.historico || {}), ...REGRAS.historicoDoNivel(f.dados, f.base) },
           });
           delete fichas[mesaId][antiga.id];
         }

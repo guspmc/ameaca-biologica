@@ -33,6 +33,8 @@ function criarResumoFichasMestre({ carregar, infoMesa, calcular, condicoesCatalo
             pv: { atual: calculados.pv, maximo: calculados.pvMax },
             sa: { atual: calculados.sa, maximo: calculados.saMax },
             bi: { atual: calculados.bi, maximo: calculados.biMax },
+            // Morte registrada (para o botão "Reverter Morte" do Mestre): só o fato, sem o conteúdo da Ficha.
+            morte: dados.jogo?.morte ? { nivel1: !!dados.jogo.morte.nivel1 } : null,
             defesa: calculados.defesa,
             iniciativa: calculados.iniciativa,
             condicoes: (Array.isArray(dados.jogo?.condicoes) ? dados.jogo.condicoes : [])

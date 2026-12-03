@@ -208,10 +208,11 @@ function bauListaMestre(bau) {
 // Formulário fixo (não é redesenhado a cada evento, para não apagar o que o Mestre está digitando).
 function bauFormularioMestre() {
   const tipo = h('select', { id: 'bau-tipo', 'aria-label': 'Tipo' },
-    h('option', { value: 'catalogo' }, 'Item do catálogo'), h('option', { value: 'livre' }, 'Item livre'),
+    h('option', { value: 'catalogo' }, 'Item do catálogo'), h('option', { value: 'livre' }, 'Item livre'), h('option', { value: 'mestre' }, 'Item criado por mim'),
     h('option', { value: 'municao' }, 'Munição'), h('option', { value: 'moedas' }, 'Moedas Antigas'));
   const catalogo = h('select', { id: 'bau-catalogo', 'aria-label': 'Item do catálogo' },
     ...ARSENAL.CATEGORIAS.map((c) => h('optgroup', { label: c.nome }, ...c.itens.map((i) => h('option', { value: i.id }, i.nome)))));
+  const meusItens = h('select', { id: 'bau-meus-itens', 'aria-label': 'Item criado por mim' });
   const nome = h('input', { id: 'bau-nome', type: 'text', maxlength: '60', placeholder: 'Nome do item', 'aria-label': 'Nome do item' });
   const espacos = h('input', { id: 'bau-espacos', type: 'number', min: '0', max: '20', value: '1', 'aria-label': 'Espaços' });
   const municao = h('select', { id: 'bau-municao', 'aria-label': 'Munição' }, ...ARSENAL.MUNICOES.map((m) => h('option', { value: m.id }, m.nome)));
@@ -220,12 +221,18 @@ function bauFormularioMestre() {
   const msg = h('p', { id: 'bau-mestre-msg', class: 'mensagem erro', hidden: true });
   const linhaCatalogo = h('div', {}, catalogo);
   const linhaLivre = h('div', { hidden: true }, nome, espacos);
+  const linhaMeus = h('div', { hidden: true }, meusItens, h('p', { class: 'dica' }, 'O Jogador recebe uma cópia (nome, texto e imagem). Depois de retirado, o item é dele: editar ou apagar o original não muda a cópia.'));
   const linhaMunicao = h('div', { hidden: true }, municao);
   const linhaQtd = h('div', { hidden: true }, h('label', { for: 'bau-quantidade' }, 'Quantidade (por retirada, se infinito)'), qtd);
   const linhaInf = h('label', { class: 'bau-infinito' }, infinito, ' Infinito (nunca acaba; só você vê esta marca)');
   const atualizar = () => {
     linhaCatalogo.hidden = tipo.value !== 'catalogo';
     linhaLivre.hidden = tipo.value !== 'livre';
+    linhaMeus.hidden = tipo.value !== 'mestre';
+    if (tipo.value === 'mestre') { // lista os itens da aba "Itens" do Painel (atualiza a cada vez que o tipo é escolhido)
+      const itens = (typeof conteudoMestre !== 'undefined' && Array.isArray(conteudoMestre.itens)) ? conteudoMestre.itens : [];
+      meusItens.replaceChildren(...(itens.length ? itens.map((i) => h('option', { value: String(i.id) }, i.nome)) : [h('option', { value: '' }, '(nenhum item criado na aba Itens)')]));
+    }
     linhaMunicao.hidden = tipo.value !== 'municao';
     linhaQtd.hidden = !['municao', 'moedas'].includes(tipo.value);
     linhaInf.hidden = tipo.value === 'moedas';
@@ -237,6 +244,10 @@ function bauFormularioMestre() {
     if (tipo.value === 'catalogo') {
       const i = ARSENAL.itemPorId(catalogo.value);
       corpo = { tipo: 'item', item: { nome: i.nome, espacos: i.espacos, ref: i.id } };
+    } else if (tipo.value === 'mestre') {
+      const i = (conteudoMestre.itens || []).find((x) => String(x.id) === meusItens.value);
+      if (!i) { msg.textContent = 'Crie um item na aba Itens do Painel primeiro.'; msg.hidden = false; return; }
+      corpo = { tipo: 'item', item: { nome: i.nome, espacos: Number(i.espacos) || 0, especial: { categoria: i.categoria, descricao: i.descricao, efeito: i.efeito, imagemUrl: i.imagemUrl } } };
     } else if (tipo.value === 'livre') corpo = { tipo: 'item', item: { nome: nome.value.trim(), espacos: Number(espacos.value) } };
     else if (tipo.value === 'municao') corpo = { tipo: 'municao', municao: municao.value, qtd: Number(qtd.value) };
     else corpo = { tipo: 'moedas', qtd: Number(qtd.value) };
@@ -246,7 +257,7 @@ function bauFormularioMestre() {
   atualizar();
   return h('div', { id: 'bau-formulario' },
     h('h3', {}, 'Colocar item exclusivo no Baú'),
-    tipo, linhaCatalogo, linhaLivre, linhaMunicao, linhaQtd, linhaInf, msg,
+    tipo, linhaCatalogo, linhaLivre, linhaMeus, linhaMunicao, linhaQtd, linhaInf, msg,
     h('button', { type: 'button', id: 'bau-adicionar', class: 'botao pequeno primario', onclick: adicionar }, 'Colocar no Baú'));
 }
 

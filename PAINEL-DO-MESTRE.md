@@ -459,3 +459,8 @@ Teste manual real (Chromium, Mestre + Jogador) feito pelo Claude: Painel abre se
 ## v0.15 — Layout e Combate
 - Cada cartão do Painel é um dropdown (`painel-layout.js`); Convite (com Pedidos de entrada e Jogadores) no topo; barra inferior de atalhos; barra superior "Personagens da Mesa" (nomes; toque abre o resumo somente leitura) com o interruptor Manual/Auto.
 - Combate: o Mestre adiciona só criaturas do Bestiário e personagens da Mesa; digita a Iniciativa total de cada um (criaturas podem rolar no modo Auto; Jogadores nunca); "Ordenar", "Próximo turno" e "Novo combate" ficam no fim da lista. O servidor guarda `ordemManual`, `iniciativaDefinida` e `rodadas` (Duração numérica das condições, que cai ao fim do turno de quem agiu).
+
+## v0.16 — Efeitos, Morte e Baú
+- Condições do combate ligadas a um personagem (`fichaId`) aparecem como aviso padrão na Ficha do Jogador e saem quando o Mestre as remove (`fichas.sincronizarEfeitos`).
+- Resumo das Fichas: `morte` (só `{nivel1}`) na projeção; cartão do personagem mostra "† Morte" e o resumo tem "Reverter Morte" (`POST /fichas/:id/reverter-morte`).
+- Baú do Mestre: opção "Item criado por mim" (copia nome, texto e imagem do item da aba Itens para o Jogador).

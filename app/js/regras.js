@@ -24,6 +24,15 @@
   /* ---------- Limpeza ---------- */
 
   const texto = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').slice(0, max);
+  // Cópia de um item do Mestre guardada no item da Ficha/Baú (o Mestre não altera mais depois que o Jogador retira).
+  const especialValido = (e) => {
+    if (!e || typeof e !== 'object') return null;
+    const url = texto(e.imagemUrl, 300);
+    return {
+      categoria: texto(e.categoria, 60), descricao: texto(e.descricao, 1500), efeito: texto(e.efeito, 500),
+      imagemUrl: /^(\/api\/mesas\/[^/?#]+\/arquivos\/[0-9a-f-]{36}\.(png|jpe?g|webp)|https?:\/\/[^\s]+)$/i.test(url) ? url : '',
+    };
+  };
   function inteiro(v, minimo, maximo, padrao) {
     const n = Math.trunc(Number(v));
     if (!Number.isFinite(n)) return padrao;
@@ -37,6 +46,30 @@
 
   // Operário: armas corpo a corpo "semelhantes a ferramenta" (o livro não traz a lista; escolha do projeto).
   const ARMAS_OPERARIO = ['cutelo', 'machadinha', 'martelo', 'machado', 'machete', 'marreta', 'motosserra'];
+
+  // Regras de 0 PV (capítulo 4): 1d20 contra DT 12, até 5 tentativas; 3 Sucessos reanimam, 3 Falhas causam Morte.
+  const REANIMACAO = { dt: 12, maxTentativas: 5, sucessos: 3, falhas: 3 };
+
+  // Foto da Ficha antes da Morte (para reverter): só o que a perda de Nível mexe.
+  function fotoSegura(a) {
+    const atributos = {}; for (const id of ATRIBUTO_IDS) atributos[id] = inteiro(a.atributos && a.atributos[id], 0, 5, 1);
+    const pericias = {}; for (const id of PERICIA_IDS) pericias[id] = inteiro(a.pericias && a.pericias[id], 0, 2, 0);
+    const habilidades = (Array.isArray(a.habilidades) ? a.habilidades : []).filter((id, k, l) => habilidadePorId(id) && l.indexOf(id) === k);
+    return { nivel: inteiro(a.nivel, 1, LIMITES.nivelMax, 1), atributos, pericias, habilidades, treinoExtra: dentro(a.treinoExtra, PERICIA_IDS) };
+  }
+
+  const semAcento = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+  // Condições valendo agora: as da Ficha + as aplicadas pelo Mestre que existem no catálogo (efeito de Nível/Morte é só aviso).
+  function condicoesEfetivas(d) {
+    const ids = d.jogo.condicoes.slice();
+    for (const e of d.jogo.efeitosMestre || []) {
+      if (e.tipo !== 'condicao') continue;
+      const c = LIVRO.CONDICOES.find((x) => semAcento(x.nome) === semAcento(e.nome));
+      if (c && !ids.includes(c.id)) ids.push(c.id);
+    }
+    return ids;
+  }
 
   function normalizar(entrada) {
     const d = entrada && typeof entrada === 'object' ? entrada : {};
@@ -73,6 +106,7 @@
         pecas: pecas.slice(0, 3),
         equip: !!(cat && cat.tipo === 'protecao' && i.equip),
         ...(i && cat && cat.tipo === 'arma' && i.munTipo && i.munTipo !== cat.municao && tiposDeMunicao(cat).some((m) => m.id === i.munTipo) ? { munTipo: i.munTipo } : {}),
+        ...(i && !ref && especialValido(i.especial) ? { especial: especialValido(i.especial) } : {}), // cópia de item do Mestre (Baú/Troca): vive na Ficha
         ...(i && i.inicial ? { inicial: true } : {}), // veio do equipamento inicial (pode ser trocado enquanto é rascunho)
         ...(i && i.deOrigem ? { deOrigem: true } : {}), // arma-ferramenta do Operário (acompanha a escolha na Origem)
       };
@@ -88,6 +122,31 @@
     const condicoes = [];
     for (const id of Array.isArray(j.condicoes) ? j.condicoes : []) {
       if (CONDICAO_IDS.includes(id) && !condicoes.includes(id)) condicoes.push(id);
+    }
+
+    // Efeitos aplicados pelo Mestre (o servidor mantém; o Jogador só lê), Reanimação em andamento e Morte registrada.
+    const efeitosMestre = (Array.isArray(j.efeitosMestre) ? j.efeitosMestre : []).slice(0, 30).map((e) => ({
+      id: texto(e && e.id, 40), nome: texto(e && e.nome, 60), tipo: e && e.tipo === 'progressao' ? 'progressao' : 'condicao',
+      observacao: texto(e && e.observacao, 300), duracao: texto(e && e.duracao, 80),
+    })).filter((e) => e.id && e.nome);
+    const rea = j.reanimacao && typeof j.reanimacao === 'object' ? j.reanimacao : null;
+    const reanimacao = rea ? {
+      tentativas: (Array.isArray(rea.tentativas) ? rea.tentativas : []).slice(0, REANIMACAO.maxTentativas)
+        .map((t) => ({ ok: !!(t && t.ok), r: t && t.r != null ? inteiro(t.r, 1, 20, 1) : null, ajuda: !!(t && t.ajuda) })),
+      acumulado: inteiro(rea.acumulado, 0, 999, 0), // cura recebida em 0 PV (só vale no 3º Sucesso)
+    } : null;
+    const mo = j.morte && typeof j.morte === 'object' ? j.morte : null;
+    const morte = mo ? {
+      nivel1: !!mo.nivel1, nivelAntes: inteiro(mo.nivelAntes, 1, LIMITES.nivelMax, 1),
+      missoes: inteiro(mo.missoes, 0, 99, 0), marco: inteiro(mo.marco, 1, LIMITES.nivelMax, 1), em: texto(mo.em, 40),
+      antes: mo.antes && typeof mo.antes === 'object' ? fotoSegura(mo.antes) : null,
+    } : null;
+    // Quem ganhou o quê em cada Nível (preenchido na aprovação de uma evolução): serve para reverter o Nível perdido por Morte.
+    const historico = {};
+    for (const [n, g] of Object.entries(d.historico && typeof d.historico === 'object' ? d.historico : {})) {
+      const nv = Number(n);
+      if (!Number.isInteger(nv) || nv < 2 || nv > LIMITES.nivelMax || !g || typeof g !== 'object') continue;
+      historico[nv] = { atributo: dentro(g.atributo, ATRIBUTO_IDS), pericia: dentro(g.pericia, PERICIA_IDS), habilidade: habilidadePorId(g.habilidade) ? g.habilidade : '' };
     }
 
     return {
@@ -110,6 +169,7 @@
       municoes,
       kendo: { placas: inteiro(d.kendo && d.kendo.placas, 0, 3, 0) },
       moedas: inteiro(d.moedas, 0, 99, 0),
+      historico,
       anotacoes: texto(d.anotacoes, 3000),
       receitas: (Array.isArray(d.receitas) ? d.receitas : []).filter((id, k, a) => ARSENAL.RECEITAS.some((r) => r.id === id) && a.indexOf(id) === k),
       // Valores de jogo (mudam durante a partida). null = "cheio" (igual ao máximo).
@@ -122,6 +182,7 @@
         // Usos de benefícios da Origem (1/Descanso Completo etc.): { academico: true, ... }
         usosOrigem: Object.fromEntries(Object.entries(j.usosOrigem && typeof j.usosOrigem === 'object' ? j.usosOrigem : {})
           .filter(([k, v]) => /^[a-z-]{1,24}$/.test(k) && v === true)),
+        efeitosMestre, reanimacao, morte,
       },
     };
   }
@@ -225,10 +286,12 @@
     const pericias = {};
     const graus = {};
     let gastos = 0;
+    // Morte no Nível 1: −2 em Testes de Atributo, Perícia e Ataque até subir de Nível (capítulo 4, "0 PV").
+    const penMorte = d.jogo.morte && d.jogo.morte.nivel1 ? -2 : 0;
     for (const p of LIVRO.PERICIAS) {
       const efetivo = Math.max(d.pericias[p.id], livres.has(p.id) ? 1 : 0);
       graus[p.id] = efetivo;
-      pericias[p.id] = a[p.atributo] + LIVRO.GRAUS[efetivo].bonus;
+      pericias[p.id] = a[p.atributo] + LIVRO.GRAUS[efetivo].bonus + penMorte;
       gastos += efetivo - (livres.has(p.id) ? 1 : 0);
     }
     const pontosTotal = classe ? classe.pontos + contarAte(LIVRO.PROGRESSAO.pontoPericia, d.nivel) : 0;
@@ -246,7 +309,7 @@
 
     // Defesa: 10 + AGI (limitada pelo colete) + colete + bônus. Desorientado perde AGI; Exposto -2.
     const prot = protecaoEquipada(d);
-    const cond = d.jogo.condicoes;
+    const cond = condicoesEfetivas(d);
     let agiDefesa = cond.includes('desorientado') ? 0 : a.AGI;
     if (prot && prot.capAgi != null) agiDefesa = Math.min(agiDefesa, prot.capAgi);
     const defesa = 10 + agiDefesa + (prot ? prot.def : 0) + b.defesa - (cond.includes('exposto') ? 2 : 0);
@@ -278,6 +341,7 @@
         vontade: 10 + pericias.vontade,
       },
       pontosPericia: { total: pontosTotal, gastos },
+      penalidadeMorte: penMorte,
       bonus: b,
     };
   }
@@ -487,13 +551,14 @@
     if (!proficiente) motivosDesv.push('sem Proficiência');
     if (cat.desvantagem) motivosDesv.push(cat.nome);
     if (fase === 5) motivosDesv.push('BI Fase 5');
-    for (const [id, nome] of Object.entries(DESV_CONDICOES)) if (d.jogo.condicoes.includes(id)) motivosDesv.push(nome);
+    const condAtivas = condicoesEfetivas(d);
+    for (const [id, nome] of Object.entries(DESV_CONDICOES)) if (condAtivas.includes(id)) motivosDesv.push(nome);
     // Militar: depois de matar um inimigo com arma de fogo, o primeiro Ataque com arma de fogo do turno seguinte tem Vantagem.
     const militar = d.origem === 'militar' && !corpo && !!(d.jogo.usosOrigem && d.jogo.usosOrigem.militar);
     const vant = !!op.vantagem || militar;
     const desv = motivosDesv.length > 0;
     const vantagem = vant && !desv ? 'vantagem' : desv && !vant ? 'desvantagem' : 'normal';
-    if (d.jogo.condicoes.some((x) => ['atordoado', 'incapacitado', 'desorientado'].includes(x))) avisos.push('Uma Condição da Ficha impede Atacar.');
+    if (condAtivas.some((x) => ['atordoado', 'incapacitado', 'desorientado'].includes(x))) avisos.push('Uma Condição da Ficha impede Atacar.');
 
     let crit = cat.crit;
     for (const p of pecas) if (p.mods.crit) crit -= p.mods.crit;
@@ -575,6 +640,7 @@
     d.jogo.sa = null;
     d.jogo.pvTemp = 0;
     d.jogo.usosOrigem = {}; // benefícios "1/Descanso Completo" voltam
+    d.jogo.reanimacao = null;
   }
 
   // Descanso Parcial (30 min): rola Nível dados de Vida (d8 Autodidata, d10 Agente, d12 Operador) e recupera o total em PV.
@@ -590,6 +656,7 @@
     else { rolagem = rolarExpressao(`${d.nivel}d${lado}`, opcoes.rng || Math.random); total = rolagem.total; }
     const novo = Math.min(c.pvMax, c.pv + total);
     d.jogo.pv = novo >= c.pvMax ? null : novo;
+    if (novo > 0) d.jogo.reanimacao = null;
     return { expr: `${d.nivel}d${lado}`, dados: rolagem ? rolagem.partes[0].dados : null, total, ganho: novo - c.pv };
   }
 
@@ -606,7 +673,8 @@
     let pv = c.pv;
     if (cat.curaTotal) { rel.cura = c.pvMax - pv; pv = c.pvMax; rel.texto.push('Recupera todos os PV'); }
     else if (cat.cura) { rel.cura = valor('cura', cat.cura); pv = Math.min(c.pvMax, pv + rel.cura); rel.texto.push(`+${rel.cura} PV`); }
-    d.jogo.pv = pv >= c.pvMax ? null : pv;
+    if (c.pv === 0 && pv > 0) { curaEmZeroPV(d, pv); rel.texto.push('Cura acumulada: só desperta no 3º Sucesso da Reanimação'); }
+    else d.jogo.pv = pv >= c.pvMax ? null : pv;
     if (cat.bi) { rel.bi = valor('bi', cat.bi); d.jogo.bi = Math.max(0, d.jogo.bi - rel.bi); rel.texto.push(`-${rel.bi} BI`); }
     if (cat.pvTemp) { rel.pvTemp = valor('pvTemp', cat.pvTemp); d.jogo.pvTemp = Math.max(d.jogo.pvTemp, rel.pvTemp); rel.texto.push(`${rel.pvTemp} PV Temporários`); }
     if (cat.semIntoxicacao) {
@@ -704,6 +772,14 @@
     return d;
   }
 
+  // O que a evolução aprovada ganhou no Nível novo (para reverter o Nível se houver Morte): { [nivel]: { atributo, pericia, habilidade } }.
+  function historicoDoNivel(d, base) {
+    const atributo = ATRIBUTO_IDS.find((id) => d.atributos[id] > base.atributos[id]) || '';
+    const pericia = PERICIA_IDS.find((id) => d.pericias[id] > base.pericias[id] && id !== d.treinoExtra) || '';
+    const habilidade = d.habilidades.find((id) => !base.habilidades.includes(id)) || '';
+    return { [d.nivel]: { atributo, pericia, habilidade } };
+  }
+
   // Erros específicos de uma evolução (além de `validar`): nada do Nível anterior pode ser desfeito.
   function validarEvolucao(d, base) {
     const erros = [];
@@ -731,8 +807,101 @@
       erros.push(g.habilidade ? `O Nível ${d.nivel} concede apenas Habilidade ${LIVRO.TIERS.find((t) => t.id === g.habilidade).nome}.` : `O Nível ${d.nivel} não concede Habilidade.`);
     }
     if (base.habilidades.includes('tentativa-e-erro') && d.treinoExtra !== base.treinoExtra) erros.push('A Perícia extra de Tentativa e Erro já foi escolhida.');
+    // Pontos de Perícia: só o ponto do Nível (4 e 8), dentro das Perícias da Classe (capítulo 1, "Pontos de Perícia").
+    const antes = calcular(normalizar({ ...d, ...JSON.parse(JSON.stringify(base)) }));
+    const depois = calcular(d);
+    if (depois.pontosPericia.gastos - antes.pontosPericia.gastos > (g.pontoPericia ? 1 : 0)) {
+      erros.push(g.pontoPericia ? 'O Nível ' + d.nivel + ' concede só +1 Ponto de Perícia.' : `O Nível ${d.nivel} não concede Ponto de Perícia.`);
+    }
+    const cl = classePorId(d.classe);
+    const permitidas = new Set(cl ? [...cl.permitidas, outraPericiaDaOrigem(d)].filter(Boolean) : []);
+    for (const p of PERICIA_IDS) if (depois.graus[p] > antes.graus[p] && !permitidas.has(p) && p !== d.treinoExtra) erros.push('O Ponto de Perícia só vale para Perícias da sua Classe.');
     return [...new Set(erros)];
   }
+
+  /* ---------- Reanimação e Morte (capítulo 4, "0 PV"; capítulo 6, "Progressão e Nível") ---------- */
+
+  function estadoReanimacao(d) {
+    const t = (d.jogo.reanimacao && d.jogo.reanimacao.tentativas) || [];
+    const sucessos = t.filter((x) => x.ok).length;
+    const falhas = t.length - sucessos;
+    return { tentativas: t.length, sucessos, falhas, reanimou: sucessos >= REANIMACAO.sucessos, morreu: falhas >= REANIMACAO.falhas };
+  }
+
+  // Registra uma tentativa (ok = Sucesso). 3 Sucessos: acorda com 1 PV ou a cura acumulada, o que for maior. 3 Falhas: Morte (não aplicada aqui).
+  function registrarTentativa(d, { ok, r = null, ajuda = false }) {
+    const c = calcular(d);
+    if (c.pv !== 0) return { erro: 'A personagem não está em 0 PV.' };
+    const rea = d.jogo.reanimacao || { tentativas: [], acumulado: 0 };
+    if (estadoReanimacao({ jogo: { reanimacao: rea } }).reanimou || estadoReanimacao({ jogo: { reanimacao: rea } }).morreu) return { erro: 'As tentativas já terminaram.' };
+    if (rea.tentativas.length >= REANIMACAO.maxTentativas) return { erro: 'Máximo de 5 tentativas.' };
+    rea.tentativas.push({ ok: !!ok, r, ajuda: !!ajuda });
+    d.jogo.reanimacao = rea;
+    const e = estadoReanimacao(d);
+    if (e.reanimou) {
+      const pv = Math.min(c.pvMax, Math.max(1, rea.acumulado));
+      d.jogo.pv = pv >= c.pvMax ? null : pv;
+      d.jogo.reanimacao = null;
+      return { reanimou: true, pv };
+    }
+    return { reanimou: false, morreu: e.morreu };
+  }
+
+  // Cura recebida em 0 PV não desperta: fica acumulada (só vale no 3º Sucesso). Devolve true se acumulou.
+  function curaEmZeroPV(d, valor) {
+    if (calcular(d).pv !== 0) return false;
+    const rea = d.jogo.reanimacao || { tentativas: [], acumulado: 0 };
+    rea.acumulado = Math.min(999, rea.acumulado + Math.max(0, valor));
+    d.jogo.reanimacao = rea;
+    return true;
+  }
+
+  // Aplica a Morte: perde 1 Nível, revertendo seus benefícios (Atributo, Ponto de Perícia, Habilidade). No Nível 1: −2 em Testes até subir.
+  // ctx = { missoes, marco } da Mesa no momento. A Ficha volta à última Sala de Descanso: PV e SA cheios (o Inventário não é mexido).
+  function aplicarMorte(d, ctx = {}) {
+    if (d.jogo.morte) return { erro: 'A Morte já foi registrada. Recupere o Nível antes de registrar outra.' };
+    const antes = fotoSegura(d);
+    const morte = { nivel1: d.nivel <= 1, nivelAntes: d.nivel, missoes: inteiro(ctx.missoes, 0, 99, 0), marco: inteiro(ctx.marco, 1, LIMITES.nivelMax, 1), em: new Date().toISOString(), antes };
+    const perdeu = [];
+    if (d.nivel > 1) {
+      const n = d.nivel, g = ganhosDoNivel(n), h = (d.historico && d.historico[n]) || {};
+      if (g.atributo) {
+        const id = h.atributo && d.atributos[h.atributo] > 0 ? h.atributo : ATRIBUTO_IDS.slice().sort((a, b) => d.atributos[b] - d.atributos[a])[0];
+        d.atributos[id]--; perdeu.push('+1 ' + id);
+      }
+      if (g.pontoPericia) {
+        const livres = periciasGratuitas(d);
+        const pagos = (p) => d.pericias[p] - (livres.has(p) ? 1 : 0);
+        const id = h.pericia && pagos(h.pericia) > 0 ? h.pericia : PERICIA_IDS.slice().sort((a, b) => pagos(b) - pagos(a))[0];
+        if (id && pagos(id) > 0) { d.pericias[id]--; perdeu.push('1 Ponto de Perícia'); }
+      }
+      if (g.habilidade) {
+        const id = h.habilidade && d.habilidades.includes(h.habilidade) ? h.habilidade
+          : d.habilidades.filter((x) => { const hb = habilidadePorId(x); return hb && hb.tier === g.habilidade; }).pop();
+        if (id) { d.habilidades = d.habilidades.filter((x) => x !== id); if (id === 'tentativa-e-erro') d.treinoExtra = ''; perdeu.push('Habilidade'); }
+      }
+      d.nivel = n - 1;
+    }
+    d.jogo.morte = morte;
+    d.jogo.reanimacao = null;
+    d.jogo.pv = null; d.jogo.sa = null; d.jogo.pvTemp = 0;
+    return { ok: true, perdeu };
+  }
+
+  // Desfaz a Morte: devolve o Nível e os benefícios da foto.
+  function reverterMorte(d) {
+    const m = d.jogo.morte;
+    if (!m) return { erro: 'Não há Morte registrada.' };
+    if (m.antes) {
+      d.nivel = m.antes.nivel; d.atributos = { ...m.antes.atributos }; d.pericias = { ...m.antes.pericias };
+      d.habilidades = m.antes.habilidades.slice(); d.treinoExtra = m.antes.treinoExtra;
+    }
+    d.jogo.morte = null;
+    return { ok: true };
+  }
+
+  // Condição automática de reversão (Ficha Automática): nova Missão ou novo Marco desde a Morte (o Descanso Completo é o gatilho).
+  const podeReverterMorte = (d, ctx = {}) => !!d.jogo.morte && ((ctx.missoes || 0) > d.jogo.morte.missoes || (ctx.marco || 1) > d.jogo.morte.marco);
 
   /* ---------- Inventário em blocos (Espaços) ---------- */
 
@@ -916,10 +1085,11 @@
 
   return {
     LIMITES, novaFicha, normalizar, calcular, validar, vagasDeHabilidade, equipamentoInicial,
-    nivelPorMissoes, ganhosDoNivel, fotoBase, travarEvolucao, validarEvolucao, blocosInventario, ajustarAosLimites,
+    nivelPorMissoes, ganhosDoNivel, historicoDoNivel, fotoBase, travarEvolucao, validarEvolucao, blocosInventario, ajustarAosLimites,
     espacosDoItem, capacidadeDaArma, tiposDeMunicao, protecaoEquipada, temProficiencia, armasDaFicha, modosDaArma, montarAtaque, resolverAtaque,
     gastarMunicao, recarregar, descansoCompleto, descansoParcial, usarConsumivel, rolarExpressao, somaDados,
     origemPorId, classePorId, habilidadePorId, periciasGratuitas, outraPericiaDaOrigem,
+    REANIMACAO, estadoReanimacao, registrarTentativa, curaEmZeroPV, aplicarMorte, reverterMorte, podeReverterMorte, condicoesEfetivas,
     ARMAS_OPERARIO, aplicarArmaOrigem, aplicarEquipamentoInicial, equipamentoInicialFaltando, subirDado, aoAumentarBI,
   };
 });

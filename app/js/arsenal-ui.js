@@ -383,6 +383,8 @@ function painelDescanso(d) {
     resultadosAtaque['descanso'] = ['Descanso Completo: PV e SA no máximo; PV Temporários encerrados. BI e Condições continuam como estavam (o Mestre decide o que mais se resolve).'];
     agendarSalvarFicha();
     redesenhar();
+    // Ficha Automática: com Morte registrada, o Descanso Completo tenta reverter sozinho (se já houve nova Missão/Marco).
+    if (modoAuto() && d.jogo.morte && typeof tentarReversaoAutomatica === 'function') tentarReversaoAutomatica();
   };
   const parcial = () => {
     if (!classe) return;

@@ -303,6 +303,8 @@ function criarMesas({ carregar, salvar }) {
         mestre: m.mestre,
         limiteNivel: m.limiteNivel,
         nivelLiberado: nivelLiberado(m),
+        missoes: m.missoes || 0,
+        nivelMarco: m.nivelMarco || 1,
         membros: membros(m),
         aprovados: aprovados(m).map((j) => j.usuario),
       };

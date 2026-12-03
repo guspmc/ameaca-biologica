@@ -124,11 +124,19 @@ function criarBarraSuperior() {
     const d = fichaAtual.dados;
     const atual = d.jogo[campo] == null ? calc[campo + 'Max'] : d.jogo[campo];
     const max = calc[campo + 'Max'];
+    // Em 0 PV (Ficha Ativa) a cura não desperta: fica acumulada até o 3º Sucesso da Reanimação.
+    if (campo === 'pv' && atual === 0 && delta > 0 && fichaAtual.estado === 'ativa') {
+      REGRAS.curaEmZeroPV(d, delta);
+      agendarSalvarJogo();
+      redesenhar();
+      return;
+    }
     const novo = Math.min(max, Math.max(0, atual + delta));
     fichaAtual.dados.jogo[campo] = novo;
     calc = REGRAS.calcular(fichaAtual.dados);
     atualizarBarraSuperior();
     agendarSalvarJogo();
+    if (campo === 'pv' && (atual === 0) !== (novo === 0) && fichaAtual.estado === 'ativa') redesenhar(); // a seção Reanimação aparece/some
   }
 
   function ajusteBi(delta) {
@@ -494,8 +502,16 @@ function secaoAtributos(d) {
           g.nome === 'Não Treinada' ? 'Não' : g.nome))));
   };
 
-  const pontosTotal = calc ? calc.pontosPericia.total : 0;
-  const pontosGastos = calc ? calc.pontosPericia.gastos : 0;
+  // Contador de pontos: na criação (rascunho novo) é gastos/total. Depois da aprovação o que já foi decidido
+  // não volta a ser escolhido: Ficha Ativa mostra 0/0; na evolução só conta o ponto ganho no Nível (0/1 nos Níveis 4 e 8).
+  let pontosTotal = calc ? calc.pontosPericia.total : 0;
+  let pontosGastos = calc ? calc.pontosPericia.gastos : 0;
+  if (fichaAtual.estado === 'ativa') { pontosTotal = 0; pontosGastos = 0; }
+  else if (emEvolucao() && calc) {
+    const antes = REGRAS.calcular(REGRAS.normalizar({ ...d, ...JSON.parse(JSON.stringify(fichaAtual.base)) }));
+    pontosTotal = ganhosEvolucao().pontoPericia ? 1 : 0;
+    pontosGastos = Math.max(0, calc.pontosPericia.gastos - antes.pontosPericia.gastos);
+  }
 
   // Habilidades disponíveis para a classe.
   const classe = REGRAS.classePorId(d.classe);
@@ -885,6 +901,8 @@ function renderizarEditor() {
         interruptorModo),
 
       h('div', { class: 'acoes-ficha' }, ...botoesEstado),
+      // Aviso padrão de efeitos do Mestre e de Morte registrada (reanimacao-ui.js).
+      avisoEfeitosDaFicha(d),
       // Avisos logo abaixo dos botões e acima do resumo (a barra superior fixa não os cobre).
       h('div', { id: 'avisos-ficha' }, ...elementosDeAviso(v)),
       subiu ? h('p', { class: 'dica' }, `Subir de Nível: aguardando o Mestre liberar o Nível ${d.nivel + 1} (Missões Completadas ou Marco Narrativo).`) : null,
@@ -896,6 +914,7 @@ function renderizarEditor() {
       bloqueado ? h('p', { class: 'mensagem aviso' }, 'Esta ficha está aguardando aprovação do Mestre. Retire o pedido para editá-la.') : null,
 
       emEvolucao() ? cartaoEvolucao(d) : null,
+      secaoReanimacao(d), // só aparece com 0 PV
       painelResumo(d),
       fichaAtual.estado === 'ativa' || fichaAtual.estado === 'offline' ? h('div', { class: 'secao secao-descanso' }, painelDescanso(d)) : null,
       cartaoMissoes(d),
@@ -905,7 +924,8 @@ function renderizarEditor() {
         h('div', { class: 'ficha-coluna' }, secaoIdentificacao(d), travarEvolucao(secaoReceitas(d)), secaoAtributos(d)),
         h('div', { class: 'ficha-coluna' }, travarEvolucao(secaoCombate(d)),
           modoAuto() ? h('div', { id: 'secao-avulsa', class: 'secao' }, recolher('avulsa', 'Rolagem de Dados Avulsa', painelDadosAvulsos(), false)) : null,
-          travarEvolucao(secaoInventario(d))))),
+          travarEvolucao(secaoInventario(d)))),
+      fimDaFichaMorte(d)), // Ficha Manual com Morte registrada: botão "Reverter Morte"
 
     // Barra inferior (atalhos de seção).
     criarBarraInferior());
@@ -1223,7 +1243,8 @@ function aoEventoDeFicha(dados) {
   if (fichaAtual) {
     const id = fichaAtual.id;
     apiFichas('/fichas/' + encodeURIComponent(id)).then((r) => {
-      if (!fichaAtual || fichaAtual.id !== id || r.ficha.estado === fichaAtual.estado) return;
+      if (!fichaAtual || fichaAtual.id !== id) return;
+      if (r.ficha.estado === fichaAtual.estado) { sincronizarComServidor(r.ficha); return; } // efeitos do Mestre, Morte revertida
       fichaAtual = r.ficha;
       if (fichaAtual.dados) fichaAtual.invBase = JSON.stringify([fichaAtual.dados.itens, fichaAtual.dados.moedas, fichaAtual.dados.municoes]);
       for (const k of Object.keys(detalhesAbertos)) delete detalhesAbertos[k]; // aprovada: blocos recolhidos

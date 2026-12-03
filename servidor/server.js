@@ -442,6 +442,8 @@ async function rotasFichas(req, res, url) {
         else if (acao === 'desativar') r = fichas.desativar(mesaId, usuario, fichaId);
         else if (acao === 'duplicar') r = fichas.copiar(mesaId, usuario, fichaId, false);
         else if (acao === 'evoluir') r = fichas.copiar(mesaId, usuario, fichaId, true);
+        else if (acao === 'morte') r = fichas.registrarMorte(mesaId, usuario, fichaId);
+        else if (acao === 'reverter-morte') r = fichas.reverterMorte(mesaId, usuario, fichaId, (await lerCorpo(req)).modo);
       }
     }
   } else if (secao === 'solicitacoes-fichas') {
@@ -522,6 +524,12 @@ const servidor = http.createServer(async (req, res) => {
           ? [usuario, ...(mesas.detalhe(usuario, partesPainel[2]).mesa?.jogadores || []).filter(j => j.status === 'aprovado').map(j => j.usuario)]
           : [usuario];
         avisarUsuarios(destinatarios, 'mesa', { id: partesPainel[2] });
+        // Efeitos aplicados aos personagens em combate passam a valer nas Fichas deles (e saem quando o Mestre remove).
+        if (partesPainel[3] === 'combate') {
+          for (const a of fichas.sincronizarEfeitos(partesPainel[2], resultadoPainel.dados?.combate?.participantes)) {
+            avisarUsuarios([a.usuario], 'ficha', { mesaId: partesPainel[2], fichaId: a.fichaId });
+          }
+        }
       }
       return json(res, resultadoPainel.status, resultadoPainel.dados);
     }
@@ -553,7 +561,7 @@ const servidor = http.createServer(async (req, res) => {
         if (!arquivo) return json(res, 404, { erro: 'Arquivo não encontrado.' });
         if (acesso.mesa.papel === 'jogador') {
           const publicacoes = conteudoMestre.publicacoes(mesaId);
-          const publicados = [...publicacoes.documentos.map(doc => doc.arquivoUrl), ...publicacoes.itens.map(item => item.imagemUrl), ...(publicacoes.mapas || []).map(mapa => mapa.arquivoUrl)];
+          const publicados = [...publicacoes.documentos.map(doc => doc.arquivoUrl), ...publicacoes.itens.map(item => item.imagemUrl), ...(publicacoes.mapas || []).map(mapa => mapa.arquivoUrl), ...fichas.imagensEspeciais(mesaId, usuario)];
           const rota = '/api/mesas/' + encodeURIComponent(mesaId) + '/arquivos/' + encodeURIComponent(partesArquivo[4]);
           const protocolo = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
           const origemRequisicao = protocolo + '://' + String(req.headers.host || '');
