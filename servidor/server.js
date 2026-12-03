@@ -665,7 +665,10 @@ const servidor = http.createServer(async (req, res) => {
         return json(res, 200, {
           ab: 'mesa-ameaca-biologica', versao: 1, exportadoEm: new Date().toISOString(),
           mesa: { nome: m.nome, limiteNivel: m.limiteNivel, missoes: m.missoes, nivelMarco: m.nivelMarco, itensLiberados: m.itensLiberados },
-          conteudo: JSON.parse(texto), bau: bau.exportar(mesaId),
+          conteudo: JSON.parse(texto), bau: JSON.parse(JSON.stringify(bau.exportar(mesaId)).replace(ANEXO, (_, nome) => {
+            if (!anexos.has(nome)) { const a = arquivosMestre.ler(mesaId, nome); if (a) anexos.set(nome, a.dados.toString('base64')); }
+            return '{MESA}/arquivos/' + nome;
+          })),
           arquivos: [...anexos].map(([nome, base64]) => ({ nome, base64 })),
         });
       }
@@ -684,7 +687,9 @@ const servidor = http.createServer(async (req, res) => {
         const usados = new Set();
         const REF = /\{MESA\}\/arquivos\/([0-9a-f-]{36}\.(?:pdf|png|jpe?g|webp|txt))/gi;
         const textoOriginal = JSON.stringify(pacote.conteudo);
+        const textoBauOriginal = JSON.stringify(Array.isArray(pacote.bau) ? pacote.bau : []);
         for (const m of textoOriginal.matchAll(REF)) usados.add(m[1]);
+        for (const m of textoBauOriginal.matchAll(REF)) usados.add(m[1]); // imagens das cópias de itens do Mestre que estavam no Baú
         const novos = new Map(); // nome antigo -> nome novo
         for (const a of (Array.isArray(pacote.arquivos) ? pacote.arquivos.slice(0, 300) : [])) {
           const m = /^[0-9a-f-]{36}(\.(pdf|png|jpe?g|webp|txt))$/i.exec(String(a && a.nome));
@@ -696,7 +701,8 @@ const servidor = http.createServer(async (req, res) => {
         const texto = textoOriginal.replace(REF, (_, nome) => novos.has(nome) ? '/api/mesas/' + mesaId + '/arquivos/' + novos.get(nome) : '');
         const r = conteudoMestre.importar(mesaId, JSON.parse(texto));
         if (r.erro) return json(res, 400, { erro: r.erro });
-        const noBau = bau.importar(mesaId, usuario, pacote.bau);
+        const bauTexto = textoBauOriginal.replace(REF, (_, nome) => novos.has(nome) ? '/api/mesas/' + mesaId + '/arquivos/' + novos.get(nome) : '');
+        const noBau = bau.importar(mesaId, usuario, JSON.parse(bauTexto));
         // Todos da Mesa recarregam: publicações, progressão e Baú mudaram.
         avisarUsuarios(config.avisar || [usuario], 'mesa', { id: mesaId });
         avisarUsuarios(config.avisar || [usuario], 'bau', { id: mesaId });

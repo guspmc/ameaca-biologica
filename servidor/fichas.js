@@ -284,7 +284,8 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       f.dados = REGRAS.normalizar(copia);
       f.atualizadaEm = new Date().toISOString();
       gravar();
-      return { ok: true, status: 200, id: fichaId, revertido: true, dados: f.dados, avisar: [...avisar, r.info.mestre] };
+      // O Mestre nunca recebe o conteúdo da Ficha: só o fato de que foi revertida.
+      return { ok: true, status: 200, id: fichaId, revertido: true, ...(doMestre ? {} : { dados: f.dados }), avisar: [...avisar, r.info.mestre] };
     },
 
     // Painel do Mestre: espelha os efeitos (condições) dos personagens em combate nas Fichas Ativas ligadas a eles.
@@ -303,7 +304,9 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       let mudou = false;
       for (const f of Object.values(porMesa(mesaId))) {
         if (f.estado !== 'ativa') continue;
-        const novos = REGRAS.normalizar({ jogo: { efeitosMestre: porFicha.get(f.id) || [] } }).jogo.efeitosMestre;
+        // Efeito vale na Ficha até o Mestre removê-lo: quem saiu da lista de combate mantém os efeitos (a Ficha só muda se o personagem está no combate).
+        if (!porFicha.has(f.id)) continue;
+        const novos = REGRAS.normalizar({ jogo: { efeitosMestre: porFicha.get(f.id) } }).jogo.efeitosMestre;
         if (JSON.stringify(novos) === JSON.stringify(f.dados.jogo.efeitosMestre)) continue;
         f.dados.jogo.efeitosMestre = novos;
         f.atualizadaEm = new Date().toISOString();
@@ -422,6 +425,8 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       if (!mesmo(f.usuario, usuario)) return erro(403, 'Esta ficha não é sua.');
       if (f.estado !== 'rascunho') return erro(409, 'Só rascunhos podem ser enviados para aprovação.');
 
+      const origemMorta = f.substitui ? achar(mesaId, f.substitui) : null;
+      if (origemMorta && origemMorta.dados.jogo.morte) return erro(409, 'A Ficha de origem tem Morte registrada: reverta a Morte antes de enviar a evolução.');
       // Validar segundo as regras do livro + limite de nível da Mesa.
       const info = r.info;
       const v = REGRAS.validar(f.dados, { limiteNivel: info.limiteNivel, semEquipamentoInicial: !!f.base });
@@ -516,6 +521,8 @@ function criarFichas({ carregar, salvar, infoMesa }) {
         if (v.erros.length > 0) {
           return erro(422, 'A ficha tem erros que impedem a aprovação: ' + v.erros.join(' | '));
         }
+        const origemDaEvolucao = f.substitui ? achar(mesaId, f.substitui) : null;
+        if (origemDaEvolucao && origemDaEvolucao.dados.jogo.morte) return erro(409, 'A Ficha de origem tem Morte registrada. O Jogador precisa reverter a Morte antes de a evolução ser aprovada.');
         f.estado = 'ativa';
         // Evolução aprovada: o que mudou no jogo (itens, munição, anotações, condições, BI) vem da Ficha de origem,
         // que sai de cena. A subida é aplicada num Descanso Completo: PV e SA voltam ao máximo (a BI não muda).

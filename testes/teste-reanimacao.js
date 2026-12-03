@@ -157,6 +157,7 @@ function req(metodo, caminho, corpo, token) {
     await req('POST', `${F}/${id}/morte`, {}, tA);
     r = await req('POST', `${F}/${id}/reverter-morte`, {}, tM);
     confere('Mestre pode reverter a Morte', r.status === 200 && r.corpo.revertido === true);
+    confere('Mestre NÃO recebe os dados da Ficha ao reverter', r.corpo.dados === undefined && !JSON.stringify(r.corpo).includes('itens'), Object.keys(r.corpo).join(','));
     r = await req('POST', `${F}/${id}/morte`, {}, tM);
     confere('Mestre não registra Morte', r.status === 403 || r.status === 404, r.status);
 
@@ -172,6 +173,15 @@ function req(metodo, caminho, corpo, token) {
     await req('PUT', C, { ...v2, participantes: [{ ...part, condicoes: [] }] }, tM);
     d = await ver();
     confere('Mestre remove o efeito e some da Ficha', (d.jogo.efeitosMestre || []).length === 0);
+    await req('PUT', C, { ...(await req('GET', C, null, tM)).corpo.combate, participantes: [part] }, tM);
+    d = await ver();
+    confere('Efeito reaplicado', (d.jogo.efeitosMestre || []).length === 1);
+    await req('PUT', C, { ...(await req('GET', C, null, tM)).corpo.combate, participantes: [] }, tM);
+    d = await ver();
+    confere('Sair do combate NÃO remove o efeito da Ficha', (d.jogo.efeitosMestre || []).length === 1);
+    await req('PUT', C, { ...(await req('GET', C, null, tM)).corpo.combate, participantes: [{ ...part, condicoes: [] }] }, tM);
+    d = await ver();
+    confere('Removido de novo pelo Mestre', (d.jogo.efeitosMestre || []).length === 0);
     // Jogador não consegue gravar efeitos por conta própria.
     d.jogo.efeitosMestre = [{ id: 'x', nome: 'Falso' }];
     await salvarJogo(d.jogo);
@@ -226,6 +236,37 @@ function req(metodo, caminho, corpo, token) {
     confere('A cópia sai da Ficha da Ana', !d.itens.some((i) => i.nome === 'Chave Misteriosa'));
     r = await req('GET', BAU, null, tM);
     confere('A cópia sai do Baú', r.corpo.bau.itens.length === 0);
+
+    // Backup da Mesa leva a imagem de cópias que estão no Baú.
+    r = await req('POST', `${BAU}/adicionar`, { tipo: 'item', item: { nome: 'Cartão', espacos: 1, especial: { origemId: 'x9', descricao: 'd', imagemUrl } } }, tM);
+    const exp = await req('GET', `/api/mesas/${mesaId}/exportar`, null, tM);
+    const bauExp = JSON.stringify(exp.corpo.bau);
+    confere('Exportar: o Baú aponta para {MESA}', bauExp.includes('{MESA}/arquivos/') && !bauExp.includes('/api/mesas/'), bauExp.slice(0, 120));
+    confere('Exportar: a imagem do Baú vai no pacote', exp.corpo.arquivos.length >= 1);
+    const imp = await req('POST', `/api/mesas/${mesaId}/importar`, exp.corpo, tM);
+    confere('Importar aceita o pacote', imp.status === 200, imp.status);
+    const entradaCartao = (await req('GET', BAU, null, tM)).corpo.bau.itens.find((e) => e.nome === 'Cartão');
+    await req('POST', `${BAU}/pedir`, {}, tA);
+    await req('POST', `${BAU}/decidir`, { usuario: 'Ana', permitir: true }, tM);
+    r = await req('POST', `${BAU}/retirar`, { fichaId: id, entradaId: entradaCartao && entradaCartao.id }, tA);
+    console.log('retirar', r.status, JSON.stringify(r.corpo).slice(0, 120));
+    d = await ver();
+    const cartao = d.itens.find((i) => i.nome === 'Cartão');
+    img = cartao && cartao.especial && cartao.especial.imagemUrl ? await req('GET', cartao.especial.imagemUrl, null, tA) : { status: 0 };
+    confere('Depois de importar, a imagem do item do Baú abre', img.status === 200, cartao ? cartao.especial.imagemUrl : 'sem item');
+
+    // Evolução em andamento + Morte na Ficha de origem: o envio é recusado.
+    r = await req('POST', `${F}/${id}/evoluir`, {}, tA);
+    if (r.status === 200 || r.status === 201) {
+      const idEvo = r.corpo.id;
+      d = await ver();
+      d.jogo.pv = 0; d.jogo.reanimacao = { tentativas: [{ ok: false }, { ok: false }, { ok: false }], acumulado: 0 };
+      await salvarJogo(d.jogo);
+      await req('POST', `${F}/${id}/morte`, {}, tA);
+      r = await req('POST', `${F}/${idEvo}/solicitar`, {}, tA);
+      confere('Enviar evolução com Morte na origem é recusado (409)', r.status === 409, r.status + ' ' + JSON.stringify(r.corpo).slice(0, 100));
+    } else confere('Evolução criada para o teste', false, r.status + ' ' + JSON.stringify(r.corpo).slice(0, 100));
+
   } catch (e) {
     console.error(e);
     falhas++;

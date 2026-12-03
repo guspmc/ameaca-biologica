@@ -12,10 +12,16 @@
 let reaAjuda = false; // "Ajuda" marcada: a próxima rolagem tem Vantagem (vale só para ela)
 let reaMensagem = ''; // aviso curto do último resultado (fica até a pessoa fechar)
 let reaUltimaRolagem = ''; // detalhe da última rolagem Auto (ex.: "2d20: 7 e 15 → 15")
+let reaFichaId = null; // Ficha a que esse estado pertence (zera ao abrir outra)
+let reaOcupado = false; // Registrar/Reverter Morte em andamento (evita duplo toque)
+function reaZerarSeOutraFicha() {
+  if (fichaAtual && fichaAtual.id !== reaFichaId) { reaFichaId = fichaAtual.id; reaAjuda = false; reaMensagem = ''; reaUltimaRolagem = ''; }
+}
 
 /* ---------- Aviso no topo ---------- */
 
 function avisoEfeitosDaFicha(d) {
+  reaZerarSeOutraFicha();
   if (!fichaAtual || fichaAtual.estado !== 'ativa') return null;
   const efs = d.jogo.efeitosMestre || [];
   const m = d.jogo.morte;
@@ -152,7 +158,8 @@ async function salvarAntes() {
 }
 
 async function registrarMorteFicha() {
-  if (!fichaAtual) return;
+  if (!fichaAtual || reaOcupado) return;
+  reaOcupado = true;
   const id = fichaAtual.id;
   try {
     await salvarAntes(); // o servidor confere as 3 Falhas na Ficha que ele guarda
@@ -165,11 +172,12 @@ async function registrarMorteFicha() {
   } catch (e) {
     reaMensagem = e.message || 'Não foi possível registrar a Morte.';
     redesenhar();
-  }
+  } finally { reaOcupado = false; }
 }
 
 async function reverterMorteFicha(modo) {
-  if (!fichaAtual) return;
+  if (!fichaAtual || reaOcupado) return;
+  reaOcupado = true;
   const id = fichaAtual.id;
   try {
     await salvarAntes();
@@ -181,7 +189,7 @@ async function reverterMorteFicha(modo) {
     reaMensagem = e.message || 'Não foi possível reverter a Morte.';
     redesenhar();
     return false;
-  }
+  } finally { reaOcupado = false; }
 }
 
 // Ficha Automática: depois de um Descanso Completo, a Morte é revertida se já houve nova Missão ou Marco.
