@@ -197,6 +197,19 @@ async function tentarReversaoAutomatica() {
 function sincronizarComServidor(remota) {
   if (!fichaAtual || remota.estado !== 'ativa' || !remota.dados) return;
   const local = fichaAtual.dados;
+  // O Mestre apagou um item original (as cópias saem da Ficha): adota o Inventário do servidor se nada local está pendente.
+  const invRemoto = JSON.stringify([remota.dados.itens, remota.dados.moedas, remota.dados.municoes]);
+  const invLocal = JSON.stringify([local.itens, local.moedas, local.municoes]);
+  if (fichaAtual.invBase && invRemoto !== fichaAtual.invBase && invLocal === fichaAtual.invBase) {
+    local.itens = remota.dados.itens; local.moedas = remota.dados.moedas; local.municoes = remota.dados.municoes;
+    fichaAtual.invBase = invRemoto;
+    calc = REGRAS.calcular(local);
+    if (typeof limparAtaques === 'function') limparAtaques();
+    invSelecionado = null; invBalao = null; invExame = null;
+    atualizarBarraSuperior();
+    redesenhar();
+    return;
+  }
   const mudouMorte = JSON.stringify(remota.dados.jogo.morte) !== JSON.stringify(local.jogo.morte);
   const mudouEfeitos = JSON.stringify(remota.dados.jogo.efeitosMestre) !== JSON.stringify(local.jogo.efeitosMestre);
   if (mudouMorte) {

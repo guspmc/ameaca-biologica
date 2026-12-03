@@ -478,3 +478,5 @@ input[type="checkbox"], input[type="radio"] { width: auto; }
 .rea-extras { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .rea-contagem { font-weight: 600; margin: 6px 0; }
 .chip-morte { color: var(--erro); font-style: normal; font-size: .72rem; }
+.limpeza-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; }
+.limpeza-linha p { margin: 0; flex: 1 1 14em; }

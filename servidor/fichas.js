@@ -314,6 +314,30 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       return avisar;
     },
 
+    // O Mestre apagou itens originais: as cópias (item.especial.origemId) saem de todas as Fichas da Mesa. Devolve quem precisa ser avisado.
+    removerCopiasEspeciais(mesaId, ids) {
+      const alvo = new Set((ids || []).map(String));
+      const avisar = [];
+      if (!alvo.size) return avisar;
+      for (const f of Object.values(porMesa(mesaId))) {
+        if (!f.dados || !Array.isArray(f.dados.itens)) continue;
+        const resto = f.dados.itens.filter((it) => !(it.especial && alvo.has(String(it.especial.origemId))));
+        if (resto.length === f.dados.itens.length) continue;
+        f.dados.itens = resto;
+        f.atualizadaEm = new Date().toISOString();
+        avisar.push({ usuario: f.usuario, fichaId: f.id });
+      }
+      if (avisar.length) gravar();
+      return avisar;
+    },
+
+    // Limpeza: todas as imagens de cópias de itens do Mestre guardadas em Fichas da Mesa (de qualquer Jogador).
+    imagensDaMesa(mesaId) {
+      const urls = [];
+      for (const f of Object.values(porMesa(mesaId))) for (const it of (f.dados && f.dados.itens) || []) if (it.especial && it.especial.imagemUrl) urls.push(it.especial.imagemUrl);
+      return urls;
+    },
+
     // Imagens de itens do Mestre que o Jogador carrega nas próprias Fichas (a cópia fica com ele, mesmo se o Mestre despublicar o item).
     imagensEspeciais(mesaId, usuario) {
       const urls = [];

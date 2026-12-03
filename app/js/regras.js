@@ -30,6 +30,7 @@
     const url = texto(e.imagemUrl, 300);
     return {
       categoria: texto(e.categoria, 60), descricao: texto(e.descricao, 1500), efeito: texto(e.efeito, 500),
+      origemId: texto(e.origemId, 80), // id do item original no Painel do Mestre (apagar o original apaga as cópias)
       imagemUrl: /^(\/api\/mesas\/[^/?#]+\/arquivos\/[0-9a-f-]{36}\.(png|jpe?g|webp)|https?:\/\/[^\s]+)$/i.test(url) ? url : '',
     };
   };

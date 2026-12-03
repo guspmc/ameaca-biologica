@@ -555,7 +555,7 @@ function desenharConteudoMestre() {
     const publicar = elemento('button', item.visivel ? 'Retirar publicação' : 'Publicar', 'botao pequeno');
     publicar.type = 'button'; publicar.addEventListener('click', () => { item.visivel = !item.visivel; salvarConteudoMestre(); });
     const remover = elemento('button', 'Excluir', 'botao pequeno perigo');
-    remover.type = 'button'; remover.addEventListener('click', () => { if (!confirm('Excluir este item personalizado?')) return; conteudoMestre.itens = conteudoMestre.itens.filter(x => x.id !== item.id); salvarConteudoMestre(); });
+    remover.type = 'button'; remover.addEventListener('click', () => { if (!confirm('Excluir este item personalizado? As cópias que os Jogadores já têm nas Fichas e no Baú também serão apagadas.')) return; conteudoMestre.itens = conteudoMestre.itens.filter(x => x.id !== item.id); salvarConteudoMestre(); });
     const guiaItem = elemento('button', 'Abrir em nova guia', 'botao pequeno'); guiaItem.type = 'button'; guiaItem.dataset.acao = 'nova-guia';
     guiaItem.addEventListener('click', () => abrirNovaGuia({ titulo: item.nome, subtitulo: item.categoria, textos: [item.descricao, item.efeito ? 'Efeito / regra: ' + item.efeito : ''], arquivoUrl: item.imagemUrl }));
     li.append(estadoPublicacao, guiaItem, editar, publicar, remover); itens.append(li);

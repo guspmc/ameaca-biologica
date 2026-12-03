@@ -194,7 +194,7 @@ function req(metodo, caminho, corpo, token) {
     confere('Mestre envia a imagem do item', up.status === 201, up.status);
     const imagemUrl = up.corpo.url;
     const BAU = `/api/mesas/${mesaId}/bau`;
-    r = await req('POST', `${BAU}/adicionar`, { tipo: 'item', item: { nome: 'Chave Misteriosa', espacos: 1, especial: { descricao: 'Abre a sala 3.', imagemUrl } } }, tM);
+    r = await req('POST', `${BAU}/adicionar`, { tipo: 'item', item: { nome: 'Chave Misteriosa', espacos: 1, especial: { origemId: 'item-chave-1', descricao: 'Abre a sala 3.', imagemUrl } } }, tM);
     confere('Mestre põe item criado por ele no Baú', r.status === 200 && r.corpo.bau.itens.length === 1 && r.corpo.bau.itens[0].nome === 'Chave Misteriosa', r.status);
     const entradaId = r.corpo.bau.itens[0].id;
     await req('POST', `${BAU}/pedir`, {}, tA);
@@ -210,7 +210,22 @@ function req(metodo, caminho, corpo, token) {
     confere('Depois de retirar, a imagem abre para Ana mesmo sem publicação', img.status === 200, img.status);
     // O Mestre apaga o original do Baú/Painel: a cópia da Ana continua.
     d = await ver();
-    confere('A cópia continua na Ficha (o Mestre não interfere)', d.itens.some((i) => i.nome === 'Chave Misteriosa'));
+    // O Mestre apaga o item original: as cópias saem das Fichas e do Baú.
+    r = await req('POST', `${BAU}/adicionar`, { tipo: 'item', item: { nome: 'Chave Misteriosa', espacos: 1, especial: { origemId: 'item-chave-1', descricao: 'Abre a sala 3.', imagemUrl } } }, tM);
+    confere('Outra cópia no Baú', r.status === 200 && r.corpo.bau.itens.length === 1);
+    const CONT = `/api/painel-mestre/${mesaId}/conteudo`;
+    let cont = (await req('GET', CONT, null, tM)).corpo.conteudo;
+    r = await req('PUT', CONT, { ...cont, itens: [{ id: 'item-chave-1', nome: 'Chave Misteriosa', categoria: '', descricao: 'x', efeito: '', espacos: 1, imagemUrl: '', visivel: false }, { id: 'item-outro', nome: 'Outro', categoria: '', descricao: '', efeito: '', espacos: 1, imagemUrl: '', visivel: false }] }, tM);
+    confere('Mestre guarda os itens originais', r.status === 200, r.status);
+    d = await ver();
+    confere('Enquanto o original existe a cópia fica', d.itens.some((i) => i.nome === 'Chave Misteriosa'));
+    cont = (await req('GET', CONT, null, tM)).corpo.conteudo;
+    r = await req('PUT', CONT, { ...cont, itens: cont.itens.filter((i) => i.id !== 'item-chave-1') }, tM);
+    confere('Mestre apaga o original', r.status === 200, r.status);
+    d = await ver();
+    confere('A cópia sai da Ficha da Ana', !d.itens.some((i) => i.nome === 'Chave Misteriosa'));
+    r = await req('GET', BAU, null, tM);
+    confere('A cópia sai do Baú', r.corpo.bau.itens.length === 0);
   } catch (e) {
     console.error(e);
     falhas++;

@@ -247,7 +247,7 @@ function bauFormularioMestre() {
     } else if (tipo.value === 'mestre') {
       const i = (conteudoMestre.itens || []).find((x) => String(x.id) === meusItens.value);
       if (!i) { msg.textContent = 'Crie um item na aba Itens do Painel primeiro.'; msg.hidden = false; return; }
-      corpo = { tipo: 'item', item: { nome: i.nome, espacos: Number(i.espacos) || 0, especial: { categoria: i.categoria, descricao: i.descricao, efeito: i.efeito, imagemUrl: i.imagemUrl } } };
+      corpo = { tipo: 'item', item: { nome: i.nome, espacos: Number(i.espacos) || 0, especial: { origemId: String(i.id), categoria: i.categoria, descricao: i.descricao, efeito: i.efeito, imagemUrl: i.imagemUrl } } };
     } else if (tipo.value === 'livre') corpo = { tipo: 'item', item: { nome: nome.value.trim(), espacos: Number(espacos.value) } };
     else if (tipo.value === 'municao') corpo = { tipo: 'municao', municao: municao.value, qtd: Number(qtd.value) };
     else corpo = { tipo: 'moedas', qtd: Number(qtd.value) };
@@ -348,4 +348,56 @@ async function importarMesaDoLaboratorio(arquivo) {
     if (id) { try { await apiMesas('/api/mesas/' + encodeURIComponent(id) + '/encerrar', 'POST'); } catch {} carregarMesas(); }
     dizer(e.message, 'erro');
   }
+}
+
+/* ---------- Limpeza da Mesa (v0.17, Mestre) ---------- */
+
+// Cada botão mostra o que será apagado e pede confirmação. Nada apaga sozinho; Fichas nunca entram.
+let limpezaRelatorio = null;
+let limpezaAviso = null;
+const limpezaMB = (bytes) => (bytes / (1024 * 1024)).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' MB';
+function limpezaUrl(acao) { return estado.base + '/api/mesas/' + encodeURIComponent(estado.mesaId) + '/limpeza' + (acao ? '/' + acao : ''); }
+
+async function limpezaProcurar() {
+  try {
+    limpezaRelatorio = await buscar(limpezaUrl(), { headers: { Authorization: 'Bearer ' + estado.token } });
+  } catch (e) { limpezaAviso = { texto: e.message, tipo: 'erro' }; }
+  const vivo = document.getElementById('cartao-limpeza-mesa');
+  if (vivo) vivo.replaceWith(cartaoLimpezaMesa());
+}
+
+async function limpezaExecutar(acao, pergunta, resumo) {
+  if (!confirm(pergunta)) return;
+  try {
+    const r = await buscar(limpezaUrl(acao), { method: 'POST', headers: { Authorization: 'Bearer ' + estado.token, 'Content-Type': 'application/json' }, body: '{}' });
+    limpezaAviso = { texto: resumo(r), tipo: 'info' };
+  } catch (e) { limpezaAviso = { texto: e.message, tipo: 'erro' }; }
+  await limpezaProcurar();
+}
+
+function cartaoLimpezaMesa() {
+  const rel = limpezaRelatorio;
+  const linhas = [];
+  if (rel) {
+    const o = rel.orfaos, hb = rel.historicoBau, tr = rel.trocas;
+    linhas.push(
+      h('div', { class: 'limpeza-linha' },
+        h('p', {}, o.quantidade ? `${o.quantidade} anexo(s) sem uso (${limpezaMB(o.bytes)}).` : 'Nenhum anexo sem uso.'),
+        h('button', { type: 'button', id: 'limpeza-orfaos', class: 'botao pequeno perigo', disabled: !o.quantidade,
+          onclick: () => limpezaExecutar('orfaos', `Apagar ${o.quantidade} anexo(s) que nenhum item, documento, mapa, Ficha ou Baú usa (${limpezaMB(o.bytes)})? Isso não pode ser desfeito.`, (r) => `${r.apagados} anexo(s) apagado(s) (${limpezaMB(r.bytes)}).`) }, 'Apagar anexos sem uso')),
+      h('div', { class: 'limpeza-linha' },
+        h('p', {}, hb.registros > hb.manter ? `O histórico do Baú tem ${hb.registros} registros; ficam os ${hb.manter} últimos.` : `Histórico do Baú: ${hb.registros} registro(s) (já está enxuto).`),
+        h('button', { type: 'button', id: 'limpeza-historico', class: 'botao pequeno', disabled: hb.registros <= hb.manter,
+          onclick: () => limpezaExecutar('historico-bau', `Apagar os registros antigos do histórico do Baú (ficam os ${hb.manter} últimos)? Os itens do Baú não são tocados.`, (r) => `${r.removidos} registro(s) removido(s).`) }, 'Limpar histórico do Baú')),
+      h('div', { class: 'limpeza-linha' },
+        h('p', {}, tr.paradas ? `${tr.paradas} troca(s) encerrada(s) ou parada(s).` : 'Nenhuma troca encerrada ou parada.'),
+        h('button', { type: 'button', id: 'limpeza-trocas', class: 'botao pequeno', disabled: !tr.paradas,
+          onclick: () => limpezaExecutar('trocas', 'Remover as trocas encerradas ou paradas? Trocas em andamento não são afetadas.', (r) => `${r.removidas} troca(s) removida(s).`) }, 'Limpar trocas')));
+  }
+  return h('div', { id: 'cartao-limpeza-mesa', class: 'cartao' },
+    h('h2', {}, 'Limpeza da Mesa'),
+    h('p', { class: 'dica' }, 'Nada é apagado sozinho: toque em "Procurar", veja o que seria liberado e confirme. Fichas nunca são limpas por aqui. Anexos enviados na última hora são poupados. Ao encerrar a Mesa, tudo dela já é apagado.'),
+    h('div', { class: 'acoes' }, h('button', { type: 'button', id: 'limpeza-procurar', class: 'botao', onclick: limpezaProcurar }, rel ? 'Procurar de novo' : 'Procurar')),
+    ...linhas,
+    limpezaAviso ? h('p', { class: 'mensagem ' + limpezaAviso.tipo }, limpezaAviso.texto) : null);
 }

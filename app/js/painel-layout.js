@@ -13,6 +13,7 @@ const SECOES_PAINEL = [
   { chave: 'itens', titulo: 'Itens liberados para o Inventário', curto: 'Itens' },
   { chave: 'bau', titulo: 'Baú Compartilhado', curto: 'Baú' },
   { chave: 'backup', titulo: 'Backup da Mesa', curto: 'Backup' },
+  { chave: 'limpeza', titulo: 'Limpeza da Mesa', curto: 'Limpeza' },
   { chave: 'combate', titulo: 'Combate e iniciativa', curto: 'Combate' },
   { chave: 'conteudo', titulo: 'Painel de conteúdo', curto: 'Conteúdo' },
 ];
@@ -26,6 +27,7 @@ function guardarSecoesAbertas() { try { localStorage.setItem(CHAVE_SECOES_ABERTA
 function chaveDoCartaoPainel(el) {
   if (el.id === 'cartao-bau-mestre') return 'bau';
   if (el.id === 'cartao-backup-mesa') return 'backup';
+  if (el.id === 'cartao-limpeza-mesa') return 'limpeza';
   if (el.id === 'bloco-combate-mestre') return 'combate';
   if (el.id === 'bloco-conteudo-mestre') return 'conteudo';
   if (el.classList.contains('desativado')) return 'remover';

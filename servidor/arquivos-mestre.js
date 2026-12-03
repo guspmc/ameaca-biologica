@@ -54,10 +54,24 @@ function criarArquivosMestre({ pasta }) {
       return tipo ? { dados, mime: tipo.mime } : null;
     } catch { return null; }
   }
+  // Limpeza: arquivos da pasta da Mesa (nome, tamanho, data de modificação).
+  function listar(mesaId) {
+    const dir = pastaMesa(mesaId);
+    try {
+      return fs.readdirSync(dir).filter((n) => /^[0-9a-f-]{36}\.(pdf|png|jpg|jpeg|webp|txt)$/i.test(n)).map((n) => {
+        const st = fs.statSync(path.join(dir, n));
+        return { arquivo: n, tamanho: st.size, modificadoEm: st.mtimeMs };
+      });
+    } catch { return []; }
+  }
+  function apagarArquivo(mesaId, arquivo) {
+    if (!/^[0-9a-f-]{36}\.(pdf|png|jpg|jpeg|webp|txt)$/i.test(String(arquivo))) return false;
+    try { fs.rmSync(path.join(pastaMesa(mesaId), arquivo), { force: true }); return true; } catch { return false; }
+  }
   function apagarMesa(mesaId) {
     fs.rmSync(pastaMesa(mesaId), { recursive: true, force: true });
   }
-  return { salvar, ler, apagarMesa, MAX_BYTES };
+  return { salvar, ler, listar, apagarArquivo, apagarMesa, MAX_BYTES };
 }
 
 module.exports = { criarArquivosMestre, MAX_BYTES };

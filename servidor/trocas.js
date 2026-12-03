@@ -277,6 +277,23 @@ function criarTrocas({ infoMesa, fichas }) {
       return avisar;
     },
 
+    // Limpeza: trocas já encerradas (concluídas, canceladas, expiradas, recusadas) ou paradas além do prazo. Devolve quem precisa ser avisado.
+    paradas(mesaId) {
+      const agora = Date.now();
+      return [...trocas.values()].filter((t) => t.mesaId === mesaId && (!ativa(t)
+        || (t.estado === 'pedido' && agora - t.criadaEm > PEDIDO_VALE_MS)
+        || (t.estado === 'aberta' && agora - (t.movidaEm || t.criadaEm) > ABERTA_VALE_MS)));
+    },
+    limparParadas(mesaId) {
+      const lista = this.paradas(mesaId);
+      const avisar = [];
+      for (const t of lista) {
+        trocas.delete(t.id);
+        for (const [k, v] of [...atuais]) if (v === t.id) atuais.delete(k);
+        avisar.push(t.a.usuario, t.b.usuario);
+      }
+      return { removidas: lista.length, avisar: [...new Set(avisar)] };
+    },
     apagar(mesaId) {
       for (const [id, t] of trocas) if (t.mesaId === mesaId) trocas.delete(id);
       for (const k of [...atuais.keys()]) if (k.startsWith(mesaId + '|')) atuais.delete(k);

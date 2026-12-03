@@ -411,6 +411,60 @@ async function rotasBau(req, res, url) {
   return json(res, status, resposta);
 }
 
+// Limpeza da Mesa (só o Mestre): /api/mesas/:mesaId/limpeza  (GET relatório) e /limpeza/:acao (POST orfaos | historico-bau | trocas).
+// Nada é apagado sozinho. Arquivos enviados na última hora são poupados (o Mestre pode ainda não ter salvo o formulário).
+const LIMPEZA_POUPA_MS = 60 * 60 * 1000;
+const LIMPEZA_HISTORICO_MANTER = 20;
+function arquivosOrfaos(mesaId) {
+  const usados = new Set();
+  const marca = (url) => { const m = /\/arquivos\/([0-9a-f-]{36}\.[a-z]+)/i.exec(String(url || '')); if (m) usados.add(m[1].toLowerCase()); };
+  const c = conteudoMestre.exportar(mesaId);
+  for (const i of c.itens) marca(i.imagemUrl);
+  for (const d of c.documentos) marca(d.arquivoUrl);
+  for (const m of c.mapas) marca(m.arquivoUrl);
+  fichas.imagensDaMesa(mesaId).forEach(marca);
+  bau.imagensDaMesa(mesaId).forEach(marca);
+  const agora = Date.now();
+  return arquivosMestre.listar(mesaId).filter((a) => !usados.has(a.arquivo.toLowerCase()) && agora - a.modificadoEm > LIMPEZA_POUPA_MS);
+}
+async function rotasLimpeza(req, res, url) {
+  const usuario = sessoes.get((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+  if (!usuario) return json(res, 401, { erro: 'Sessão inválida. Entre novamente.' });
+  const partes = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  const mesaId = partes[2];
+  const acesso = mesas.detalhe(usuario, mesaId);
+  if (!acesso.ok) return json(res, acesso.status || 403, { erro: acesso.erro || 'Você não faz parte desta Mesa.' });
+  if (acesso.mesa.papel !== 'mestre') return json(res, 403, { erro: 'Só o Mestre limpa a Mesa.' });
+  if (partes.length === 4 && req.method === 'GET') {
+    const orfaos = arquivosOrfaos(mesaId);
+    return json(res, 200, {
+      orfaos: { quantidade: orfaos.length, bytes: orfaos.reduce((t, a) => t + a.tamanho, 0) },
+      historicoBau: { registros: bau.tamanhoHistorico(mesaId), manter: LIMPEZA_HISTORICO_MANTER },
+      trocas: { paradas: trocas.paradas(mesaId).length },
+    });
+  }
+  if (partes.length === 5 && req.method === 'POST') {
+    const acao = partes[4];
+    if (acao === 'orfaos') {
+      const lista = arquivosOrfaos(mesaId);
+      let bytes = 0, apagados = 0;
+      for (const a of lista) if (arquivosMestre.apagarArquivo(mesaId, a.arquivo)) { apagados++; bytes += a.tamanho; }
+      return json(res, 200, { apagados, bytes });
+    }
+    if (acao === 'historico-bau') {
+      const removidos = bau.limparHistorico(mesaId, LIMPEZA_HISTORICO_MANTER);
+      if (removidos) avisarUsuarios([usuario], 'bau', { id: mesaId });
+      return json(res, 200, { removidos });
+    }
+    if (acao === 'trocas') {
+      const r = trocas.limparParadas(mesaId);
+      if (r.avisar.length) avisarUsuarios(r.avisar, 'troca', { id: mesaId });
+      return json(res, 200, { removidas: r.removidas });
+    }
+  }
+  return json(res, 404, { erro: 'Rota de limpeza não encontrada.' });
+}
+
 // Rotas: /api/mesas/:mesaId/fichas[/:fichaId[/:acao]]
 // e      /api/mesas/:mesaId/solicitacoes-fichas[/:fichaId/:acao]
 async function rotasFichas(req, res, url) {
@@ -518,12 +572,20 @@ const servidor = http.createServer(async (req, res) => {
       }
       const corpoPainel = req.method === 'PUT' ? await lerCorpo(req) : undefined;
       const modulo = partesPainel[3] === 'combate' ? painelMestre : conteudoMestre;
+      const idsItensAntes = partesPainel[3] === 'conteudo' && req.method === 'PUT' ? conteudoMestre.exportar(partesPainel[2]).itens.map((i) => i.id) : [];
       const resultadoPainel = modulo.atender(usuario, req.method, partesPainel[2], corpoPainel);
       if (resultadoPainel.status === 200 && req.method === 'PUT') {
         const destinatarios = partesPainel[3] === 'conteudo'
           ? [usuario, ...(mesas.detalhe(usuario, partesPainel[2]).mesa?.jogadores || []).filter(j => j.status === 'aprovado').map(j => j.usuario)]
           : [usuario];
         avisarUsuarios(destinatarios, 'mesa', { id: partesPainel[2] });
+        // Item original apagado pelo Mestre: as cópias saem das Fichas e do Baú.
+        if (partesPainel[3] === 'conteudo' && idsItensAntes.length) {
+          const restantes = new Set((resultadoPainel.dados?.conteudo?.itens || []).map((i) => i.id));
+          const apagados = idsItensAntes.filter((id) => !restantes.has(id));
+          for (const a of fichas.removerCopiasEspeciais(partesPainel[2], apagados)) avisarUsuarios([a.usuario], 'ficha', { mesaId: partesPainel[2], fichaId: a.fichaId });
+          if (bau.removerCopiasEspeciais(partesPainel[2], apagados)) avisarUsuarios(destinatarios, 'bau', { id: partesPainel[2] });
+        }
         // Efeitos aplicados aos personagens em combate passam a valer nas Fichas deles (e saem quando o Mestre remove).
         if (partesPainel[3] === 'combate') {
           for (const a of fichas.sincronizarEfeitos(partesPainel[2], resultadoPainel.dados?.combate?.participantes)) {
@@ -657,6 +719,7 @@ const servidor = http.createServer(async (req, res) => {
     }
 
     if (/^\/api\/mesas\/[^/]+\/bau(\/[a-z]+)?$/.test(url.pathname)) return await rotasBau(req, res, url);
+    if (/^\/api\/mesas\/[^/]+\/limpeza(\/[a-z-]+)?$/.test(url.pathname)) return await rotasLimpeza(req, res, url);
     if (/^\/api\/mesas\/[^/]+\/trocas(\/[a-z]+)?$/.test(url.pathname)) return await rotasTrocas(req, res, url);
 
     // Fichas: /api/mesas/:mesaId/fichas[/...] ou /api/mesas/:mesaId/solicitacoes-fichas[/...]

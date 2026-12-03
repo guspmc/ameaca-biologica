@@ -253,6 +253,34 @@ function criarBau({ carregar, salvar, infoMesa, fichas }) {
       return { ok: true, status: 200, bau: visao(b, 'mestre'), avisar: todos(a.info, b) };
     },
 
+    // Limpeza: imagens das cópias que estão no Baú e tamanho do histórico.
+    imagensDaMesa(mesaId) {
+      const b = dados[mesaId];
+      return b ? b.itens.filter((e) => e.tipo === 'item' && e.item && e.item.especial && e.item.especial.imagemUrl).map((e) => e.item.especial.imagemUrl) : [];
+    },
+    tamanhoHistorico(mesaId) { const b = dados[mesaId]; return b ? b.historico.length : 0; },
+    limparHistorico(mesaId, manter = 20) {
+      const b = dados[mesaId];
+      if (!b || b.historico.length <= manter) return 0;
+      const removidos = b.historico.length - manter;
+      b.historico.splice(0, removidos);
+      gravar();
+      return removidos;
+    },
+
+    // O Mestre apagou itens originais: as cópias que ainda estão no Baú saem também. Devolve true se algo mudou.
+    removerCopiasEspeciais(mesaId, ids) {
+      const alvo = new Set((ids || []).map(String));
+      const b = dados[mesaId];
+      if (!b || !alvo.size) return false;
+      const antes = b.itens.length;
+      b.itens = b.itens.filter((e) => !(e.tipo === 'item' && e.item && e.item.especial && alvo.has(String(e.item.especial.origemId))));
+      if (b.itens.length === antes) return false;
+      registrar(b, 'Mestre', 'O Mestre apagou um item original; as cópias saíram do Baú.');
+      gravar();
+      return true;
+    },
+
     // Backup da Mesa: só o conteúdo do Baú (permissões e histórico não vão: são da sessão).
     exportar(mesaId) { return doBau(mesaId).itens.map((e) => ({ ...e })); },
     importar(mesaId, usuario, itens) {
