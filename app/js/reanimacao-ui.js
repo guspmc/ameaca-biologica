@@ -33,11 +33,14 @@ function avisoEfeitosDaFicha(d) {
       h('strong', {}, 'Efeito do Mestre: ' + e.nome), e.duracao ? ' · ' + e.duracao : '', e.observacao ? ' — ' + e.observacao : '',
       h('span', { class: 'dica' }, ' (vale na Ficha até o Mestre remover)'))),
     m ? h('p', { class: 'aviso-morte' },
-      h('strong', {}, m.nivel1
-        ? 'Morte registrada: −2 em Testes de Atributo, Perícia e Ataque até subir de Nível.'
-        : `Morte registrada: perdeu 1 Nível (de ${m.nivelAntes} para ${m.nivelAntes - 1}) e os benefícios dele.`),
-      ' ', modoAuto()
-        ? 'Volta sozinho com uma nova Missão (ou Marco) e um Descanso Completo.'
+      h('strong', {}, m.definitiva
+        ? 'MORTE DEFINITIVA: segunda Morte seguida no Nível 1. Só o Mestre pode reverter.'
+        : m.nivel1
+          ? 'Morte registrada: −2 em Testes de Atributo, Perícia e Ataque até subir de Nível.'
+          : `Morte registrada: perdeu 1 Nível (de ${m.nivelAntes} para ${m.nivelAntes - 1}) e os benefícios dele.`),
+      REGRAS.contarMortes(d) > 1 ? ` (${REGRAS.contarMortes(d)} Mortes somadas; cada reversão desfaz uma, da mais recente.)` : '',
+      ' ', m.definitiva ? '' : modoAuto()
+        ? 'Volta sozinho (uma Morte por Descanso Completo) com uma nova Missão (ou Marco).'
         : 'Quando houver uma nova Missão (ou Marco) e um Descanso Completo, use "Reverter Morte" no fim da Ficha.') : null);
 }
 
@@ -127,9 +130,9 @@ function secaoReanimacao(d) {
     h('div', { class: 'rea-extras' },
       rea.tentativas.length && !acabou ? h('button', { type: 'button', class: 'botao pequeno', onclick: desfazerUltimo }, 'Desfazer último registro') : null,
       !rea.tentativas.length ? h('button', { type: 'button', class: 'botao pequeno', onclick: desfazerQueda }, 'Desfazer queda a 0 PV') : null,
-      acabou && !d.jogo.morte ? h('button', { type: 'button', id: 'btn-registrar-morte', class: 'botao perigo', onclick: registrarMorteFicha }, 'Registrar Morte') : null),
-    acabou && d.jogo.morte ? h('p', { class: 'dica' }, 'A Morte já está registrada e só uma Morte vale por vez. Faça um Descanso Completo para sair do 0 PV (ou peça ao Mestre).') : null,
-    acabou && !d.jogo.morte ? h('p', { class: 'dica' }, '3 Falhas: a personagem morreu. Registrar a Morte aplica as penalidades do livro (perde 1 Nível; no Nível 1, −2 nos Testes).') : null);
+      acabou && !(d.jogo.morte && d.jogo.morte.definitiva) ? h('button', { type: 'button', id: 'btn-registrar-morte', class: 'botao perigo', onclick: registrarMorteFicha }, 'Registrar Morte') : null),
+    acabou && d.jogo.morte && d.jogo.morte.definitiva ? h('p', { class: 'dica' }, 'A Morte definitiva já está registrada. Só o Mestre pode reverter.') : null,
+    acabou && !(d.jogo.morte && d.jogo.morte.definitiva) ? h('p', { class: 'dica' }, '3 Falhas: a personagem morreu. Registrar a Morte aplica as penalidades (perde 1 Nível; no Nível 1, −2 nos Testes; a segunda Morte seguida no Nível 1 é definitiva). As Mortes se somam.') : null);
 }
 
 /* ---------- Fim da Ficha Manual: Reverter Morte ---------- */
@@ -138,8 +141,8 @@ function fimDaFichaMorte(d) {
   if (!fichaAtual || fichaAtual.estado !== 'ativa' || !d.jogo.morte || modoAuto()) return null;
   return h('div', { id: 'secao-reverter-morte', class: 'secao' },
     h('h3', {}, 'Morte registrada'),
-    h('p', { class: 'dica' }, 'Cumpridos uma nova Missão (ou Marco) e um Descanso Completo, devolva o Nível perdido.'),
-    h('button', { type: 'button', id: 'btn-reverter-morte', class: 'botao primario', onclick: () => reverterMorteFicha('manual') }, 'Reverter Morte'));
+    h('p', { class: 'dica' }, 'Cumpridos uma nova Missão (ou Marco) e um Descanso Completo, devolva o Nível perdido (uma Morte por vez, da mais recente).' + (d.jogo.morte.definitiva ? ' Morte definitiva: só o Mestre reverte.' : '')),
+    d.jogo.morte.definitiva ? null : h('button', { type: 'button', id: 'btn-reverter-morte', class: 'botao primario', onclick: () => reverterMorteFicha('manual') }, 'Reverter Morte'));
 }
 
 /* ---------- Servidor ---------- */
@@ -166,9 +169,10 @@ async function registrarMorteFicha() {
     await salvarAntes(); // o servidor confere as 3 Falhas na Ficha que ele guarda
     const r = await apiFichas('/fichas/' + encodeURIComponent(id) + '/morte', 'POST', {});
     if (!fichaAtual || fichaAtual.id !== id) return;
-    reaMensagem = r.dados.jogo.morte && r.dados.jogo.morte.nivel1
-      ? 'Morte registrada. No Nível 1: −2 em Testes de Atributo, Perícia e Ataque até subir de Nível.'
-      : 'Morte registrada. A personagem perdeu 1 Nível e os benefícios dele.';
+    const mo = r.dados.jogo.morte;
+    reaMensagem = mo && mo.definitiva ? 'MORTE DEFINITIVA registrada (segunda Morte seguida no Nível 1).'
+      : mo && mo.nivel1 ? 'Morte registrada. No Nível 1: −2 em Testes de Atributo, Perícia e Ataque até subir de Nível.'
+        : 'Morte registrada. A personagem perdeu 1 Nível e os benefícios dele.';
     adotarDadosDoServidor(r.dados);
   } catch (e) {
     reaMensagem = e.message || 'Não foi possível registrar a Morte.';

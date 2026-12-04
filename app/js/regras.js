@@ -31,7 +31,8 @@
     return {
       categoria: texto(e.categoria, 60), descricao: texto(e.descricao, 1500), efeito: texto(e.efeito, 500),
       origemId: texto(e.origemId, 80), // id do item original no Painel do Mestre (apagar o original apaga as cópias)
-      imagemUrl: /^(\/api\/mesas\/[^/?#]+\/arquivos\/[0-9a-f-]{36}\.(png|jpe?g|webp)|https?:\/\/[^\s]+)$/i.test(url) ? url : '',
+      // Só imagem enviada à Mesa (tudo local, sem endereços da Internet).
+      imagemUrl: /^\/api\/mesas\/[^/?#]+\/arquivos\/[0-9a-f-]{36}\.(png|jpe?g|webp)$/i.test(url) ? url : '',
     };
   };
   function inteiro(v, minimo, maximo, padrao) {
@@ -136,12 +137,17 @@
         .map((t) => ({ ok: !!(t && t.ok), r: t && t.r != null ? inteiro(t.r, 1, 20, 1) : null, ajuda: !!(t && t.ajuda) })),
       acumulado: inteiro(rea.acumulado, 0, 999, 0), // cura recebida em 0 PV (só vale no 3º Sucesso)
     } : null;
-    const mo = j.morte && typeof j.morte === 'object' ? j.morte : null;
-    const morte = mo ? {
-      nivel1: !!mo.nivel1, nivelAntes: inteiro(mo.nivelAntes, 1, LIMITES.nivelMax, 1),
-      missoes: inteiro(mo.missoes, 0, 99, 0), marco: inteiro(mo.marco, 1, LIMITES.nivelMax, 1), em: texto(mo.em, 40),
-      antes: mo.antes && typeof mo.antes === 'object' ? fotoSegura(mo.antes) : null,
-    } : null;
+    // Mortes empilhadas: cada Morte guarda a anterior em `anterior` (reverter desfaz uma por vez, da mais recente).
+    const normalizarMorte = (mo, prof) => {
+      if (!mo || typeof mo !== 'object' || prof > LIMITES.nivelMax + 2) return null;
+      return {
+        nivel1: !!mo.nivel1, definitiva: !!mo.definitiva, nivelAntes: inteiro(mo.nivelAntes, 1, LIMITES.nivelMax, 1),
+        missoes: inteiro(mo.missoes, 0, 99, 0), marco: inteiro(mo.marco, 1, LIMITES.nivelMax, 1), em: texto(mo.em, 40),
+        antes: mo.antes && typeof mo.antes === 'object' ? fotoSegura(mo.antes) : null,
+        anterior: normalizarMorte(mo.anterior, prof + 1),
+      };
+    };
+    const morte = normalizarMorte(j.morte, 0);
     // Quem ganhou o quê em cada Nível (preenchido na aprovação de uma evolução): serve para reverter o Nível perdido por Morte.
     const historico = {};
     for (const [n, g] of Object.entries(d.historico && typeof d.historico === 'object' ? d.historico : {})) {
@@ -857,12 +863,23 @@
     return true;
   }
 
+  // Quantas Mortes estão registradas (empilhadas) na Ficha.
+  function contarMortes(d) {
+    let n = 0;
+    for (let m = d.jogo.morte; m; m = m.anterior) n++;
+    return n;
+  }
+
   // Aplica a Morte: perde 1 Nível, revertendo seus benefícios (Atributo, Ponto de Perícia, Habilidade). No Nível 1: −2 em Testes até subir.
-  // ctx = { missoes, marco } da Mesa no momento. A Ficha volta à última Sala de Descanso: PV e SA cheios (o Inventário não é mexido).
+  // Regra do dono: as Mortes se somam (pode perder vários Níveis antes de recuperar). Morte definitiva = 2ª Morte seguida no Nível 1
+  // (já havia uma Morte no Nível 1 sem recuperar). ctx = { missoes, marco } da Mesa no momento.
+  // A Ficha volta à última Sala de Descanso: PV e SA cheios (o Inventário não é mexido).
   function aplicarMorte(d, ctx = {}) {
-    if (d.jogo.morte) return { erro: 'A Morte já foi registrada. Recupere o Nível antes de registrar outra.' };
+    const anterior = d.jogo.morte || null;
+    if (anterior && anterior.definitiva) return { erro: 'A Morte definitiva já está registrada. Só o Mestre pode reverter.' };
     const antes = fotoSegura(d);
-    const morte = { nivel1: d.nivel <= 1, nivelAntes: d.nivel, missoes: inteiro(ctx.missoes, 0, 99, 0), marco: inteiro(ctx.marco, 1, LIMITES.nivelMax, 1), em: new Date().toISOString(), antes };
+    const definitiva = d.nivel <= 1 && !!(anterior && anterior.nivel1);
+    const morte = { nivel1: d.nivel <= 1, definitiva, nivelAntes: d.nivel, missoes: inteiro(ctx.missoes, 0, 99, 0), marco: inteiro(ctx.marco, 1, LIMITES.nivelMax, 1), em: new Date().toISOString(), antes, anterior };
     const perdeu = [];
     if (d.nivel > 1) {
       const n = d.nivel, g = ganhosDoNivel(n), h = (d.historico && d.historico[n]) || {};
@@ -886,10 +903,10 @@
     d.jogo.morte = morte;
     d.jogo.reanimacao = null;
     d.jogo.pv = null; d.jogo.sa = null; d.jogo.pvTemp = 0;
-    return { ok: true, perdeu };
+    return { ok: true, perdeu, definitiva };
   }
 
-  // Desfaz a Morte: devolve o Nível e os benefícios da foto.
+  // Desfaz a Morte mais recente: devolve o Nível e os benefícios da foto (as anteriores continuam registradas).
   function reverterMorte(d) {
     const m = d.jogo.morte;
     if (!m) return { erro: 'Não há Morte registrada.' };
@@ -897,12 +914,13 @@
       d.nivel = m.antes.nivel; d.atributos = { ...m.antes.atributos }; d.pericias = { ...m.antes.pericias };
       d.habilidades = m.antes.habilidades.slice(); d.treinoExtra = m.antes.treinoExtra;
     }
-    d.jogo.morte = null;
-    return { ok: true };
+    d.jogo.morte = m.anterior || null;
+    return { ok: true, restantes: contarMortes(d) };
   }
 
   // Condição automática de reversão (Ficha Automática): nova Missão ou novo Marco desde a Morte (o Descanso Completo é o gatilho).
-  const podeReverterMorte = (d, ctx = {}) => !!d.jogo.morte && ((ctx.missoes || 0) > d.jogo.morte.missoes || (ctx.marco || 1) > d.jogo.morte.marco);
+  // A Morte definitiva não volta sozinha nem pelo Jogador: só o Mestre reverte.
+  const podeReverterMorte = (d, ctx = {}) => !!d.jogo.morte && !d.jogo.morte.definitiva && ((ctx.missoes || 0) > d.jogo.morte.missoes || (ctx.marco || 1) > d.jogo.morte.marco);
 
   /* ---------- Inventário em blocos (Espaços) ---------- */
 
@@ -1090,7 +1108,7 @@
     espacosDoItem, capacidadeDaArma, tiposDeMunicao, protecaoEquipada, temProficiencia, armasDaFicha, modosDaArma, montarAtaque, resolverAtaque,
     gastarMunicao, recarregar, descansoCompleto, descansoParcial, usarConsumivel, rolarExpressao, somaDados,
     origemPorId, classePorId, habilidadePorId, periciasGratuitas, outraPericiaDaOrigem,
-    REANIMACAO, estadoReanimacao, registrarTentativa, curaEmZeroPV, aplicarMorte, reverterMorte, podeReverterMorte, condicoesEfetivas,
+    REANIMACAO, estadoReanimacao, registrarTentativa, curaEmZeroPV, aplicarMorte, reverterMorte, contarMortes, podeReverterMorte, condicoesEfetivas,
     ARMAS_OPERARIO, aplicarArmaOrigem, aplicarEquipamentoInicial, equipamentoInicialFaltando, subirDado, aoAumentarBI,
   };
 });

@@ -719,9 +719,9 @@ function montarConteudoMestre() {
   const [lid, descItem] = campoConteudo('Descrição', 'item-descricao', 'textarea'); descItem.rows = 3;
   const [lie, efeitoItem] = campoConteudo('Efeito / regra', 'item-efeito', 'textarea'); efeitoItem.rows = 3;
   const [les, espacosItem] = campoConteudo('Espaços no Inventário (0 a 20)', 'item-espacos', 'input', '1'); espacosItem.type = 'number'; espacosItem.min = '0'; espacosItem.max = '20'; espacosItem.step = '1';
-  const [lim, imagemItem] = campoConteudo('Imagem do item: endereço (URL) ou arquivo do computador', 'item-imagem');
+  const [lim, imagemItem] = campoConteudo('Imagem do item (escolha um arquivo abaixo)', 'item-imagem');
   // type "text": o envio de arquivo devolve um caminho do servidor (/api/...), que um campo type="url" recusaria.
-  imagemItem.type = 'text'; imagemItem.inputMode = 'url'; imagemItem.placeholder = 'https://… (ou escolha um arquivo abaixo)';
+  imagemItem.type = 'text'; imagemItem.placeholder = 'Preenchido ao escolher o arquivo; apague para tirar a imagem';
   const uploadImagem = elemento('input'); uploadImagem.type = 'file'; uploadImagem.accept = '.png,.jpg,.jpeg,.webp'; uploadImagem.id = 'item-imagem-arquivo';
   let enviandoImagem = false;
   // Escolher o arquivo já envia (reduzida) e preenche o campo: não precisa de outro botão.
@@ -745,6 +745,7 @@ function montarConteudoMestre() {
     if (enviandoImagem) { mensagem(msg, 'Aguarde o envio da imagem terminar.', 'aviso'); return; }
     const espacos = Number(espacosItem.value);
     if (!Number.isInteger(espacos) || espacos < 0 || espacos > 20) { mensagem(msg, 'Os Espaços devem ser um número inteiro entre 0 e 20.', 'aviso'); espacosItem.focus(); return; }
+    if (imagemItem.value.trim() && !imagemItem.value.trim().startsWith('/api/mesas/')) { mensagem(msg, 'A imagem precisa ser um arquivo do computador (links da Internet não são aceitos). Apague o campo ou escolha um arquivo.', 'aviso'); imagemItem.focus(); return; }
     const dados = { nome: nomeItem.value.trim(), categoria: catItem.value, descricao: descItem.value, efeito: efeitoItem.value, espacos, imagemUrl: imagemItem.value.trim(), visivel: publicarItem.checked };
     if (itemEmEdicao) { const item = conteudoMestre.itens.find(x => x.id === itemEmEdicao); if (item) Object.assign(item, dados); }
     else conteudoMestre.itens.unshift({ id: novoIdConteudo(), ...dados });
@@ -756,8 +757,8 @@ function montarConteudoMestre() {
   const fmapa = elemento('form', '', 'form-encontro-mestre');
   const [lmt, tituloMapa] = campoConteudo('Nome do mapa', 'mapa-titulo');
   const [lmd, descMapa] = campoConteudo('Descrição (opcional)', 'mapa-descricao', 'textarea'); descMapa.rows = 2; descMapa.maxLength = 12000;
-  const [lma, arquivoMapa] = campoConteudo('Mapa: endereço (URL) ou arquivo do computador', 'mapa-arquivo');
-  arquivoMapa.type = 'text'; arquivoMapa.inputMode = 'url'; arquivoMapa.maxLength = 1000; arquivoMapa.placeholder = 'https://… (ou escolha um arquivo abaixo)';
+  const [lma, arquivoMapa] = campoConteudo('Mapa (escolha um arquivo abaixo)', 'mapa-arquivo');
+  arquivoMapa.type = 'text'; arquivoMapa.maxLength = 1000; arquivoMapa.placeholder = 'Preenchido ao escolher o arquivo; apague para tirar o mapa';
   const uploadMapa = elemento('input'); uploadMapa.type = 'file'; uploadMapa.accept = '.png,.jpg,.jpeg,.webp,.pdf'; uploadMapa.id = 'mapa-arquivo-upload';
   let enviandoMapa = false;
   uploadMapa.addEventListener('change', async () => {
@@ -776,6 +777,7 @@ function montarConteudoMestre() {
   fmapa.addEventListener('submit', e => { e.preventDefault(); if (!tituloMapa.value.trim()) return;
     if (enviandoMapa) { mensagem(msg, 'Aguarde o envio do mapa terminar.', 'aviso'); return; }
     if (!Array.isArray(conteudoMestre.mapas)) conteudoMestre.mapas = [];
+    if (arquivoMapa.value.trim() && !arquivoMapa.value.trim().startsWith('/api/mesas/')) { mensagem(msg, 'O mapa precisa ser um arquivo do computador (links da Internet não são aceitos). Apague o campo ou escolha um arquivo.', 'aviso'); arquivoMapa.focus(); return; }
     const dados = { titulo: tituloMapa.value.trim(), descricao: descMapa.value, arquivoUrl: arquivoMapa.value.trim(), visivel: publicarMapaCk.checked };
     if (mapaEmEdicao) { const m = conteudoMestre.mapas.find(x => x.id === mapaEmEdicao); if (m) Object.assign(m, dados); }
     else conteudoMestre.mapas.unshift({ id: novoIdConteudo(), ...dados });

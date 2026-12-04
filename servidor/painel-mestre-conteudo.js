@@ -39,6 +39,7 @@ function criarConteudoMestre({ carregar, salvar, ehMestre }) {
             // Anexo enviado pelo próprio Mestre a esta Mesa: caminho relativo (funciona em qualquer endereço do servidor).
             const interno = new RegExp('^/api/mesas/' + String(mesaId).replace(/[^a-zA-Z0-9]/g, '') + '/arquivos/[0-9a-f-]{36}\\.(pdf|png|jpe?g|webp|txt)$', 'i');
             if (interno.test(url)) novo[campo] = url;
+            else if (campo === 'imagemUrl' || chave === 'mapas') novo[campo] = ''; // imagens e mapas: só arquivo enviado à Mesa (tudo local)
             else {
               // Endereço externo que imite o caminho interno da API é descartado (o app só manda o token em caminhos internos).
               try { const parsed = new URL(url); novo[campo] = ['http:', 'https:'].includes(parsed.protocol) && !/\/api\/mesas\//i.test(url) ? url : ''; }

@@ -643,7 +643,7 @@ function montarResumoFichasMestre() {
     const n = document.createElement('strong'); n.textContent = ficha.personagem;
     const j = document.createElement('span'); j.textContent = ficha.jogador;
     chip.append(n, j);
-    if (ficha.morte) { const m = document.createElement('em'); m.className = 'chip-morte'; m.textContent = '† Morte'; chip.append(m); }
+    if (ficha.morte) { const m = document.createElement('em'); m.className = 'chip-morte'; m.textContent = ficha.morte.definitiva ? '† Morte definitiva' : ficha.morte.total > 1 ? '† Morte ×' + ficha.morte.total : '† Morte'; chip.append(m); }
     chip.addEventListener('click', () => { personagemAbertoMestre = personagemAbertoMestre === ficha.id ? null : ficha.id; montarResumoFichasMestre(); });
     fila.append(chip);
   }
@@ -669,7 +669,9 @@ function montarResumoFichasMestre() {
   // Morte registrada na Ficha: o Mestre pode desfazer (corrige qualquer erro, sem precisar ver o resto da Ficha).
   if (ficha.morte) {
     const aviso = document.createElement('p'); aviso.className = 'dica';
-    aviso.textContent = ficha.morte.nivel1 ? 'Morte registrada: −2 em Testes de Atributo, Perícia e Ataque até subir de Nível.' : 'Morte registrada: a personagem perdeu 1 Nível.';
+    aviso.textContent = (ficha.morte.definitiva ? 'MORTE DEFINITIVA (segunda Morte seguida no Nível 1). ' : '')
+      + (ficha.morte.total > 1 ? ficha.morte.total + ' Mortes somadas; reverter desfaz uma, a mais recente. ' : '')
+      + (ficha.morte.nivel1 ? 'Morte registrada: −2 em Testes de Atributo, Perícia e Ataque até subir de Nível.' : 'Morte registrada: a personagem perdeu 1 Nível.');
     const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'btn-reverter-morte-mestre'; bt.className = 'botao pequeno';
     bt.textContent = 'Reverter Morte';
     bt.addEventListener('click', async () => {

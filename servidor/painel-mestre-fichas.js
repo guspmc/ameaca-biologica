@@ -7,6 +7,9 @@
  */
 const mesmo = (a, b) => String(a ?? '').toLocaleLowerCase('pt-BR') === String(b ?? '').toLocaleLowerCase('pt-BR');
 
+// Mortes empilhadas: cada Morte guarda a anterior em `anterior` (o limite evita laço em dado malformado).
+const contarMortes = (m) => { let n = 0; for (; m && n < 20; m = m.anterior) n++; return n; };
+
 function criarResumoFichasMestre({ carregar, infoMesa, calcular, condicoesCatalogo = [] }) {
   if (typeof calcular !== 'function') throw new TypeError('A função calcular das regras é obrigatória.');
 
@@ -34,7 +37,7 @@ function criarResumoFichasMestre({ carregar, infoMesa, calcular, condicoesCatalo
             sa: { atual: calculados.sa, maximo: calculados.saMax },
             bi: { atual: calculados.bi, maximo: calculados.biMax },
             // Morte registrada (para o botão "Reverter Morte" do Mestre): só o fato, sem o conteúdo da Ficha.
-            morte: dados.jogo?.morte ? { nivel1: !!dados.jogo.morte.nivel1 } : null,
+            morte: dados.jogo?.morte ? { nivel1: !!dados.jogo.morte.nivel1, definitiva: !!dados.jogo.morte.definitiva, total: contarMortes(dados.jogo.morte) } : null,
             defesa: calculados.defesa,
             iniciativa: calculados.iniciativa,
             condicoes: (Array.isArray(dados.jogo?.condicoes) ? dados.jogo.condicoes : [])

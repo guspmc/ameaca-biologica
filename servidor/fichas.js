@@ -282,6 +282,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       if (!doMestre && !mesmo(f.usuario, usuario)) return erro(403, 'Esta ficha não é sua.');
       if (!f.dados.jogo.morte) return erro(409, 'Não há Morte registrada.');
       const avisar = doMestre ? [f.usuario] : [r.info.mestre];
+      if (!doMestre && f.dados.jogo.morte.definitiva) return erro(409, 'Morte definitiva: só o Mestre pode reverter.');
       if (!doMestre && modo === 'auto' && !REGRAS.podeReverterMorte(f.dados, { missoes: r.info.missoes, marco: r.info.nivelMarco })) {
         return { ok: true, status: 200, id: fichaId, revertido: false, dados: f.dados };
       }

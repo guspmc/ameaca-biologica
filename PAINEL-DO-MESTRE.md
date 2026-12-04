@@ -464,3 +464,7 @@ Teste manual real (Chromium, Mestre + Jogador) feito pelo Claude: Painel abre se
 - Condições do combate ligadas a um personagem (`fichaId`) aparecem como aviso padrão na Ficha do Jogador e saem quando o Mestre as remove (`fichas.sincronizarEfeitos`).
 - Resumo das Fichas: `morte` (só `{nivel1}`) na projeção; cartão do personagem mostra "† Morte" e o resumo tem "Reverter Morte" (`POST /fichas/:id/reverter-morte`).
 - Baú do Mestre: opção "Item criado por mim" (copia nome, texto e imagem do item da aba Itens para o Jogador).
+
+## v0.17.1 (Mortes empilhadas e imagens locais)
+- Projeção das Fichas: `morte` agora é `{nivel1, definitiva, total}` (ou `null`); só fatos, nunca a foto `antes`. Cartão do personagem: "† Morte ×N" / "† Morte definitiva". "Reverter Morte" desfaz uma Morte por clique (a mais recente) e é a única forma de reverter a Morte definitiva.
+- Imagem de item e arquivo de mapa: só arquivo enviado à Mesa (link da Internet é descartado no servidor); documentos ainda aceitam link.

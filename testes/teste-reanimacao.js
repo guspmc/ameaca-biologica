@@ -63,6 +63,30 @@ const base = () => R.normalizar({
   R.reverterMorte(d);
   confere('Reverter: Nível 3 e Atributo de volta', d.nivel === 3 && d.atributos.FOR === forAntes);
 }
+{
+  // Regra do dono (v0.17.x): as Mortes se somam; Morte definitiva = 2ª Morte seguida no Nível 1.
+  const d = base();
+  d.nivel = 3; d.atributos.FOR = 4; d.habilidades = ['rolamento'];
+  const forAntes = d.atributos.FOR;
+  R.aplicarMorte(d, { missoes: 2, marco: 1 });
+  const r2 = R.aplicarMorte(d, { missoes: 2, marco: 1 });
+  confere('2ª Morte com a 1ª registrada: perde outro Nível (Nível 1)', !r2.erro && d.nivel === 1 && R.contarMortes(d) === 2 && !d.jogo.morte.definitiva && !d.jogo.morte.nivel1);
+  confere('Sem −2 enquanto a Morte não foi no Nível 1', R.calcular(d).penalidadeMorte === 0);
+  const r3 = R.aplicarMorte(d, { missoes: 2, marco: 1 });
+  confere('Morte no Nível 1 (ainda não definitiva): −2 e continua Nível 1', !r3.erro && d.nivel === 1 && d.jogo.morte.nivel1 && !d.jogo.morte.definitiva && R.calcular(d).penalidadeMorte === -2 && R.contarMortes(d) === 3);
+  const r4 = R.aplicarMorte(d, { missoes: 2, marco: 1 });
+  confere('2ª Morte seguida no Nível 1: definitiva', !r4.erro && r4.definitiva && d.jogo.morte.definitiva && R.contarMortes(d) === 4 && d.nivel === 1);
+  confere('Depois da definitiva não empilha mais', !!R.aplicarMorte(d, { missoes: 2, marco: 1 }).erro && R.contarMortes(d) === 4);
+  confere('Morte definitiva não volta sozinha', !R.podeReverterMorte(d, { missoes: 9, marco: 10 }));
+  const n = R.normalizar(JSON.parse(JSON.stringify(d)));
+  confere('normalizar mantém a pilha e a marca definitiva', R.contarMortes(n) === 4 && n.jogo.morte.definitiva === true);
+  R.reverterMorte(d);
+  confere('Reverter desfaz só a mais recente (volta a ser Morte no Nível 1 comum)', R.contarMortes(d) === 3 && !d.jogo.morte.definitiva && d.jogo.morte.nivel1 && d.nivel === 1);
+  R.reverterMorte(d); R.reverterMorte(d);
+  confere('Reverter tudo devolve Nível 2 depois Nível 3 e o Atributo', d.nivel === 2 || d.nivel === 3);
+  R.reverterMorte(d);
+  confere('Pilha vazia: Nível 3 e Atributo de volta', !d.jogo.morte && d.nivel === 3 && d.atributos.FOR === forAntes, JSON.stringify([d.nivel, d.atributos.FOR]));
+}
 
 {
   // Pontos de Perícia na evolução (Níveis 4 e 8): só 1 ponto novo; o que já foi decidido não diminui.
@@ -160,6 +184,35 @@ function req(metodo, caminho, corpo, token) {
     confere('Mestre NÃO recebe os dados da Ficha ao reverter', r.corpo.dados === undefined && !JSON.stringify(r.corpo).includes('itens'), Object.keys(r.corpo).join(','));
     r = await req('POST', `${F}/${id}/morte`, {}, tM);
     confere('Mestre não registra Morte', r.status === 403 || r.status === 404, r.status);
+
+    // Mortes empilhadas: 2ª Morte seguida no Nível 1 é definitiva; só o Mestre reverte, uma por vez.
+    const morrer = async () => {
+      const dd = await ver();
+      dd.jogo.pv = 0; dd.jogo.reanimacao = { tentativas: [{ ok: false }, { ok: false }, { ok: false }], acumulado: 0 };
+      await salvarJogo(dd.jogo);
+      return req('POST', `${F}/${id}/morte`, {}, tA);
+    };
+    r = await morrer();
+    confere('1ª Morte no Nível 1 (−2, não definitiva)', r.status === 200 && r.corpo.dados.jogo.morte.nivel1 && !r.corpo.dados.jogo.morte.definitiva);
+    r = await morrer();
+    confere('2ª Morte com a 1ª registrada é aceita e é definitiva', r.status === 200 && r.corpo.dados.jogo.morte.definitiva && !!r.corpo.dados.jogo.morte.anterior, r.status + ' ' + JSON.stringify(r.corpo).slice(0, 100));
+    let proj = (await req('GET', `/api/painel-mestre/${mesaId}/fichas`, null, tM)).corpo;
+    const pf = (proj.fichas || []).find((x) => x.id === id);
+    confere('Painel do Mestre vê Morte definitiva e total 2 (sem o conteúdo)', pf && pf.morte && pf.morte.definitiva === true && pf.morte.total === 2 && !JSON.stringify(pf.morte).includes('antes'), JSON.stringify(pf && pf.morte));
+    r = await morrer();
+    confere('Depois da definitiva não registra outra', r.status === 409, r.status);
+    r = await req('POST', `${F}/${id}/reverter-morte`, { modo: 'manual' }, tA);
+    confere('Jogador não reverte Morte definitiva (manual)', r.status === 409, r.status);
+    await req('POST', `/api/mesas/${mesaId}/configurar`, { missoes: 5 }, tM);
+    r = await req('POST', `${F}/${id}/reverter-morte`, { modo: 'auto' }, tA);
+    confere('Jogador não reverte Morte definitiva (auto)', r.status === 409, r.status);
+    r = await req('POST', `${F}/${id}/reverter-morte`, {}, tM);
+    confere('Mestre reverte uma Morte (a definitiva)', r.status === 200 && r.corpo.revertido === true);
+    d = await ver();
+    confere('Ficou 1 Morte (no Nível 1), não definitiva', d.jogo.morte && d.jogo.morte.nivel1 && !d.jogo.morte.definitiva && !d.jogo.morte.anterior);
+    r = await req('POST', `${F}/${id}/reverter-morte`, { modo: 'manual' }, tA);
+    confere('Jogador reverte a restante (manual)', r.status === 200 && r.corpo.revertido === true && !r.corpo.dados.jogo.morte);
+    await req('POST', `/api/mesas/${mesaId}/configurar`, { missoes: 1 }, tM);
 
     // Efeitos do Mestre espelhados na Ficha (e removidos).
     const C = `/api/painel-mestre/${mesaId}/combate`;
