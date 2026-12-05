@@ -172,6 +172,7 @@ function criarBau({ carregar, salvar, infoMesa, fichas }) {
           const it = d.itens[idx];
           if (!it || it.nome !== corpo.nome) return { erro: 'Seu Inventário mudou. Reabra o Baú e escolha de novo.' };
           if (!it.nome) return { erro: 'Dê um nome ao item antes de enviá-lo ao Baú.' };
+          if (it.deClasse) return { erro: 'Item de Classe (Item Característico) não pode ser descartado nem guardado no Baú.' };
           d.itens.splice(idx, 1);
           const { inicial, deOrigem, ...limpo } = it; // no Baú o item deixa de ser "inicial"/"da Origem"
           return { extra: { tipo, item: { ...limpo, equip: false } } };

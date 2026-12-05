@@ -20,7 +20,11 @@ function montarFolhaDaFicha(d) {
   const desarmado = REGRAS.montarAtaque(d, c, 'desarmado', {});
   armas.push(['Ataque Desarmado', `Teste ${sinalN(desarmado.bonus)} · Dano ${desarmado.formula}`, '']);
 
-  const itens = d.itens.map((i) => [i.nome, `${REGRAS.espacosDoItem(i)} Esp.`, i.nota || '']);
+  // Equipamento de Classe (não ocupa Espaços) vem primeiro: os de texto simples e os que estão em `itens` (Hatchet, Colete Kendo).
+  const itens = [
+    ...(LIVRO.EQUIPAMENTO_CLASSE[d.classe] || []).map((e) => [e.nome, 'Item de Classe', '']),
+    ...d.itens.filter((i) => !i.deClasse).map((i) => [i.nome, `${REGRAS.espacosDoItem(i)} Esp.`, i.nota || '']),
+  ];
   const reservas = Object.entries(d.municoes).map(([id, q]) => [ARSENAL.municaoPorId(id).nome, q, 'munição (reserva)']);
   if (d.moedas) reservas.push(['Moedas Antigas', d.moedas, '']);
 

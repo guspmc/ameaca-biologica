@@ -106,6 +106,9 @@ function req(metodo, caminho, corpo, token) {
     // ---- Ofertas
     const antesA = await ficha(tA, fA), antesB = await ficha(tB, fB);
     const nomeA = antesA.itens[0].nome, nomeB = antesB.itens[0].nome;
+    const idxHatT = antesA.itens.findIndex((i) => i.deClasse);
+    r = await post('oferta', { id, acao: 'adicionar', tipo: 'item', indice: idxHatT, nome: antesA.itens[idxHatT].nome }, tA);
+    confere('Item de Classe não entra na oferta da Troca (409)', idxHatT >= 0 && r.status === 409);
     r = await post('oferta', { id, acao: 'adicionar', tipo: 'item', indice: 0, nome: 'Item que não existe' }, tA);
     confere('Oferta com nome errado é recusada (409)', r.status === 409);
     r = await post('oferta', { id, acao: 'adicionar', tipo: 'item', indice: 0, nome: nomeA }, tA);

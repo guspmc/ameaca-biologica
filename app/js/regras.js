@@ -101,7 +101,7 @@
       }
       return {
         nome: texto(i && i.nome, 60) || (cat ? cat.nome : ''),
-        espacos: inteiro(i && i.espacos, 0, 20, 1),
+        espacos: i && i.deClasse ? 0 : inteiro(i && i.espacos, 0, 20, 1), // Item Característico da Classe não ocupa Espaços
         nota: texto(i && i.nota, 200),
         ref,
         mun: inteiro(i && i.mun, 0, 999, 0),
@@ -111,6 +111,7 @@
         ...(i && !ref && especialValido(i.especial) ? { especial: especialValido(i.especial) } : {}), // cópia de item do Mestre (Baú/Troca): vive na Ficha
         ...(i && i.inicial ? { inicial: true } : {}), // veio do equipamento inicial (pode ser trocado enquanto é rascunho)
         ...(i && i.deOrigem ? { deOrigem: true } : {}), // arma-ferramenta do Operário (acompanha a escolha na Origem)
+        ...(i && i.deClasse ? { deClasse: true } : {}), // Item Característico da Classe (Hatchet, Colete Kendo): sem Espaços, não se descarta
       };
     });
 
@@ -156,7 +157,7 @@
       historico[nv] = { atributo: dentro(g.atributo, ATRIBUTO_IDS), pericia: dentro(g.pericia, PERICIA_IDS), habilidade: habilidadePorId(g.habilidade) ? g.habilidade : '' };
     }
 
-    return {
+    const resultado = {
       nome: texto(d.nome, 40),
       conceito: texto(d.conceito, 120),
       historia: texto(d.historia, 3000),
@@ -192,6 +193,30 @@
         efeitosMestre, reanimacao, morte,
       },
     };
+    garantirEquipamentoDeClasse(resultado);
+    return resultado;
+  }
+
+  // Itens Característicos da Classe que entram de fato no Inventário (Hatchet do Agente, Colete de Placas Kendo do Operador).
+  // Idempotente: tira os de outra Classe e põe os que faltam no FIM da lista (a posição dos outros itens não muda).
+  // Os que são só texto (Gazua, Kits, Pente Estendido) ficam em LIVRO.EQUIPAMENTO_CLASSE e não vão para `itens`.
+  function garantirEquipamentoDeClasse(d) {
+    const lista = (LIVRO.EQUIPAMENTO_CLASSE[d.classe] || []).filter((e) => e.ref);
+    const refs = lista.map((e) => e.ref);
+    const vistos = new Set();
+    d.itens = d.itens.filter((i) => {
+      if (!i.deClasse) return true;
+      if (!refs.includes(i.ref) || vistos.has(i.ref)) return false;
+      vistos.add(i.ref);
+      return true;
+    });
+    for (const e of lista) {
+      if (vistos.has(e.ref)) continue;
+      const cat = ARSENAL.itemPorId(e.ref);
+      if (!cat) continue;
+      d.itens.push({ nome: cat.nome, espacos: 0, nota: '', ref: cat.id, mun: 0, pecas: [], equip: cat.tipo === 'protecao' && !d.itens.some((i) => i.equip), deClasse: true });
+    }
+    return d;
   }
 
   /* ---------- Cálculos ---------- */
@@ -237,6 +262,7 @@
 
   // Espaços que o item ocupa (item do Arsenal: valor do livro; item livre: o que a pessoa digitou).
   function espacosDoItem(item) {
+    if (item.deClasse) return 0; // Item Característico da Classe: não ocupa Espaços
     const cat = catalogo(item);
     if (!cat) return item.espacos;
     if (cat.tipo !== 'arma') return cat.espacos ?? 1; // sem Espaços indicados no livro, o item ocupa 1
@@ -720,6 +746,9 @@
       for (const a of antigo.itens) { const k = d.itens.findIndex((i) => i.nome === a.nome); if (k >= 0) d.itens.splice(k, 1); }
     }
     d.itens = [...novo.itens.map((i) => ({ ...i, inicial: true })), ...d.itens];
+    // Só um colete fica equipado: o do equipamento inicial vale, o Colete Kendo (Operador) fica na bolsa de Classe.
+    if (novo.itens.some((i) => i.equip)) d.itens.forEach((i) => { if (i.deClasse) i.equip = false; });
+    garantirEquipamentoDeClasse(d);
     d.moedas = Math.min(99, Math.max(0, d.moedas - (antigo ? antigo.moedas : 0)) + novo.moedas);
     d.equipamentoInicial = opcao;
     return true;
@@ -932,6 +961,7 @@
     const blocos = [];
     const semEspaco = [];
     d.itens.forEach((item, idx) => {
+      if (item.deClasse) return; // aparece em "Equipamento de Classe", não nos Espaços
       const e = espacosDoItem(item);
       if (e <= 0) semEspaco.push({ tipo: 'item', idx, espacos: 0 });
       else blocos.push({ tipo: 'item', idx, espacos: e });
@@ -1111,6 +1141,6 @@
     gastarMunicao, recarregar, descansoCompleto, descansoParcial, usarConsumivel, rolarExpressao, somaDados,
     origemPorId, classePorId, habilidadePorId, periciasGratuitas, outraPericiaDaOrigem,
     REANIMACAO, estadoReanimacao, registrarTentativa, curaEmZeroPV, aplicarMorte, reverterMorte, contarMortes, podeReverterMorte, condicoesEfetivas,
-    ARMAS_OPERARIO, aplicarArmaOrigem, aplicarEquipamentoInicial, equipamentoInicialFaltando, subirDado, aoAumentarBI,
+    ARMAS_OPERARIO, garantirEquipamentoDeClasse, aplicarArmaOrigem, aplicarEquipamentoInicial, equipamentoInicialFaltando, subirDado, aoAumentarBI,
   };
 });

@@ -24,6 +24,18 @@ function criarFichas({ carregar, salvar, infoMesa }) {
   const fichas = carregar();
   const gravar = () => salvar(fichas);
 
+  // Fichas antigas ganham os Itens Característicos da Classe (Hatchet, Colete Kendo) ao abrir o servidor.
+  let migrou = false;
+  for (const porMesaId of Object.values(fichas)) {
+    for (const f of Object.values(porMesaId || {})) {
+      if (!f || !f.dados || !Array.isArray(f.dados.itens)) continue;
+      const antes = JSON.stringify(f.dados.itens);
+      REGRAS.garantirEquipamentoDeClasse(f.dados);
+      if (JSON.stringify(f.dados.itens) !== antes) migrou = true;
+    }
+  }
+  if (migrou) gravar();
+
   function porMesa(mesaId) {
     return fichas[mesaId] || {};
   }

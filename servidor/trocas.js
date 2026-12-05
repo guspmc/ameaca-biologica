@@ -66,6 +66,7 @@ function criarTrocas({ infoMesa, fichas }) {
       for (const e of oferta) {
         if (e.tipo === 'item') {
           const it = dono.itens[e.indice];
+          if (it && it.deClasse) return { erro: `${t[k].personagem} não pode trocar Item de Classe. Refaçam a oferta.` };
           if (!it || JSON.stringify({ ...it, equip: false }) !== JSON.stringify(e.item) || indices.includes(e.indice)) return { erro: `O Inventário de ${t[k].personagem} mudou. Refaçam a oferta.` };
           indices.push(e.indice);
         } else if (e.tipo === 'municao') mun[e.municao] = (mun[e.municao] || 0) + e.qtd;
@@ -203,6 +204,7 @@ function criarTrocas({ infoMesa, fichas }) {
           const indice = Math.trunc(Number(corpo.indice));
           const it = ficha.itens[indice];
           if (!it || it.nome !== corpo.nome) return erro(409, 'Seu Inventário mudou. Escolha de novo.');
+          if (it && it.deClasse) return erro(409, 'Item de Classe (Item Característico) não pode ser trocado.');
           if (eu.oferta.some((e) => e.tipo === 'item' && e.indice === indice)) return erro(409, 'Esse item já está na oferta.');
           eu.oferta.push({ id: crypto.randomUUID(), tipo, indice, item: { ...it, equip: false } });
         } else if (tipo === 'municao') {

@@ -86,6 +86,7 @@ function bauMenuDeEnvio() {
   const d = fichaAtual.dados;
   const linhas = [];
   d.itens.forEach((it, indice) => {
+    if (it.deClasse) return; // Item de Classe não se guarda no Baú
     linhas.push(h('li', { class: 'bau-linha' },
       h('span', {}, it.nome, h('small', { class: 'dica' }, ` · ${REGRAS.espacosDoItem(it)} Esp.`)),
       h('button', { type: 'button', class: 'botao pequeno primario', disabled: bauOcupado, onclick: () => bauFazer('enviar', { tipo: 'item', indice, nome: it.nome }) }, 'Enviar')));

@@ -1,6 +1,6 @@
 {
   "name": "ameaca-biologica",
-  "version": "0.17.2",
+  "version": "0.17.3",
   "description": "Laboratório de Ameaça Biológica RPG: fichas, Painel do Mestre e Mesas em servidor local.",
   "private": true,
   "scripts": {

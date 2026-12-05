@@ -87,7 +87,7 @@ function trocaMenuOferta(t) {
   const jaMoedas = t.eu.oferta.filter((o) => o.tipo === 'moedas').reduce((s, o) => s + o.qtd, 0);
   const linhas = [];
   d.itens.forEach((it, indice) => {
-    if (jaItem.has(indice)) return;
+    if (jaItem.has(indice) || it.deClasse) return; // Item de Classe não se troca
     linhas.push(h('li', { class: 'bau-linha' },
       h('span', {}, it.nome, h('small', { class: 'dica' }, ` · ${REGRAS.espacosDoItem(it)} Esp.`)),
       h('button', { type: 'button', class: 'botao pequeno primario', disabled: trocaOcupada, onclick: () => trocaFazer('oferta', { id: t.id, acao: 'adicionar', tipo: 'item', indice, nome: it.nome }) }, 'Oferecer')));

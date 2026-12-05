@@ -103,6 +103,29 @@
     },
   ];
 
+  // Itens Característicos (capítulo 1, ficha de cada Classe; capítulo 3, "Inventário"): não ocupam Espaços e não podem ser descartados.
+  // `ref` = item do Arsenal que entra de fato no Inventário da Ficha (marca `deClasse`); sem `ref` = só texto (ou teste, em `teste`).
+  const EQUIPAMENTO_CLASSE = {
+    agente: [
+      { id: 'gazua-profissional', nome: 'Gazua Profissional', teste: 'AGI',
+        texto: 'Gazua reutilizável, mantida e ajustada pelo Agente. Permite realizar um Teste de AGI para abrir uma fechadura ou cadeado compatível. Em combate, a tentativa exige uma Ação; fora dele, o tempo necessário depende da situação. Não se perde com o uso.' },
+      { id: 'hatchet', nome: 'Hatchet', ref: 'hatchet',
+        texto: 'Machadinha tática recebida de alguém do seu passado. Aparece em Combate como arma Corpo a Corpo (2d4, Crítico ×3, Tática) e pode ser Arremessada. As regras do item estão nos detalhes abaixo.' },
+    ],
+    autodidata: [
+      { id: 'kit-primeiros-socorros', nome: 'Kit de Primeiros Socorros',
+        texto: 'Permite preparar e combinar os itens medicinais exigidos por Receita ou Habilidade (várias Receitas pedem Sala de Descanso ou este Kit). Fornece os instrumentos de Primeiros Socorros, Necropsia e Tratamento (Medicina), mas não recupera PV sozinho. Inclui o Coletor, sem Espaço adicional. Habilidades podem reduzir o tempo de preparo.' },
+      { id: 'pente-estendido-9mm', nome: 'Pente Estendido 9 mm',
+        texto: 'Peça Extra que você já possui: +5 de Capacidade Máxima em uma Pistola 9 mm com Espaço de Peça livre. Instale pelo Inventário (item da arma, Peças Extras). Uma mesma Peça não beneficia duas armas ao mesmo tempo.' },
+    ],
+    operador: [
+      { id: 'colete-kendo', nome: 'Colete de Placas Kendo', ref: 'colete-kendo',
+        texto: 'Começa com 0 placas (+1 Defesa, RD 0, AGI total). Em Sala de Descanso ou com ferramentas adequadas, ajuste de 0 a 3 placas (1 Moeda Antiga por placa): cada placa muda Defesa, RD e quanto de AGI conta na Defesa. Só um colete fica equipado por vez.' },
+      { id: 'kit-ferramentas', nome: 'Kit de Ferramentas',
+        texto: 'Conjunto portátil de ferramentas mecânicas e de armamento. Substitui as ferramentas de uma Sala de Descanso para Manutenção (30 minutos restauram a Durabilidade máxima), criação e modificação quando uma regra permitir. Fora da Sala de Descanso, os tempos continuam os mesmos até uma Habilidade reduzi-los.' },
+    ],
+  };
+
   // Todo personagem recebe isto, além dos Itens Característicos e de uma opção da Classe.
   const EQUIPAMENTO_COMUM = [{ nome: 'Erva Verde', espacos: 1 }, { nome: 'Lanterna Simples', espacos: 1 }];
 
@@ -191,5 +214,5 @@
     { fase: 5, faixa: '80% a <BI Máxima', efeito: 'Perde todos os benefícios anteriores; Movimento -6 m; Desvantagem em Ataques e Testes de Perícia e Atributo.' },
   ];
 
-  return { ATRIBUTOS, PERICIAS, GRAUS, ORIGENS, CLASSES, EQUIPAMENTO_COMUM, TIERS, HABILIDADES, PROGRESSAO, CONDICOES, FASES_BI, toquesFinais };
+  return { ATRIBUTOS, PERICIAS, GRAUS, ORIGENS, CLASSES, EQUIPAMENTO_CLASSE, EQUIPAMENTO_COMUM, TIERS, HABILIDADES, PROGRESSAO, CONDICOES, FASES_BI, toquesFinais };
 });

@@ -2,6 +2,8 @@
 // Testes das regras da Ficha (app/js/regras.js) com os exemplos e fórmulas do livro.
 const R = require('../app/js/regras.js');
 const L = require('../app/js/dados-livro.js');
+const LIVRO = L;
+const ARSENAL = require('../app/js/dados-arsenal.js');
 
 let falhas = 0;
 function confere(nome, ok, detalhe = '') {
@@ -21,8 +23,10 @@ const attrs = { FOR: 1, AGI: 2, VIG: 2, AST: 2 };
 const esperado = { agente: [12, 8 + 2], autodidata: [10, 10 + 2], operador: [14, 6 + 2] };
 for (const [classe, [pv, bi]] of Object.entries(esperado)) {
   c = R.calcular(R.normalizar({ classe, atributos: attrs }));
-  confere(`${classe}: PV ${pv}, BI Máxima ${bi}, SA 4, Defesa 12, Inventário 5, Movimento 9`,
-    c.pvMax === pv && c.biMax === bi && c.saMax === 4 && c.defesa === 12 && c.inventarioMax === 5 && c.movimento === 9,
+  // O Operador começa com o Colete de Placas Kendo (0 placas, +1 Defesa) equipado: Item Característico.
+  const defesa = classe === 'operador' ? 13 : 12;
+  confere(`${classe}: PV ${pv}, BI Máxima ${bi}, SA 4, Defesa ${defesa}, Inventário 5, Movimento 9`,
+    c.pvMax === pv && c.biMax === bi && c.saMax === 4 && c.defesa === defesa && c.inventarioMax === 5 && c.movimento === 9,
     JSON.stringify([c.pvMax, c.biMax, c.saMax, c.defesa, c.inventarioMax, c.movimento]));
 }
 c = R.calcular(R.normalizar({ classe: 'agente', atributos: { FOR: 1, AGI: 1, VIG: 1, AST: 1 }, nivel: 3 }));
@@ -156,7 +160,7 @@ confere('Itens do Mestre não entram no Inventário da Ficha (ficam na seção p
 const dEq = R.normalizar({ nome: 'Eq', classe: 'agente' });
 confere('Sem equipamento inicial: pendência', R.validar(dEq).pendencias.some((p) => /equipamento inicial/i.test(p)));
 R.aplicarEquipamentoInicial(dEq, 'A');
-confere('Equipamento A aplicado e marcado como inicial', dEq.itens.length === 4 && dEq.itens.every((i) => i.inicial) && dEq.equipamentoInicial === 'A');
+confere('Equipamento A aplicado e marcado como inicial', dEq.itens.filter((i) => !i.deClasse).length === 4 && dEq.itens.filter((i) => !i.deClasse).every((i) => i.inicial) && dEq.equipamentoInicial === 'A');
 confere('Equipamento inicial completo: sem pendência dele', !R.validar(dEq).pendencias.some((p) => /equipamento inicial/i.test(p)));
 dEq.itens.push({ nome: 'Faca', espacos: 1, nota: '', ref: 'faca', mun: 0, pecas: [], equip: false });
 R.aplicarEquipamentoInicial(dEq, 'B');
@@ -181,9 +185,9 @@ const dArma = R.normalizar({ nome: 'Op', origem: 'operario', origemArma: 'machad
 R.aplicarArmaOrigem(dArma);
 confere('Operário: a arma escolhida entra no Inventário (marca deOrigem)', dArma.itens.filter((i) => i.deOrigem).length === 1 && dArma.itens.some((i) => i.ref === 'machado' && i.deOrigem));
 dArma.origemArma = 'martelo'; R.aplicarArmaOrigem(dArma);
-confere('Operário: trocar a escolha troca o item (sem duplicar) e mantém os outros', dArma.itens.length === 2 && dArma.itens.some((i) => i.ref === 'martelo' && i.deOrigem) && !dArma.itens.some((i) => i.ref === 'machado'));
+confere('Operário: trocar a escolha troca o item (sem duplicar) e mantém os outros', dArma.itens.filter((i) => !i.deClasse).length === 2 && dArma.itens.some((i) => i.ref === 'martelo' && i.deOrigem) && !dArma.itens.some((i) => i.ref === 'machado'));
 dArma.origem = 'policial'; R.aplicarArmaOrigem(dArma);
-confere('Mudar de Origem tira a arma da Origem do Inventário', dArma.itens.length === 1 && dArma.itens[0].nome === 'Lanterna');
+confere('Mudar de Origem tira a arma da Origem do Inventário', dArma.itens.filter((i) => !i.deClasse).length === 1 && dArma.itens.find((i) => !i.deClasse).nome === 'Lanterna');
 const dLut = R.normalizar({ nome: 'L', origem: 'lutador', classe: 'operador', habilidades: [] });
 confere('Lutador: Desarmado 1d4 → 1d6 e Improvisada 1d6 → 1d8', R.montarAtaque(dLut, R.calcular(dLut), 'desarmado').dados === '1d6' && R.montarAtaque(dLut, R.calcular(dLut), 'improvisada').dados === '1d8');
 const dCasca = R.normalizar({ nome: 'L', origem: 'lutador', classe: 'operador', nivel: 4, habilidades: ['casca-grossa'] });
@@ -197,6 +201,40 @@ confere('Descanso Completo devolve os usos 1/Descanso das Origens', Object.keys(
 const dMil = R.normalizar({ nome: 'M', origem: 'militar', classe: 'agente', itens: [{ nome: 'Sentinel Nine', ref: 'sentinel-nine', mun: 15 }] });
 dMil.jogo.usosOrigem = { militar: true };
 confere('Militar: marcou abate, o ataque com arma de fogo ganha Vantagem', R.montarAtaque(dMil, R.calcular(dMil), dMil.itens[0]).vantagem === 'vantagem');
+
+// v0.17.3: Equipamento de Classe (Itens Característicos: não ocupam Espaços e não se descartam)
+for (const cl of LIVRO.CLASSES) {
+  const nomes = (LIVRO.EQUIPAMENTO_CLASSE[cl.id] || []).map((e) => e.nome);
+  confere(`${cl.nome}: Equipamento de Classe bate com os Itens Característicos do livro (${nomes.join(' + ')})`, JSON.stringify(nomes) === JSON.stringify(cl.caracteristicos));
+}
+confere('Equipamento de Classe: todo `ref` existe no Arsenal', Object.values(LIVRO.EQUIPAMENTO_CLASSE).flat().filter((e) => e.ref).every((e) => ARSENAL.itemPorId(e.ref)));
+const dAgCl = R.normalizar({ nome: 'Ag', classe: 'agente', atributos: { FOR: 2, AGI: 2, VIG: 1, AST: 1 } });
+const hatCl = dAgCl.itens.filter((i) => i.deClasse);
+confere('Agente: o Hatchet entra no Inventário como Item de Classe, sem Espaços', hatCl.length === 1 && hatCl[0].ref === 'hatchet' && hatCl[0].espacos === 0 && R.espacosDoItem(hatCl[0]) === 0);
+hatCl[0].pecas = ['aprimoramento-ofensivo', 'cabo-tatico'].filter((id) => ARSENAL.pecaPorId(id));
+confere('Hatchet com Peças continua sem Espaços e fora dos blocos do Inventário', R.espacosDoItem(hatCl[0]) === 0 && R.blocosInventario(dAgCl).blocos.length === 0 && R.blocosInventario(dAgCl).semEspaco.length === 0 && R.calcular(dAgCl).inventarioUsado === 0);
+const cAgCl = R.calcular(dAgCl);
+const mHatCl = R.montarAtaque(dAgCl, cAgCl, hatCl[0]);
+confere('Hatchet aparece como arma da Ficha e ataca com 2d4 + FOR, com Proficiência', R.armasDaFicha(dAgCl).some((a) => a.item.ref === 'hatchet') && mHatCl && /2d4/.test(mHatCl.formula) && mHatCl.proficiente && mHatCl.mult === 3, JSON.stringify(mHatCl && [mHatCl.formula, mHatCl.proficiente, mHatCl.mult]));
+const semHatCl = { ...dAgCl, itens: [] };
+confere('Item de Classe não pode ser descartado: normalizar devolve o Hatchet', R.normalizar(JSON.parse(JSON.stringify(semHatCl))).itens.filter((i) => i.deClasse && i.ref === 'hatchet').length === 1);
+confere('Normalizar é idempotente (não duplica o Hatchet)', R.normalizar(R.normalizar(JSON.parse(JSON.stringify(dAgCl)))).itens.length === 1);
+const dTrocaCl = R.normalizar({ nome: 'T', classe: 'agente' });
+dTrocaCl.classe = 'operador';
+const dOpCl = R.normalizar(dTrocaCl);
+confere('Trocar de Classe troca o item de Classe (Hatchet sai, Colete Kendo entra)', dOpCl.itens.length === 1 && dOpCl.itens[0].ref === 'colete-kendo' && dOpCl.itens[0].deClasse);
+dOpCl.classe = 'autodidata';
+confere('Autodidata: itens de Classe são só texto (nada em `itens`)', R.normalizar(dOpCl).itens.length === 0);
+const cOpCl = R.calcular(R.normalizar({ classe: 'operador', atributos: { FOR: 1, AGI: 2, VIG: 2, AST: 2 } }));
+confere('Operador: Colete Kendo equipado com 0 placas dá +1 Defesa', cOpCl.defesa === 13, String(cOpCl.defesa));
+const dKenCl = R.normalizar({ classe: 'operador', atributos: { FOR: 1, AGI: 2, VIG: 2, AST: 2 }, kendo: { placas: 2 } });
+confere('Operador: 2 placas = +2 Defesa, AGI limitada a +2', R.calcular(dKenCl).defesa === 14 && R.protecaoEquipada(dKenCl).rd === 2);
+const dOpACl = R.normalizar({ nome: 'OpA', classe: 'operador' });
+R.aplicarEquipamentoInicial(dOpACl, 'A');
+confere('Operador opção A: só o Colete Acolchoado fica equipado (o Kendo espera na Classe)', dOpACl.itens.filter((i) => i.equip).length === 1 && dOpACl.itens.find((i) => i.equip).ref === 'colete-acolchoado' && !R.validar(dOpACl).erros.some((e) => /colete/i.test(e)));
+const dOpBCl = R.normalizar({ nome: 'OpB', classe: 'operador' });
+R.aplicarEquipamentoInicial(dOpBCl, 'B');
+confere('Operador opção B: o Kendo continua equipado', dOpBCl.itens.find((i) => i.ref === 'colete-kendo').equip === true);
 
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTUDO OK');
 process.exit(falhas ? 1 : 0);

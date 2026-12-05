@@ -11,7 +11,12 @@ function confere(nome, ok, detalhe = '') {
 // Gerador de números previsível: devolve os valores em sequência (cada um já em [0,1)).
 const seq = (...v) => { let i = 0; return () => v[i++ % v.length]; };
 const arma = (ref, extra = {}) => ({ nome: A.itemPorId(ref).nome, espacos: 1, nota: '', ref, mun: 0, pecas: [], equip: false, ...extra });
-const ficha = (extra) => R.normalizar({ nome: 'Teste', origem: 'policial', origemTreino: 'pontaria', classe: 'agente', ...extra });
+// Sem o Hatchet de Classe (v0.17.3), para os testes contarem só os itens que cada caso põe; o Hatchet tem testes próprios em teste-regras.js.
+const ficha = (extra) => {
+  const f = R.normalizar({ nome: 'Teste', origem: 'policial', origemTreino: 'pontaria', classe: 'agente', ...extra });
+  f.itens = f.itens.filter((i) => !i.deClasse);
+  return f;
+};
 const colete = (ref, extra) => arma(ref, { equip: true, ...extra });
 const montar = (d, fonte, op) => R.montarAtaque(d, R.calcular(d), fonte, op);
 

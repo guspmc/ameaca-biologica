@@ -697,6 +697,35 @@ function secaoReceitas(d) {
       false));
 }
 
+/* ---------- Equipamento de Classe (Itens Característicos) ---------- */
+
+// Lista simples dos Itens Característicos da Classe (capítulo 1 e "Inventário", capítulo 3): não ocupam Espaços e não se descartam.
+// Hatchet e Colete Kendo existem de verdade no Inventário (item `deClasse`): o Hatchet aparece nos ataques Corpo a Corpo;
+// o Colete Kendo entra na Defesa quando equipado. Os demais são só texto (a Gazua tem um Teste de AGI no modo Automático).
+function painelEquipamentoClasse(d) {
+  const classe = REGRAS.classePorId(d.classe);
+  const lista = classe ? LIVRO.EQUIPAMENTO_CLASSE[d.classe] : null;
+  if (!lista || !lista.length) return null;
+  const linhas = lista.map((e) => {
+    const idx = e.ref ? d.itens.findIndex((i) => i.deClasse && i.ref === e.ref) : -1;
+    const extra = [];
+    if (e.teste && modoAuto()) {
+      const saida = h('div', { class: 'resultado-rolagem', hidden: true });
+      const mod = d.atributos[e.teste] + (d.jogo.morte && d.jogo.morte.nivel1 ? -2 : 0);
+      extra.push(h('button', { type: 'button', class: 'botao pequeno', onclick: () => rolar(`${e.nome} (Teste de ${e.teste})`, mod, saida) }, `Testar ${e.teste}`), saida);
+    }
+    if (idx >= 0) extra.push(recolher('eqc-' + e.id, 'Detalhes, Peças e Equipar', linhaItemArsenal(d.itens[idx], idx, null, true), false));
+    return h('li', {},
+      h('div', { class: 'eqc-topo' }, h('strong', {}, e.nome), h('span', { class: 'etiqueta' }, 'sem Espaço')),
+      h('p', { class: 'dica' }, e.texto),
+      ...extra);
+  });
+  return h('div', { id: 'equipamento-classe' },
+    h('h3', {}, 'Equipamento de Classe'),
+    h('p', { class: 'dica' }, `Itens Característicos do ${classe.nome}: não ocupam Espaços do Inventário e não podem ser descartados.`),
+    h('ul', { class: 'equip-classe' }, ...linhas));
+}
+
 /* ---------- Seção: Inventário ---------- */
 
 function secaoInventario(d) {
@@ -716,6 +745,7 @@ function secaoInventario(d) {
   }
 
   return h('div', { id: 'secao-inventario', class: 'secao' },
+    painelEquipamentoClasse(d),
     h('h3', {}, `Inventário (${usado}/${maximo} Espaços usados)`),
 
     mostraEq && classe

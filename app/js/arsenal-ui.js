@@ -43,7 +43,8 @@ const textoCrit = (m) => (m.crit < 20 ? `${m.crit}–20` : '20') + ` ×${m.mult}
 
 /* ---------- Inventário ---------- */
 
-function linhaItemArsenal(item, idx, remover) {
+// `fixo` = Item Característico da Classe: sem Espaços, sem lixeira e sem "Fechar" (aparece em "Equipamento de Classe").
+function linhaItemArsenal(item, idx, remover, fixo = false) {
   const cat = ARSENAL.itemPorId(item.ref);
   const d = fichaAtual.dados;
   const esp = REGRAS.espacosDoItem(item);
@@ -105,12 +106,12 @@ function linhaItemArsenal(item, idx, remover) {
   return h('div', { class: 'item-arsenal' },
     h('div', { class: 'item-topo' },
       h('strong', {}, item.nome),
-      h('span', { class: 'etiqueta' }, `${esp} Esp.`),
-      botaoLixeira('Remover item', remover, `Remover "${item.nome}" do Inventário?`)),
+      h('span', { class: 'etiqueta' }, fixo ? 'Item de Classe' : `${esp} Esp.`),
+      fixo ? null : botaoLixeira('Remover item', remover, `Remover "${item.nome}" do Inventário?`)),
     ...partes,
     h('input', { class: 'item-nota', type: 'text', placeholder: 'Nota', value: item.nota, maxlength: '200',
       oninput: (e) => { item.nota = e.target.value; agendarSalvarFicha(); } }),
-    h('button', { type: 'button', class: 'botao pequeno', onclick: () => { invSelecionado = null; redesenhar(); } }, 'Fechar'));
+    fixo ? null : h('button', { type: 'button', class: 'botao pequeno', onclick: () => { invSelecionado = null; redesenhar(); } }, 'Fechar'));
 }
 
 // Usa um consumível: Manual pergunta o resultado rolado na mesa; Automático rola sozinho.

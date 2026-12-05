@@ -92,6 +92,10 @@ function req(metodo, caminho, corpo, token) {
     // ---- Enviar e Retirar
     const antes = await ficha(tA, fA);
     const idx = antes.itens.findIndex((i) => /Erva/.test(i.nome));
+    const idxHat = antes.itens.findIndex((i) => i.deClasse && i.ref === 'hatchet');
+    confere('Ficha Ativa do Agente já tem o Hatchet de Classe (sem Espaços)', idxHat >= 0 && antes.itens[idxHat].espacos === 0);
+    r = await req('POST', bauUrl('enviar'), { fichaId: fA, tipo: 'item', indice: idxHat, nome: antes.itens[idxHat].nome }, tA);
+    confere('Item de Classe não vai para o Baú (409)', r.status === 409 && (await ficha(tA, fA)).itens.some((i) => i.deClasse));
     r = await req('POST', bauUrl('enviar'), { fichaId: fA, tipo: 'item', indice: idx, nome: 'Outro nome' }, tA);
     confere('Índice desatualizado é recusado (409)', r.status === 409);
     r = await req('POST', bauUrl('enviar'), { fichaId: fA, tipo: 'item', indice: idx, nome: antes.itens[idx].nome }, tA);
