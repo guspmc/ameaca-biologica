@@ -137,7 +137,7 @@
         .map((t) => ({ ok: !!(t && t.ok), r: t && t.r != null ? inteiro(t.r, 1, 20, 1) : null, ajuda: !!(t && t.ajuda) })),
       acumulado: inteiro(rea.acumulado, 0, 999, 0), // cura recebida em 0 PV (só vale no 3º Sucesso)
     } : null;
-    // Mortes empilhadas: cada Morte guarda a anterior em `anterior` (reverter desfaz uma por vez, da mais recente).
+    // Mortes empilhadas: cada Morte guarda a anterior em `anterior` (reverter recupera todas de uma vez).
     const normalizarMorte = (mo, prof) => {
       if (!mo || typeof mo !== 'object' || prof > LIMITES.nivelMax + 2) return null;
       return {
@@ -906,16 +906,18 @@
     return { ok: true, perdeu, definitiva };
   }
 
-  // Desfaz a Morte mais recente: devolve o Nível e os benefícios da foto (as anteriores continuam registradas).
+  // Recuperação única (decisão do dono): as Mortes são várias, mas a recuperação desfaz todas de uma vez,
+  // devolvendo Nível e benefícios da foto da Morte mais antiga (o estado antes de a primeira acontecer).
   function reverterMorte(d) {
-    const m = d.jogo.morte;
+    let m = d.jogo.morte;
     if (!m) return { erro: 'Não há Morte registrada.' };
+    while (m.anterior) m = m.anterior;
     if (m.antes) {
       d.nivel = m.antes.nivel; d.atributos = { ...m.antes.atributos }; d.pericias = { ...m.antes.pericias };
       d.habilidades = m.antes.habilidades.slice(); d.treinoExtra = m.antes.treinoExtra;
     }
-    d.jogo.morte = m.anterior || null;
-    return { ok: true, restantes: contarMortes(d) };
+    d.jogo.morte = null;
+    return { ok: true };
   }
 
   // Condição automática de reversão (Ficha Automática): nova Missão ou novo Marco desde a Morte (o Descanso Completo é o gatilho).

@@ -38,9 +38,9 @@ function avisoEfeitosDaFicha(d) {
         : m.nivel1
           ? 'Morte registrada: −2 em Testes de Atributo, Perícia e Ataque até subir de Nível.'
           : `Morte registrada: perdeu 1 Nível (de ${m.nivelAntes} para ${m.nivelAntes - 1}) e os benefícios dele.`),
-      REGRAS.contarMortes(d) > 1 ? ` (${REGRAS.contarMortes(d)} Mortes somadas; cada reversão desfaz uma, da mais recente.)` : '',
+      REGRAS.contarMortes(d) > 1 ? ` (${REGRAS.contarMortes(d)} Mortes somadas; a recuperação devolve tudo de uma vez.)` : '',
       ' ', m.definitiva ? '' : modoAuto()
-        ? 'Volta sozinho (uma Morte por Descanso Completo) com uma nova Missão (ou Marco).'
+        ? 'Volta sozinho (tudo de uma vez) com uma nova Missão (ou Marco) e um Descanso Completo.'
         : 'Quando houver uma nova Missão (ou Marco) e um Descanso Completo, use "Reverter Morte" no fim da Ficha.') : null);
 }
 
@@ -141,7 +141,7 @@ function fimDaFichaMorte(d) {
   if (!fichaAtual || fichaAtual.estado !== 'ativa' || !d.jogo.morte || modoAuto()) return null;
   return h('div', { id: 'secao-reverter-morte', class: 'secao' },
     h('h3', {}, 'Morte registrada'),
-    h('p', { class: 'dica' }, 'Cumpridos uma nova Missão (ou Marco) e um Descanso Completo, devolva o Nível perdido (uma Morte por vez, da mais recente).' + (d.jogo.morte.definitiva ? ' Morte definitiva: só o Mestre reverte.' : '')),
+    h('p', { class: 'dica' }, 'Cumpridos uma nova Missão (ou Marco) e um Descanso Completo, devolva o Nível perdido (a recuperação é única, mesmo com várias Mortes).' + (d.jogo.morte.definitiva ? ' Morte definitiva: só o Mestre reverte.' : '')),
     d.jogo.morte.definitiva ? null : h('button', { type: 'button', id: 'btn-reverter-morte', class: 'botao primario', onclick: () => reverterMorteFicha('manual') }, 'Reverter Morte'));
 }
 

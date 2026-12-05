@@ -81,11 +81,7 @@ const base = () => R.normalizar({
   const n = R.normalizar(JSON.parse(JSON.stringify(d)));
   confere('normalizar mantém a pilha e a marca definitiva', R.contarMortes(n) === 4 && n.jogo.morte.definitiva === true);
   R.reverterMorte(d);
-  confere('Reverter desfaz só a mais recente (volta a ser Morte no Nível 1 comum)', R.contarMortes(d) === 3 && !d.jogo.morte.definitiva && d.jogo.morte.nivel1 && d.nivel === 1);
-  R.reverterMorte(d); R.reverterMorte(d);
-  confere('Reverter tudo devolve Nível 2 depois Nível 3 e o Atributo', d.nivel === 2 || d.nivel === 3);
-  R.reverterMorte(d);
-  confere('Pilha vazia: Nível 3 e Atributo de volta', !d.jogo.morte && d.nivel === 3 && d.atributos.FOR === forAntes, JSON.stringify([d.nivel, d.atributos.FOR]));
+  confere('Recuperação única: uma reversão desfaz todas as Mortes (Nível 3 e Atributo de volta)', !d.jogo.morte && R.contarMortes(d) === 0 && d.nivel === 3 && d.atributos.FOR === forAntes, JSON.stringify([d.nivel, d.atributos.FOR]));
 }
 
 {
@@ -207,11 +203,9 @@ function req(metodo, caminho, corpo, token) {
     r = await req('POST', `${F}/${id}/reverter-morte`, { modo: 'auto' }, tA);
     confere('Jogador não reverte Morte definitiva (auto)', r.status === 409, r.status);
     r = await req('POST', `${F}/${id}/reverter-morte`, {}, tM);
-    confere('Mestre reverte uma Morte (a definitiva)', r.status === 200 && r.corpo.revertido === true);
+    confere('Mestre reverte a Morte definitiva', r.status === 200 && r.corpo.revertido === true);
     d = await ver();
-    confere('Ficou 1 Morte (no Nível 1), não definitiva', d.jogo.morte && d.jogo.morte.nivel1 && !d.jogo.morte.definitiva && !d.jogo.morte.anterior);
-    r = await req('POST', `${F}/${id}/reverter-morte`, { modo: 'manual' }, tA);
-    confere('Jogador reverte a restante (manual)', r.status === 200 && r.corpo.revertido === true && !r.corpo.dados.jogo.morte);
+    confere('Recuperação única: nenhuma Morte restante', !d.jogo.morte);
     await req('POST', `/api/mesas/${mesaId}/configurar`, { missoes: 1 }, tM);
 
     // Efeitos do Mestre espelhados na Ficha (e removidos).
@@ -308,17 +302,13 @@ function req(metodo, caminho, corpo, token) {
     img = cartao && cartao.especial && cartao.especial.imagemUrl ? await req('GET', cartao.especial.imagemUrl, null, tA) : { status: 0 };
     confere('Depois de importar, a imagem do item do Baú abre', img.status === 200, cartao ? cartao.especial.imagemUrl : 'sem item');
 
-    // Evolução em andamento + Morte na Ficha de origem: o envio é recusado.
+    // Quem tem Morte registrada não sobe de Nível (só recupera): Subir de Nível é recusado.
+    d = await ver();
+    d.jogo.pv = 0; d.jogo.reanimacao = { tentativas: [{ ok: false }, { ok: false }, { ok: false }], acumulado: 0 };
+    await salvarJogo(d.jogo);
+    await req('POST', `${F}/${id}/morte`, {}, tA);
     r = await req('POST', `${F}/${id}/evoluir`, {}, tA);
-    if (r.status === 200 || r.status === 201) {
-      const idEvo = r.corpo.id;
-      d = await ver();
-      d.jogo.pv = 0; d.jogo.reanimacao = { tentativas: [{ ok: false }, { ok: false }, { ok: false }], acumulado: 0 };
-      await salvarJogo(d.jogo);
-      await req('POST', `${F}/${id}/morte`, {}, tA);
-      r = await req('POST', `${F}/${idEvo}/solicitar`, {}, tA);
-      confere('Enviar evolução com Morte na origem é recusado (409)', r.status === 409, r.status + ' ' + JSON.stringify(r.corpo).slice(0, 100));
-    } else confere('Evolução criada para o teste', false, r.status + ' ' + JSON.stringify(r.corpo).slice(0, 100));
+    confere('Subir de Nível com Morte registrada é recusado (409)', r.status === 409 && /Reverter Morte/.test(r.corpo.erro), r.status + ' ' + JSON.stringify(r.corpo).slice(0, 100));
 
 
     // Auditoria: arquivo importado não traz Morte/efeitos; Ficha com Morte não desativa nem duplica.

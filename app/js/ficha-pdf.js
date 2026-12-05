@@ -35,7 +35,7 @@ function montarFolhaDaFicha(d) {
       ['Defesa', c.defesa + (c.rd ? ` (RD ${c.rd})` : '')], ['Iniciativa', c.iniciativa], ['Deslocamento', c.movimento + ' m'],
       ['Inventário', `${c.inventarioMax} Espaços`]])),
     bloco('Atributos', tabela(LIVRO.ATRIBUTOS.map((a) => [a.nome, d.atributos[a.id]]))),
-    bloco('Perícias', tabela(LIVRO.PERICIAS.map((p) => [p.nome, `${sinalN(c.pericias[p.id])} · ${grau(p.id)}`]))),
+    bloco('Perícias', tabela(PERICIAS_ALFA.map((p) => [p.nome, `${sinalN(c.pericias[p.id])} · ${grau(p.id)}`]))),
     habilidades.length ? bloco('Habilidades de Classe', ...habilidades.map((x) => h('p', {}, h('strong', {}, x.nome + '. '), x.texto || ''))) : null,
     origem ? bloco('Origem', h('p', {}, origem.beneficio)) : null,
     bloco('Armas e ataques', tabela(armas)),

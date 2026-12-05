@@ -670,7 +670,7 @@ function montarResumoFichasMestre() {
   if (ficha.morte) {
     const aviso = document.createElement('p'); aviso.className = 'dica';
     aviso.textContent = (ficha.morte.definitiva ? 'MORTE DEFINITIVA (segunda Morte seguida no Nível 1). ' : '')
-      + (ficha.morte.total > 1 ? ficha.morte.total + ' Mortes somadas; reverter desfaz uma, a mais recente. ' : '')
+      + (ficha.morte.total > 1 ? ficha.morte.total + ' Mortes somadas; reverter recupera tudo de uma vez. ' : '')
       + (ficha.morte.nivel1 ? 'Morte registrada: −2 em Testes de Atributo, Perícia e Ataque até subir de Nível.' : 'Morte registrada: a personagem perdeu 1 Nível.');
     const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'btn-reverter-morte-mestre'; bt.className = 'botao pequeno';
     bt.textContent = 'Reverter Morte';

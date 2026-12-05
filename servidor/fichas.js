@@ -77,7 +77,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
         personagem: f.dados.nome,
         criadaEm: f.criadaEm,
         atualizadaEm: f.atualizadaEm,
-        evolucao: !!f.substitui,
+        evolucao: !!f.substitui || !!f.base,
         dados: f.dados,
       }));
       return { ok: true, status: 200, fichas: lista };
@@ -158,6 +158,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       if (evoluir) dados.nivel = f.dados.nivel + 1;
       else {
         if (f.dados.jogo.morte) return erro(409, 'Esta Ficha tem Morte registrada. Reverta a Morte antes de duplicá-la.');
+        if (f.base) return erro(409, 'Esta Ficha está subindo de Nível. Salve ou cancele a subida antes de duplicá-la.');
         dados.jogo.morte = null; dados.historico = {};
       }
       if (!evoluir) dados.nome = (dados.nome ? dados.nome + ' ' : '') + '(cópia)';
@@ -166,6 +167,68 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       fichas[mesaId][id] = { id, usuario, estado: 'rascunho', criadaEm: agora, atualizadaEm: agora, dados, ...(evoluir ? { substitui: f.id, base: REGRAS.fotoBase(f.dados) } : {}) };
       gravar();
       return { ok: true, status: 201, id };
+    },
+
+    // ---- Subir de Nível (v0.17.2): a própria Ficha Ativa entra em modo de evolução, sem rascunho e sem aprovação do Mestre ----
+
+    // Inicia a subida: +1 Nível e `base` (foto do Nível anterior). Só Atributos, Perícias e Habilidades podem mudar até concluir.
+    subirNivel(mesaId, usuario, fichaId) {
+      const r = verificarAcesso(mesaId, usuario);
+      if (r.falha) return r.falha;
+      if (r.papel === 'mestre') return erro(403, 'O Mestre não tem Fichas de Personagem.');
+      const f = achar(mesaId, fichaId);
+      if (!f || !mesmo(f.usuario, usuario)) return erro(404, 'Ficha não encontrada.');
+      if (f.estado !== 'ativa') return erro(409, 'Só Fichas Ativas podem subir de Nível.');
+      if (f.base) return erro(409, 'Esta Ficha já está subindo de Nível.');
+      if (f.dados.jogo.morte) return erro(409, 'Esta Ficha tem Morte registrada: use "Reverter Morte" para recuperar o Nível perdido.');
+      const teto = Math.min(r.info.limiteNivel, REGRAS.LIMITES.nivelMax);
+      if (f.dados.nivel >= teto) return erro(409, `Esta Mesa só permite Nível até ${r.info.limiteNivel}.`);
+      if (f.dados.nivel >= r.info.nivelLiberado) return erro(409, `O Mestre ainda não liberou o Nível ${f.dados.nivel + 1} (Missões Completadas ou Marco Narrativo).`);
+      f.base = REGRAS.fotoBase(f.dados);
+      f.dados = REGRAS.normalizar({ ...f.dados, nivel: f.dados.nivel + 1 });
+      f.atualizadaEm = new Date().toISOString();
+      gravar();
+      return { ok: true, status: 200, id: fichaId, avisar: [r.info.mestre] };
+    },
+
+    // Conclui a subida ("Salvar Alterações"): confere as regras do Nível; PV e SA voltam ao máximo (Descanso Completo).
+    concluirEvolucao(mesaId, usuario, fichaId) {
+      const r = verificarAcesso(mesaId, usuario);
+      if (r.falha) return r.falha;
+      if (r.papel === 'mestre') return erro(403, 'O Mestre não tem Fichas de Personagem.');
+      const f = achar(mesaId, fichaId);
+      if (!f || !mesmo(f.usuario, usuario)) return erro(404, 'Ficha não encontrada.');
+      if (f.estado !== 'ativa' || !f.base) return erro(409, 'Esta Ficha não está subindo de Nível.');
+      if (f.dados.jogo.morte) return erro(409, 'Esta Ficha tem Morte registrada: reverta a Morte antes de concluir a subida.');
+      const v = REGRAS.validar(f.dados, { limiteNivel: r.info.limiteNivel, semEquipamentoInicial: true });
+      v.erros.push(...REGRAS.validarEvolucao(f.dados, f.base));
+      if (f.dados.nivel > r.info.nivelLiberado) v.erros.push(`O Mestre ainda não liberou o Nível ${f.dados.nivel}.`);
+      if (v.erros.length > 0 || v.pendencias.length > 0) return erro(422, 'Faltam ajustes: ' + [...v.erros, ...v.pendencias].join(' | '));
+      f.dados = REGRAS.normalizar({
+        ...f.dados,
+        jogo: { ...f.dados.jogo, pv: null, sa: null, reanimacao: null },
+        historico: { ...(f.dados.historico || {}), ...REGRAS.historicoDoNivel(f.dados, f.base) },
+      });
+      delete f.base;
+      f.atualizadaEm = new Date().toISOString();
+      gravar();
+      return { ok: true, status: 200, id: fichaId, dados: f.dados, avisar: [r.info.mestre] };
+    },
+
+    // Desiste da subida: volta ao Nível, Atributos, Perícias e Habilidades da foto.
+    cancelarEvolucao(mesaId, usuario, fichaId) {
+      const r = verificarAcesso(mesaId, usuario);
+      if (r.falha) return r.falha;
+      if (r.papel === 'mestre') return erro(403, 'O Mestre não tem Fichas de Personagem.');
+      const f = achar(mesaId, fichaId);
+      if (!f || !mesmo(f.usuario, usuario)) return erro(404, 'Ficha não encontrada.');
+      if (f.estado !== 'ativa' || !f.base) return erro(409, 'Esta Ficha não está subindo de Nível.');
+      const b = f.base;
+      f.dados = REGRAS.normalizar({ ...f.dados, nivel: b.nivel, atributos: b.atributos, pericias: b.pericias, habilidades: b.habilidades, treinoExtra: b.treinoExtra });
+      delete f.base;
+      f.atualizadaEm = new Date().toISOString();
+      gravar();
+      return { ok: true, status: 200, id: fichaId, dados: f.dados, avisar: [r.info.mestre] };
     },
 
     // ---- Edição ----
@@ -217,7 +280,14 @@ function criarFichas({ carregar, salvar, infoMesa }) {
         // Garante que pv/sa não passam do máximo atual.
         if (novo.jogo.pv !== null) novo.jogo.pv = Math.min(novo.jogo.pv, atual.pvMax);
         if (novo.jogo.sa !== null) novo.jogo.sa = Math.min(novo.jogo.sa, atual.saMax);
-        f.dados = novo;
+        // Subindo de Nível (Ficha Ativa com `base`): só Atributos, Perícias e Habilidades mudam; Identificação e Nível ficam travados.
+        f.dados = f.base ? REGRAS.travarEvolucao(REGRAS.normalizar({
+          ...novo,
+          atributos: e.atributos && typeof e.atributos === 'object' ? e.atributos : novo.atributos,
+          pericias: e.pericias && typeof e.pericias === 'object' ? e.pericias : novo.pericias,
+          habilidades: Array.isArray(e.habilidades) ? e.habilidades : novo.habilidades,
+          treinoExtra: e.treinoExtra !== undefined ? e.treinoExtra : novo.treinoExtra,
+        }), f.base) : novo;
       }
 
       f.atualizadaEm = new Date().toISOString();
@@ -260,6 +330,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       const f = achar(mesaId, fichaId);
       if (!f || !mesmo(f.usuario, usuario)) return erro(404, 'Ficha não encontrada.');
       if (f.estado !== 'ativa') return erro(409, 'Só Fichas Ativas registram Morte.');
+      if (f.base) return erro(409, 'Salve ou cancele a subida de Nível antes de registrar a Morte.');
       const re = REGRAS.estadoReanimacao(f.dados);
       if (REGRAS.calcular(f.dados).pv !== 0 || !re.morreu) return erro(409, 'A Morte só pode ser registrada depois de 3 Falhas na Reanimação.');
       const copia = JSON.parse(JSON.stringify(f.dados));
@@ -485,6 +556,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       if (!mesmo(f.usuario, usuario)) return erro(403, 'Esta ficha não é sua.');
       if (f.estado !== 'ativa') return erro(409, 'Só fichas ativas podem ser desativadas.');
       if (doJogador(mesaId, usuario).some((x) => x.substitui === f.id)) return erro(409, 'Esta Ficha tem uma evolução em andamento. Exclua ou conclua a evolução antes.');
+      if (f.base) return erro(409, 'Esta Ficha está subindo de Nível. Salve ou cancele a subida antes de desativá-la.');
       // Rascunho não guarda Morte nem efeitos do Mestre: desativar apagaria penalidades e devolveria o Nível perdido.
       if (f.dados.jogo.morte) return erro(409, 'Esta Ficha tem Morte registrada. Reverta a Morte antes de desativá-la.');
       if ((f.dados.jogo.efeitosMestre || []).length) return erro(409, 'Esta Ficha tem efeitos aplicados pelo Mestre. Peça ao Mestre para removê-los antes de desativá-la.');

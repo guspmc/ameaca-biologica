@@ -178,6 +178,8 @@ select:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
 .atributo-linha label { flex: 1; margin: 6px 0; }
 .atributo-linha input { width: 70px; }
 .pericia-linha { padding: 8px 0; border-bottom: 1px solid var(--borda); }
+.pericia-linha.fora { opacity: 0.55; }
+.pericia-linha.fora .per-nome { text-decoration: line-through; }
 .pericia-linha .per-val, .linha-pericia .per-val { font-weight: 700; margin-left: 8px; color: var(--acento); }
 .grau-opcoes { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
 .grau-label { margin: 0; padding: 4px 10px; border: 1px solid var(--borda); border-radius: 999px; cursor: pointer; display: flex; align-items: center; gap: 4px; }

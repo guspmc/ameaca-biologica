@@ -468,3 +468,6 @@ Teste manual real (Chromium, Mestre + Jogador) feito pelo Claude: Painel abre se
 ## v0.17.1 (Mortes empilhadas e imagens locais)
 - Projeção das Fichas: `morte` agora é `{nivel1, definitiva, total}` (ou `null`); só fatos, nunca a foto `antes`. Cartão do personagem: "† Morte ×N" / "† Morte definitiva". "Reverter Morte" desfaz uma Morte por clique (a mais recente) e é a única forma de reverter a Morte definitiva.
 - Imagem de item e arquivo de mapa: só arquivo enviado à Mesa (link da Internet é descartado no servidor); documentos ainda aceitam link.
+
+## v0.17.2
+- "Reverter Morte" no resumo do personagem recupera todas as Mortes de uma vez (recuperação única). Subir de Nível não passa mais pelo Mestre: não há mais pedido de aprovação para evolução; o Painel só vê o Nível novo (SSE `ficha`) depois que o Jogador usa "Salvar Alterações".

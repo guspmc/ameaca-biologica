@@ -495,7 +495,9 @@ async function rotasFichas(req, res, url) {
         else if (acao === 'retirar') r = fichas.retirar(mesaId, usuario, fichaId);
         else if (acao === 'desativar') r = fichas.desativar(mesaId, usuario, fichaId);
         else if (acao === 'duplicar') r = fichas.copiar(mesaId, usuario, fichaId, false);
-        else if (acao === 'evoluir') r = fichas.copiar(mesaId, usuario, fichaId, true);
+        else if (acao === 'evoluir') r = fichas.subirNivel(mesaId, usuario, fichaId);
+        else if (acao === 'concluir-evolucao') r = fichas.concluirEvolucao(mesaId, usuario, fichaId);
+        else if (acao === 'cancelar-evolucao') r = fichas.cancelarEvolucao(mesaId, usuario, fichaId);
         else if (acao === 'morte') r = fichas.registrarMorte(mesaId, usuario, fichaId);
         else if (acao === 'reverter-morte') r = fichas.reverterMorte(mesaId, usuario, fichaId, (await lerCorpo(req)).modo);
       }

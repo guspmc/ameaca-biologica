@@ -63,6 +63,9 @@ const emEdicaoLivre = () => !!fichaAtual && (fichaAtual.estado === 'rascunho' ||
 const botaoFicha = (texto, classe, onclick) =>
   h('button', { type: 'button', class: 'botao pequeno ' + (classe || ''), onclick }, texto);
 
+// Perícias em ordem alfabética nas listas da Ficha (a ordem de LIVRO.PERICIAS é a do livro e não muda).
+const PERICIAS_ALFA = [...LIVRO.PERICIAS].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
 function barraIndicador(id, label, valor, max, classe) {
   return h('div', { class: 'indicador ' + (classe || '') },
     h('span', { class: 'ind-label' }, label),
@@ -229,7 +232,7 @@ function irParaSecao(id) {
 
 function painelRolagem(pericias) {
   const resultado = h('div', { id: 'resultado-rolagem', class: 'resultado-rolagem', hidden: true });
-  const linhas = LIVRO.PERICIAS.map((p) => {
+  const linhas = PERICIAS_ALFA.map((p) => {
     const val = pericias[p.id];
     return h('div', { class: 'linha-pericia' },
       h('span', { class: 'per-nome' }, p.nome),
@@ -301,7 +304,7 @@ function secaoIdentificacao(d) {
   }
 
   const isAmnesia = origem && !origem.pericias;
-  const periciaIds = LIVRO.PERICIAS.map((p) => ({ value: p.id, label: p.nome }));
+  const periciaIds = PERICIAS_ALFA.map((p) => ({ value: p.id, label: p.nome }));
 
   const campos = h('div', { class: 'campos-identificacao' },
     h('label', { for: 'fi-nome' }, 'Nome do personagem'),
@@ -356,8 +359,8 @@ function secaoIdentificacao(d) {
 
 /* ---------- Subir de Nível guiado ---------- */
 
-// Rascunho criado por "Subir de Nível": só o que o Nível concede pode mudar (Atributo, Perícias, Habilidade).
-const emEvolucao = () => !!(fichaAtual && fichaAtual.base && fichaAtual.estado === 'rascunho');
+// "Subir de Nível": a própria Ficha Ativa (ou, em dados antigos, um rascunho de evolução) tem `base`; só o que o Nível concede pode mudar.
+const emEvolucao = () => !!(fichaAtual && fichaAtual.base && (fichaAtual.estado === 'rascunho' || fichaAtual.estado === 'ativa'));
 const ganhosEvolucao = () => REGRAS.ganhosDoNivel(fichaAtual.dados.nivel);
 
 // Habilidade que a pessoa pode marcar agora na evolução (tipo do Nível, ramo com a anterior, vaga livre).
@@ -392,7 +395,7 @@ function cartaoEvolucao(d) {
     h('div', { class: 'evo-valores' },
       linha('PV máx.', antes.pvMax, depois.pvMax), linha('SA máx.', antes.saMax, depois.saMax),
       linha('BI máx.', antes.biMax, depois.biMax), linha('Defesa', antes.defesa, depois.defesa)),
-    h('p', { class: 'dica' }, 'O resto da Ficha fica travado até o Mestre aprovar. Os valores acima são recalculados sozinhos.'));
+    h('p', { class: 'dica' }, 'Só o que este Nível concede pode ser mudado; o resto fica travado. Os valores acima são recalculados sozinhos. Ao terminar, toque em "Salvar Alterações".'));
 }
 
 // Contador de Missões da Mesa: quantas já foram concluídas e quantas faltam para o próximo Nível (tabela do capítulo 6).
@@ -486,7 +489,9 @@ function secaoAtributos(d) {
     const val = pericias[p.id] ?? 0;
     const grau = graus[p.id] ?? 0;
     const livre = livres.has(p.id);
-    return h('div', { class: 'pericia-linha' },
+    // Rascunho/subida de Nível: a Perícia que a Classe não treina (e que ainda não tem Treinamento) aparece riscada e esmaecida.
+    const fora = (emEdicaoLivre() || emEvolucao()) && !!classeAtual && !permitidas.has(p.id) && !livre && p.id !== d.treinoExtra && grau === 0;
+    return h('div', { class: 'pericia-linha' + (fora ? ' fora' : ''), title: fora ? 'Fora da lista da sua Classe: não pode receber pontos.' : null },
       h('span', { class: 'per-nome' }, p.nome, livre ? h('span', { class: 'etiqueta' }, 'Gratuita') : null),
       h('span', { class: 'per-val' }, (val >= 0 ? '+' : '') + val),
       h('div', { class: 'grau-opcoes', role: 'group', 'aria-label': 'Grau de ' + p.nome },
@@ -506,7 +511,7 @@ function secaoAtributos(d) {
   // não volta a ser escolhido: Ficha Ativa mostra 0/0; na evolução só conta o ponto ganho no Nível (0/1 nos Níveis 4 e 8).
   let pontosTotal = calc ? calc.pontosPericia.total : 0;
   let pontosGastos = calc ? calc.pontosPericia.gastos : 0;
-  if (fichaAtual.estado === 'ativa') { pontosTotal = 0; pontosGastos = 0; }
+  if (fichaAtual.estado === 'ativa' && !emEvolucao()) { pontosTotal = 0; pontosGastos = 0; }
   else if (emEvolucao() && calc) {
     const antes = REGRAS.calcular(REGRAS.normalizar({ ...d, ...JSON.parse(JSON.stringify(fichaAtual.base)) }));
     pontosTotal = ganhosEvolucao().pontoPericia ? 1 : 0;
@@ -560,7 +565,7 @@ function secaoAtributos(d) {
   const tiersVisiveis = LIVRO.TIERS.filter((t) => vagas[t.id] > 0 || doTier(t.id).length > 0);
   // Depois da aprovação só aparecem as Habilidades já escolhidas; a lista completa só na criação ou quando o Nível concede uma.
   const g = emEvolucao() ? ganhosEvolucao() : null;
-  const mostrarEscolha = emEdicaoLivre() && (!emEvolucao() || !!g.habilidade);
+  const mostrarEscolha = (emEdicaoLivre() || emEvolucao()) && (!emEvolucao() || !!g.habilidade);
   const nomeTier = Object.fromEntries(LIVRO.TIERS.map((t) => [t.id, t.nome]));
   const blocoHabilidades = !classe
     ? h('p', { class: 'dica' }, 'Escolha uma Classe para ver as Habilidades disponíveis.')
@@ -599,7 +604,8 @@ function secaoAtributos(d) {
       ...LIVRO.ATRIBUTOS.map(atributoEl))), abertoAtr),
 
     recolher('pericias', `Perícias (${pontosGastos}/${pontosTotal} pontos)`, travarAtiva(h('div', {},
-      ...LIVRO.PERICIAS.map(periciaEl))), abertoPer),
+      (emEdicaoLivre() || emEvolucao()) && classeAtual ? h('p', { class: 'dica' }, 'Perícias riscadas ficam fora da lista da sua Classe e não podem receber pontos.') : null,
+      ...PERICIAS_ALFA.map(periciaEl))), abertoPer),
 
     // Rolador logo abaixo das Perícias (só no Modo Automático)
     modoAuto() && calc ? recolher('rolador', 'Rolador de Perícias', painelRolagem(calc.pericias), false) : null,
@@ -752,7 +758,8 @@ async function salvarFichaAgora() {
   if (!fichaAtual || (!estado.mesaId && !fichasOffline)) return;
   const dd = fichaAtual.dados;
   const corpo = fichaAtual.estado === 'ativa'
-    ? { jogo: dd.jogo, itens: dd.itens, municoes: dd.municoes, kendo: dd.kendo, moedas: dd.moedas, anotacoes: dd.anotacoes, receitas: dd.receitas, invBase: fichaAtual.invBase }
+    ? { jogo: dd.jogo, itens: dd.itens, municoes: dd.municoes, kendo: dd.kendo, moedas: dd.moedas, anotacoes: dd.anotacoes, receitas: dd.receitas, invBase: fichaAtual.invBase,
+        ...(emEvolucao() ? { atributos: dd.atributos, pericias: dd.pericias, habilidades: dd.habilidades, treinoExtra: dd.treinoExtra } : {}) }
     : fichaAtual.dados;
   try {
     const id = fichaAtual.id;
@@ -789,7 +796,7 @@ function travar(el) {
   return el;
 }
 function travarAtiva(el) {
-  if (fichaAtual.estado === 'ativa') el.setAttribute('inert', '');
+  if (fichaAtual.estado === 'ativa' && !emEvolucao()) el.setAttribute('inert', '');
   return el;
 }
 // Na evolução, Combate e Inventário só são consultados: o jogo continua na Ficha Ativa de origem.
@@ -819,10 +826,12 @@ let naListaDeFichas = false;
 
 // Valida a Ficha aberta (rascunho): erros, pendências. Evolução e Ficha Offline não exigem o equipamento inicial.
 function validarAtual() {
-  return REGRAS.validar(fichaAtual.dados, {
+  const v = REGRAS.validar(fichaAtual.dados, {
     limiteNivel: fichasOffline ? REGRAS.LIMITES.nivelMax : estado.mesaAtual && estado.mesaAtual.limiteNivel,
     semEquipamentoInicial: fichasOffline || emEvolucao(),
   });
+  if (emEvolucao()) v.erros.push(...REGRAS.validarEvolucao(fichaAtual.dados, fichaAtual.base));
+  return v;
 }
 
 function elementosDeAviso(v) {
@@ -837,10 +846,10 @@ function elementosDeAviso(v) {
 function atualizarAvisos() {
   const alvo = $('avisos-ficha');
   if (!alvo || !fichaAtual) return;
-  if (!emEdicaoLivre()) { alvo.replaceChildren(); return; }
+  if (!emEdicaoLivre() && !emEvolucao()) { alvo.replaceChildren(); return; }
   const v = validarAtual();
   alvo.replaceChildren(...elementosDeAviso(v));
-  const botao = $('btn-enviar');
+  const botao = $('btn-enviar') || $('btn-salvar-evolucao');
   if (botao) {
     const pronto = v.erros.length === 0 && v.pendencias.length === 0;
     botao.disabled = !pronto;
@@ -855,8 +864,9 @@ function renderizarEditor() {
   const d = fichaAtual.dados;
   calc = REGRAS.calcular(d);
 
-  const v = emEdicaoLivre() ? validarAtual() : { erros: [], pendencias: [] };
+  const v = emEdicaoLivre() || emEvolucao() ? validarAtual() : { erros: [], pendencias: [] };
   const podeEnviar = fichaAtual.estado === 'rascunho' && v.erros.length === 0 && v.pendencias.length === 0;
+  const prontoSubida = v.erros.length === 0 && v.pendencias.length === 0;
 
   const botoesEstado = [];
   if (fichaAtual.estado === 'rascunho') {
@@ -868,10 +878,19 @@ function renderizarEditor() {
   if (fichaAtual.estado === 'ativa') {
     const teto = Math.min(estado.mesaAtual ? estado.mesaAtual.limiteNivel : 1, REGRAS.LIMITES.nivelMax);
     const liberado = estado.mesaAtual && estado.mesaAtual.nivelLiberado != null ? estado.mesaAtual.nivelLiberado : 1;
-    if (d.nivel < teto && d.nivel < liberado) botoesEstado.push(botaoFicha(`Subir para o Nível ${d.nivel + 1}`, 'primario', evoluirFicha));
-    botoesEstado.push(botaoFicha('Desativar', 'perigo', desativarFicha));
+    if (emEvolucao()) {
+      // Subindo de Nível: só concluir ou desistir.
+      botoesEstado.push(h('button', { type: 'button', id: 'btn-salvar-evolucao', class: 'botao pequeno' + (prontoSubida ? ' primario' : ''), disabled: !prontoSubida, onclick: concluirSubida }, 'Salvar Alterações'),
+        h('button', { type: 'button', id: 'btn-cancelar-evolucao', class: 'botao pequeno', onclick: cancelarSubida }, 'Cancelar subida'));
+    } else {
+      if (d.jogo.morte) {
+        // Quem morreu não sobe de Nível: recupera o que tinha antes (Ficha Auto reverte sozinha no Descanso Completo).
+        if (!modoAuto() && !d.jogo.morte.definitiva) botoesEstado.push(h('button', { type: 'button', id: 'btn-reverter-morte-topo', class: 'botao pequeno primario', onclick: () => reverterMorteFicha('manual') }, 'Reverter Morte'));
+      } else if (d.nivel < teto && d.nivel < liberado) botoesEstado.push(h('button', { type: 'button', id: 'btn-subir-nivel', class: 'botao pequeno primario', onclick: evoluirFicha }, `Subir para o Nível ${d.nivel + 1}`));
+      botoesEstado.push(botaoFicha('Desativar', 'perigo', desativarFicha));
+    }
   }
-  if (fichaAtual.estado !== 'pendente') botoesEstado.push(botaoFicha('Duplicar', '', duplicarFicha));
+  if (fichaAtual.estado !== 'pendente' && !emEvolucao()) botoesEstado.push(botaoFicha('Duplicar', '', duplicarFicha));
   botoesEstado.push(botaoFicha('Exportar arquivo', '', exportarFicha));
   if (fichaAtual.estado === 'ativa') botoesEstado.push(botaoFicha('Exportar PDF', '', exportarPDF));
   if (fichaAtual.estado !== 'ativa') {
@@ -887,7 +906,7 @@ function renderizarEditor() {
     h('button', { type: 'button', id: 'modo-auto', class: 'botao pequeno' + (modoAuto() ? ' ativo' : ''), 'aria-pressed': String(modoAuto()),
       title: 'Auto: a Ficha rola os dados e mostra o resultado.', onclick: () => definirModoRolagem('automatico') }, 'Auto'));
 
-  const subiu = fichaAtual.estado === 'ativa' && estado.mesaAtual && d.nivel < Math.min(estado.mesaAtual.limiteNivel, REGRAS.LIMITES.nivelMax)
+  const subiu = fichaAtual.estado === 'ativa' && !d.jogo.morte && !emEvolucao() && estado.mesaAtual && d.nivel < Math.min(estado.mesaAtual.limiteNivel, REGRAS.LIMITES.nivelMax)
     && !(d.nivel < (estado.mesaAtual.nivelLiberado != null ? estado.mesaAtual.nivelLiberado : 1));
 
   raiz.replaceChildren(
@@ -946,7 +965,7 @@ function painelResumo(d) {
     const e = $('res-pvtemp'); if (e) e.textContent = String(j.pvTemp);
     agendarSalvarJogo();
   };
-  const treinadas = LIVRO.PERICIAS.filter((p) => (calc.graus[p.id] || 0) > 0);
+  const treinadas = PERICIAS_ALFA.filter((p) => (calc.graus[p.id] || 0) > 0);
   return h('div', { id: 'resumo-ficha', class: 'secao resumo-ficha' },
     h('h3', {}, 'Resumo'),
     h('div', { class: 'resumo-grade' },
@@ -1079,15 +1098,37 @@ async function duplicarFicha() {
   }
 }
 
-// Subir de Nível: cria um rascunho com +1 Nível; quando o Mestre aprova, ele substitui a Ficha Ativa de origem.
+// Subir de Nível: a própria Ficha libera só os campos que o Nível concede (sem rascunho e sem aprovação do Mestre).
 async function evoluirFicha() {
-  const novo = fichaAtual.dados.nivel + 1;
-  if (!confirm(`Subir para o Nível ${novo}? Será criado um rascunho com os mesmos dados. A Ficha atual continua Ativa até o Mestre aprovar a nova.`)) return;
   try {
     await gravarPendencias();
-    const r = await apiFichas('/fichas/' + encodeURIComponent(fichaAtual.id) + '/evoluir', 'POST', {});
-    await carregarFichas();
-    await abrirEditorFicha(r.id);
+    const id = fichaAtual.id;
+    await apiFichas('/fichas/' + encodeURIComponent(id) + '/evoluir', 'POST', {});
+    await abrirEditorFicha(id);
+  } catch (e) {
+    mensagem($('aviso-mesa'), e.message, 'erro');
+  }
+}
+
+// "Salvar Alterações": o servidor confere as regras do Nível; PV e SA voltam ao máximo e os campos voltam a ficar fixos.
+async function concluirSubida() {
+  try {
+    await gravarPendencias();
+    const id = fichaAtual.id;
+    await apiFichas('/fichas/' + encodeURIComponent(id) + '/concluir-evolucao', 'POST', {});
+    await abrirEditorFicha(id);
+  } catch (e) {
+    mensagem($('aviso-mesa'), e.message, 'erro');
+    window.scrollTo(0, 0);
+  }
+}
+
+async function cancelarSubida() {
+  try {
+    clearTimeout(timerSalvarJogo);
+    const id = fichaAtual.id;
+    await apiFichas('/fichas/' + encodeURIComponent(id) + '/cancelar-evolucao', 'POST', {});
+    await abrirEditorFicha(id);
   } catch (e) {
     mensagem($('aviso-mesa'), e.message, 'erro');
   }

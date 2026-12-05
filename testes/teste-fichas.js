@@ -248,44 +248,52 @@ function req(metodo, caminho, corpo, token) {
     await req('PUT', `/api/mesas/${mesa3}/fichas/${idImp}`, { jogo: { pv: 3, sa: 1, bi: 2, condicoes: ['cego'] }, moedas: 2, anotacoes: 'jogando', receitas: ['esteroide', 'nao-existe', 'verde-azul'] }, tokAna);
     const fReceitas = await lerFicha(mesa3, idImp);
     confere('Ficha Ativa salva Receitas conhecidas (ids inválidos caem)', JSON.stringify(fReceitas.dados.receitas) === '["esteroide","verde-azul"]', JSON.stringify(fReceitas.dados.receitas));
+    // Subir de Nível (v0.17.2): a própria Ficha Ativa entra em modo de evolução, sem rascunho e sem aprovação do Mestre.
     const rEvo = await req('POST', `/api/mesas/${mesa3}/fichas/${idImp}/evoluir`, {}, tokAna);
-    confere('Evoluir Ficha Ativa: novo rascunho (201)', rEvo.status === 201);
-    const idEvo = rEvo.corpo.id;
+    confere('Subir de Nível: a mesma Ficha entra em evolução (200)', rEvo.status === 200);
+    const idEvo = idImp;
     const fEvo = await lerFicha(mesa3, idEvo);
-    confere('Evolução: rascunho de Nível 2, marcado como evolução, mesmo personagem', fEvo.estado === 'rascunho' && fEvo.dados.nivel === 2 && fEvo.evolucao === true && fEvo.dados.nome === 'Claire');
-    confere('Evolução guarda a foto do Nível anterior', fEvo.base && fEvo.base.nivel === 1 && fEvo.base.classe === 'agente');
-    confere('Ficha de origem continua Ativa enquanto isso', (await lerFicha(mesa3, idImp)).estado === 'ativa');
+    confere('Evolução: mesma Ficha, Ativa, Nível 2, com a foto do Nível anterior', fEvo.estado === 'ativa' && fEvo.dados.nivel === 2 && fEvo.dados.nome === 'Claire' && fEvo.base && fEvo.base.nivel === 1 && fEvo.base.classe === 'agente');
     const rEvo2 = await req('POST', `/api/mesas/${mesa3}/fichas/${idImp}/evoluir`, {}, tokAna);
-    confere('Evolução repetida enquanto há uma em andamento (409)', rEvo2.status === 409);
+    confere('Subir de novo enquanto já está subindo (409)', rEvo2.status === 409);
     const rDesativarEvo = await req('POST', `/api/mesas/${mesa3}/fichas/${idImp}/desativar`, {}, tokAna);
-    confere('Não desativar a Ficha de origem durante a evolução (409)', rDesativarEvo.status === 409);
+    confere('Não desativar durante a subida (409)', rDesativarEvo.status === 409);
+    const rDupEvo = await req('POST', `/api/mesas/${mesa3}/fichas/${idImp}/duplicar`, {}, tokAna);
+    confere('Não duplicar durante a subida (409)', rDupEvo.status === 409);
 
-    // Nível 2 pede uma Habilidade Básica nova: sem ela, a solicitação é recusada com os motivos.
-    const rSolEvo = await req('POST', `/api/mesas/${mesa3}/fichas/${idEvo}/solicitar`, {}, tokAna);
-    confere('Evolução incompleta é recusada com o motivo (422)', rSolEvo.status === 422 && /Habilidade/.test(rSolEvo.corpo.erro), rSolEvo.corpo.erro);
+    // Nível 2 pede uma Habilidade Básica nova: sem ela, concluir é recusado com os motivos.
+    const rSolEvo = await req('POST', `/api/mesas/${mesa3}/fichas/${idEvo}/concluir-evolucao`, {}, tokAna);
+    confere('Concluir incompleto é recusado com o motivo (422)', rSolEvo.status === 422 && /Habilidade/.test(rSolEvo.corpo.erro), rSolEvo.corpo.erro);
 
     // Tentativas de mexer no que o Nível não concede: o servidor ignora ou recusa.
-    await req('PUT', `/api/mesas/${mesa3}/fichas/${idEvo}`, { ...fEvo.dados, nome: 'Outra', classe: 'operador', origem: 'militar', nivel: 9, moedas: 99, itens: [{ nome: 'x' }], habilidades: ['rolamento', 'anatomia-de-combate'] }, tokAna);
+    await req('PUT', `/api/mesas/${mesa3}/fichas/${idEvo}`, { nome: 'Outra', classe: 'operador', origem: 'militar', nivel: 9, habilidades: ['rolamento', 'anatomia-de-combate'] }, tokAna);
     const dTrava = (await lerFicha(mesa3, idEvo)).dados;
-    confere('Evolução: Identificação, Nível, itens e moedas não mudam pelo editor', dTrava.nome === 'Claire' && dTrava.classe === 'agente' && dTrava.origem === fEvo.dados.origem && dTrava.nivel === 2 && dTrava.moedas !== 99 && dTrava.itens.length === fEvo.dados.itens.length);
-    await req('PUT', `/api/mesas/${mesa3}/fichas/${idEvo}`, { ...fEvo.dados, atributos: { ...fEvo.dados.atributos, FOR: fEvo.dados.atributos.FOR + 1 }, habilidades: ['rolamento', 'anatomia-de-combate'] }, tokAna);
-    const rSolAtr = await req('POST', `/api/mesas/${mesa3}/fichas/${idEvo}/solicitar`, {}, tokAna);
-    confere('Evolução do Nível 2 não concede Atributo (422)', rSolAtr.status === 422 && /Atributo/.test(rSolAtr.corpo.erro), rSolAtr.corpo.erro);
-    await req('PUT', `/api/mesas/${mesa3}/fichas/${idEvo}`, { ...fEvo.dados, habilidades: ['anatomia-de-combate'] }, tokAna);
-    const rSolTroca = await req('POST', `/api/mesas/${mesa3}/fichas/${idEvo}/solicitar`, {}, tokAna);
+    confere('Evolução: Identificação, Classe e Nível não mudam pelo editor', dTrava.nome === 'Claire' && dTrava.classe === 'agente' && dTrava.origem === fEvo.dados.origem && dTrava.nivel === 2);
+    await req('PUT', `/api/mesas/${mesa3}/fichas/${idEvo}`, { atributos: { ...fEvo.dados.atributos, FOR: fEvo.dados.atributos.FOR + 1 }, habilidades: ['rolamento', 'anatomia-de-combate'] }, tokAna);
+    const rSolAtr = await req('POST', `/api/mesas/${mesa3}/fichas/${idEvo}/concluir-evolucao`, {}, tokAna);
+    confere('Nível 2 não concede Atributo (422)', rSolAtr.status === 422 && /Atributo/.test(rSolAtr.corpo.erro), rSolAtr.corpo.erro);
+    await req('PUT', `/api/mesas/${mesa3}/fichas/${idEvo}`, { atributos: fEvo.dados.atributos, habilidades: ['anatomia-de-combate'] }, tokAna);
+    const rSolTroca = await req('POST', `/api/mesas/${mesa3}/fichas/${idEvo}/concluir-evolucao`, {}, tokAna);
     confere('Habilidade já escolhida não pode ser trocada (422)', rSolTroca.status === 422, rSolTroca.corpo.erro);
 
-    await req('PUT', `/api/mesas/${mesa3}/fichas/${idEvo}`, { ...fEvo.dados, habilidades: ['rolamento', 'anatomia-de-combate'] }, tokAna);
-    const rSolEvo2 = await req('POST', `/api/mesas/${mesa3}/fichas/${idEvo}/solicitar`, {}, tokAna);
-    confere('Evolução completa é enviada (200)', rSolEvo2.status === 200, rSolEvo2.corpo.erro);
-    const lista = (await req('GET', `/api/mesas/${mesa3}/solicitacoes-fichas`, null, tokMestre)).corpo.solicitacoes;
-    confere('Mestre vê a evolução marcada, sem o conteúdo', lista.length === 1 && lista[0].evolucao === true && !lista[0].dados);
-    await req('POST', `/api/mesas/${mesa3}/solicitacoes-fichas/${idEvo}/aprovar`, {}, tokMestre);
-    const depois = (await req('GET', `/api/mesas/${mesa3}/fichas`, null, tokAna)).corpo.fichas;
-    confere('Evolução aprovada: a Ficha antiga some e fica só a de Nível 2 Ativa', depois.length === 1 && depois[0].id === idEvo && depois[0].estado === 'ativa' && depois[0].dados.nivel === 2);
+    // Desistir: volta ao Nível 1 e às Habilidades de antes.
+    const rCancel = await req('POST', `/api/mesas/${mesa3}/fichas/${idEvo}/cancelar-evolucao`, {}, tokAna);
+    const dCancel = await lerFicha(mesa3, idEvo);
+    confere('Cancelar a subida devolve Nível 1, Habilidades e tira a foto', rCancel.status === 200 && dCancel.dados.nivel === 1 && JSON.stringify(dCancel.dados.habilidades) === JSON.stringify(fEvo.base.habilidades) && !dCancel.base, JSON.stringify([dCancel.dados.nivel, dCancel.dados.habilidades]));
+    confere('Concluir sem estar subindo (409)', (await req('POST', `/api/mesas/${mesa3}/fichas/${idEvo}/concluir-evolucao`, {}, tokAna)).status === 409);
+
+    // Subir de novo e concluir direito.
+    await req('POST', `/api/mesas/${mesa3}/fichas/${idEvo}/evoluir`, {}, tokAna);
+    await req('PUT', `/api/mesas/${mesa3}/fichas/${idEvo}`, { atributos: fEvo.dados.atributos, habilidades: ['rolamento', 'anatomia-de-combate'], jogo: { pv: 3, sa: 1, bi: 2, condicoes: ['cego'] } }, tokAna);
+    const rSolEvo2 = await req('POST', `/api/mesas/${mesa3}/fichas/${idEvo}/concluir-evolucao`, {}, tokAna);
+    confere('Salvar Alterações com tudo certo (200), sem aprovação do Mestre', rSolEvo2.status === 200, rSolEvo2.corpo.erro);
+    confere('Mestre não tem fila de aprovação para isso', (await req('GET', `/api/mesas/${mesa3}/solicitacoes-fichas`, null, tokMestre)).corpo.solicitacoes.length === 0);
+    const depois = (await req('GET', `/api/mesas/${mesa3}/fichas`, null, tokAna)).corpo.fichas.filter((x) => x.id === idEvo);
+    confere('Depois de salvar: mesma Ficha Ativa de Nível 2, sem foto', depois.length === 1 && depois[0].estado === 'ativa' && depois[0].dados.nivel === 2 && !(await lerFicha(mesa3, idEvo)).base);
     const dNova = depois[0].dados;
-    confere('Evolução aprovada: moedas, anotações e condições vêm do jogo; PV e SA voltam ao máximo; BI mantida',
+    confere('Moedas, anotações, Receitas e condições seguem; PV e SA voltam ao máximo; BI mantida',
       dNova.moedas === 2 && dNova.anotacoes === 'jogando' && dNova.receitas.length === 2 && dNova.jogo.condicoes.includes('cego') && dNova.jogo.pv === null && dNova.jogo.sa === null && dNova.jogo.bi === 2, JSON.stringify(dNova.jogo));
+    confere('Histórico do Nível 2 guardado (para reverter Morte)', dNova.historico && dNova.historico[2] && dNova.historico[2].habilidade === 'anatomia-de-combate', JSON.stringify(dNova.historico));
     const rLiberarItens = await req('POST', `/api/mesas/${mesa3}/configurar`, { itensLiberados: ['lemi', 'nao-existe', 'erva-verde'] }, tokMestre);
     const mesaItens = (await req('GET', `/api/mesas/${mesa3}`, null, tokAna)).corpo.mesa;
     confere('Mestre libera itens do catálogo (ids inválidos são descartados) e o Jogador vê a lista', rLiberarItens.status === 200 && JSON.stringify(mesaItens.itensLiberados) === JSON.stringify(['lemi', 'erva-verde']), JSON.stringify(mesaItens.itensLiberados));
