@@ -105,7 +105,7 @@ textarea { width: 100%; padding: 12px 14px; font: inherit; color: var(--texto); 
   #app:has(.editor-ficha), #app:has(#tela-lab:not([hidden])) { max-width: 1120px; }
   .barra-superior, .barra-inferior { padding-left: calc(50% - 560px); padding-right: calc(50% - 560px); }
   .ficha-colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
-  .editor-ficha { padding-top: calc(env(safe-area-inset-top, 0px) + 76px); }
+  .editor-ficha { padding-top: calc(env(safe-area-inset-top, 0px) + 100px); }
   .barra-inferior { display: none; } /* os atalhos servem ao celular; no PC as duas colunas já cabem */
 
   /* Laboratório em duas colunas (as colunas se equilibram sozinhas) */

@@ -348,6 +348,7 @@ function painelDoMestre(m) {
 
   if (typeof cartaoProgressaoMestre === 'function') partes.push(cartaoProgressaoMestre(m), cartaoItensMestre(m));
   if (typeof cartaoBauMestre === 'function') partes.push(cartaoBauMestre(m));
+  if (typeof cartaoPerseguidorMestre === 'function') { partes.push(cartaoPerseguidorMestre()); pgAtualizarBarra(); } // v0.19
   if (typeof cartaoBackupMesa === 'function') partes.push(cartaoBackupMesa());
   if (typeof cartaoLimpezaMesa === 'function') partes.push(cartaoLimpezaMesa());
 

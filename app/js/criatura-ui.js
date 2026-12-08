@@ -193,7 +193,8 @@ function miniFichaCriatura(p) {
         botoes.push(crBotao('Rolar ' + expr, `Rolar ${expr}`, k, saida, () => `${a.nome} · ${expr}: ${crTextoDados(REGRAS.rolarExpressao(expr))}`));
       }
     }
-    linha.append(topo, a.resto ? h('p', { class: 'cr-texto' }, a.resto) : null, botoes.length ? h('div', { class: 'cr-botoes' }, ...botoes) : null, saida);
+    // Atenção: append(null) escreve o texto "null"; por isso só entram os elementos que existem.
+    linha.append(...[topo, a.resto ? h('p', { class: 'cr-texto' }, a.resto) : null, botoes.length ? h('div', { class: 'cr-botoes' }, ...botoes) : null, saida].filter(Boolean));
     ficha.append(linha);
   });
 

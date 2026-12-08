@@ -106,6 +106,7 @@ function atualizarBarraSuperior() {
     if (rot) rot.textContent = fase.colapso ? 'BI · Colapso' : `BI · Fase ${fase.fase}`;
     biEl.closest && biEl.closest('.indicador') && biEl.closest('.indicador').classList.toggle('colapso', fase.colapso);
   }
+  atualizarBarraBI(); // faixa de Bio-Infecção (perseguidor-ui.js)
 
   // Painel de resumo (mesmos valores, em texto)
   const texto = (id, t) => { const e = $(id); if (e) e.textContent = t; };
@@ -951,6 +952,7 @@ function renderizarEditor() {
   raiz.replaceChildren(
     // Barra superior (PV/SA/BI).
     criarBarraSuperior(),
+    criarBarraBI(), // v0.19: faixa de Bio-Infecção logo abaixo (perseguidor-ui.js)
 
     h('div', { class: 'editor-ficha' + (bloqueado ? ' bloqueado' : '') },
       h('div', { class: 'editor-topo' },

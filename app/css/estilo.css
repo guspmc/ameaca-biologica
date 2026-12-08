@@ -168,10 +168,10 @@ select:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
 .indicador.vulneravel { border-color: var(--aviso); }
 .indicador.desacordado, .indicador.colapso { border-color: var(--erro); color: var(--erro); }
 .ajuste { width: 26px; height: 32px; padding: 0; flex-shrink: 0; font: inherit; font-weight: 700; color: var(--texto); background: var(--painel-2); border: 1px solid var(--borda); border-radius: 8px; cursor: pointer; }
-.editor-ficha { padding: calc(env(safe-area-inset-top, 0px) + 66px) 0 72px; }
+.editor-ficha { padding: calc(env(safe-area-inset-top, 0px) + 90px) 0 72px; } /* +24px: faixa de Bio-Infecção (v0.19) */
 .editor-ficha.bloqueado .secao { opacity: 0.55; pointer-events: none; }
 .editor-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.secao { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); padding: 14px; margin: 12px 0; scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 70px); }
+.secao { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); padding: 14px; margin: 12px 0; scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 94px); }
 .secao h3 { margin: 14px 0 6px; font-size: 0.95rem; color: var(--acento); }
 .secao h3:first-child { margin-top: 0; }
 .atributo-linha { display: flex; align-items: center; gap: 10px; }
@@ -546,3 +546,25 @@ button.cr-teste:hover, button.cr-teste:focus-visible { border-color: var(--acent
 .lado-a-lado .campo-celula input, .lado-a-lado .campo-celula select { width: 100%; box-sizing: border-box; }
 .convite-grade { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: center; justify-items: start; }
 @media (min-width: 520px) { .convite-grade { grid-template-columns: minmax(0, 1fr) auto; } }
+
+/* ---------- v0.19: barras de contagem (Bio-Infecção na Ficha, Perseguição no Painel) ---------- */
+.barra-contagem { position: relative; overflow: hidden; box-sizing: border-box; height: 22px; background: var(--painel-2); border: 1px solid var(--borda); border-radius: 3px;
+  font-family: var(--mono, ui-monospace, "Courier New", monospace); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+.barra-contagem[hidden] { display: none; }
+.bc-fundo { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: transparent; transition: width .25s, background-color .25s; }
+.bc-texto { position: relative; display: block; text-align: center; line-height: 20px; font-weight: 700; color: #fff3e2; text-shadow: 0 0 3px #000, 0 0 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; }
+.barra-contagem[data-cor="vazia"] .bc-texto { color: var(--suave); text-shadow: none; }
+.barra-contagem[data-cor="verde"] .bc-fundo { background: #2f7d3a; }
+.barra-contagem[data-cor="amarela"] .bc-fundo { background: #a98a1c; }
+.barra-contagem[data-cor="laranja"] .bc-fundo { background: #c0611b; }
+.barra-contagem[data-cor="vermelha"] .bc-fundo { background: #b3261e; }
+.barra-bi { position: fixed; z-index: 39; left: 8px; right: 8px; top: var(--altura-barra-sup, calc(env(safe-area-inset-top, 0px) + 66px)); }
+.barra-perseguicao { position: fixed; z-index: 40; left: 0; right: 0; bottom: 48px; display: flex; align-items: stretch; gap: 4px; padding: 3px 8px; background: var(--painel); border-top: 1px solid var(--borda); }
+.barra-perseguicao .barra-contagem { flex: 1 1 auto; min-width: 0; }
+.bc-botao { flex: 0 0 auto; min-width: 42px; height: 22px; padding: 0 8px; font: inherit; font-size: .78rem; font-weight: 700; color: var(--texto); background: var(--painel-2); border: 1px solid var(--borda); border-radius: 3px; cursor: pointer; }
+.bc-botao:disabled { opacity: .4; cursor: default; }
+.painel-mestre.com-barra-perseguicao { padding-bottom: 116px; }
+.pg-marcadores { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
+.pg-titulo { margin: 10px 0 4px; }
+@media (min-width: 700px) { .barra-bi { left: calc(50% - 272px); right: calc(50% - 272px); } }
+@media (min-width: 980px) { .barra-bi { left: calc(50% - 552px); right: calc(50% - 552px); } }

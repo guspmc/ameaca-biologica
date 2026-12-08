@@ -12,6 +12,7 @@ const SECOES_PAINEL = [
   { chave: 'fichas', titulo: 'Fichas de Personagem', curto: 'Fichas' },
   { chave: 'nivel', titulo: 'Progressão de Nível', curto: 'Nível' },
   { chave: 'bau', titulo: 'Baú Compartilhado', curto: 'Baú' },
+  { chave: 'perseguidor', titulo: 'Perseguidor', curto: 'Perseguidor' },
   { chave: 'combate', titulo: 'Combate e iniciativa', curto: 'Combate' },
   { chave: 'itens', titulo: 'Itens liberados para o Inventário', curto: 'Itens' },
   { chave: 'conteudo', titulo: 'Painel de conteúdo', curto: 'Conteúdo' },
@@ -27,6 +28,7 @@ function guardarSecoesAbertas() { try { localStorage.setItem(CHAVE_SECOES_ABERTA
 // Descobre a que seção um elemento solto pertence.
 function chaveDoCartaoPainel(el) {
   if (el.id === 'cartao-bau-mestre') return 'bau';
+  if (el.id === 'cartao-perseguidor-mestre') return 'perseguidor';
   if (el.id === 'cartao-backup-mesa') return 'backup';
   if (el.id === 'cartao-limpeza-mesa') return 'limpeza';
   if (el.id === 'bloco-combate-mestre') return 'combate';
@@ -66,7 +68,11 @@ function organizarPainelMestre() {
   const raiz = $('conteudo-mesa');
   const eMestre = estado.tela === 'mesa' && estado.mesaAtual?.papel === 'mestre';
   if (!raiz) return;
-  if (!eMestre) { $('painel-barra-inferior')?.remove(); raiz.classList.remove('painel-mestre'); return; }
+  if (!eMestre) {
+    $('painel-barra-inferior')?.remove(); raiz.classList.remove('painel-mestre', 'com-barra-perseguicao');
+    $('barra-perseguicao')?.remove(); // a barra de Perseguição é só do Mestre
+    return;
+  }
   organizandoPainel = true;
   observadorPainel?.disconnect();
   try {
@@ -134,6 +140,7 @@ function montarBarraInferiorPainel() {
     }));
   }
   atualizarAtalhoPainel();
+  if (typeof pgPosicionarBarra === 'function') pgPosicionarBarra(); // a barra de Perseguição fica logo acima desta
 }
 function abrirSecaoPainel(chave) {
   const det = $('conteudo-mesa')?.querySelector(':scope > details[data-painel="' + chave + '"]');
