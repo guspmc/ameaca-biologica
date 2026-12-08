@@ -14,6 +14,7 @@ let bauMenuEnviar = false;    // menu "+" (enviar do Inventário) aberto
 let bauMensagem = '';         // aviso dentro do popup
 let bauOcupado = false;
 const bauQuantidades = {};    // munição/Moedas: quanto enviar (chave do menu)
+let bauQtdRetirar = null;     // munição/Moedas: quanto retirar da pilha selecionada
 
 const bauHora = (iso) => { try { return new Date(iso).toLocaleTimeString('pt-BR'); } catch { return ''; } };
 
@@ -137,14 +138,29 @@ function desenharBau() {
     const u = bauDados.ultima;
     corpo.push(h('p', { class: 'dica', id: 'bau-ultima' }, u ? `Última alteração ${bauHora(u.quando)}: ${u.texto}` : 'O Baú ainda não foi usado.'));
     const blocos = bauDados.itens.map((i) => h('button', { type: 'button', class: 'bloco' + (bauSelecionado === i.id ? ' selecionado' : ''), 'data-id': i.id,
-      title: i.nome, onclick: () => { bauSelecionado = bauSelecionado === i.id ? null : i.id; desenharBau(); } },
+      title: i.nome, onclick: () => { bauSelecionado = bauSelecionado === i.id ? null : i.id; bauQtdRetirar = null; desenharBau(); } },
       h('span', { class: 'bloco-nome' }, i.nome), h('span', { class: 'bloco-esp' }, `${i.espacos} Esp.`)));
     blocos.push(h('button', { type: 'button', id: 'bau-mais', class: 'bloco bloco-vazio', 'aria-label': 'Enviar ao Baú', onclick: () => { bauMenuEnviar = true; desenharBau(); } }, '+'));
     corpo.push(h('div', { class: 'grade-espacos' }, ...blocos));
     const sel = bauDados.itens.find((i) => i.id === bauSelecionado);
     if (sel) {
-      corpo.push(h('div', { class: 'bau-acao' }, h('strong', {}, sel.nome),
-        h('button', { type: 'button', id: 'bau-retirar', class: 'botao pequeno primario', disabled: bauOcupado, onclick: () => bauFazer('retirar', { entradaId: sel.id }) }, 'Retirar')));
+      const pilhaSel = sel.tipo !== 'item' && sel.qtd > 1;
+      if (!pilhaSel) bauQtdRetirar = null;
+      else if (!(bauQtdRetirar >= 1 && bauQtdRetirar <= sel.qtd)) bauQtdRetirar = sel.qtd;
+      const mudarQtd = (v) => { bauQtdRetirar = Math.max(1, Math.min(sel.qtd, Math.trunc(Number(v)) || 1)); desenharBau(); };
+      corpo.push(h('div', { class: 'bau-acao', id: 'bau-acao' }, h('strong', {}, sel.nome),
+        h('button', { type: 'button', id: 'bau-retirar', class: 'botao pequeno primario', disabled: bauOcupado,
+          onclick: () => bauFazer('retirar', { entradaId: sel.id, ...(pilhaSel ? { qtd: bauQtdRetirar } : {}) }) }, 'Retirar')));
+      if (pilhaSel) {
+        corpo.push(h('div', { class: 'bau-acao bau-qtd-retirar', id: 'bau-qtd-retirar' },
+          h('span', {}, 'Quanto retirar?'),
+          h('span', { class: 'bau-qtd-controle' },
+            h('button', { type: 'button', class: 'botao pequeno', id: 'bau-qtd-menos', 'aria-label': 'Retirar menos', onclick: () => mudarQtd(bauQtdRetirar - 1) }, '−'),
+            h('input', { type: 'number', id: 'bau-qtd-campo', class: 'bau-qtd', min: '1', max: String(sel.qtd), value: bauQtdRetirar, 'aria-label': 'Quantidade a retirar',
+              onchange: (e) => mudarQtd(e.target.value) }),
+            h('button', { type: 'button', class: 'botao pequeno', id: 'bau-qtd-mais', 'aria-label': 'Retirar mais', onclick: () => mudarQtd(bauQtdRetirar + 1) }, '+')),
+          h('small', { class: 'dica', id: 'bau-qtd-espacos' }, `de ${sel.qtd} · ocupa ${Math.ceil(bauQtdRetirar / (sel.porEspaco || 1))} Esp.`)));
+      }
     }
     corpo.push(aviso);
   }
@@ -160,7 +176,10 @@ function cartaoBauMestre(m) {
   const cartao = h('div', { id: 'cartao-bau-mestre', class: 'cartao' },
     h('h2', {}, 'Baú Compartilhado'),
     lista,
-    bauFormularioMestre());
+    bauFormularioMestre(),
+    h('h3', {}, 'Histórico (últimas 3 movimentações)'),
+    h('ul', { class: 'lista bau-historico', id: 'bau-mestre-historico' }),
+    h('p', { class: 'dica' }, 'O registro completo fica salvo no servidor, na pasta servidor/dados/logs (um arquivo por login do Mestre).'));
   atualizarCartaoBauMestre();
   return cartao;
 }
@@ -170,6 +189,8 @@ async function atualizarCartaoBauMestre() {
   try { bau = (await bauApi()).bau; } catch (e) { const l = document.getElementById('bau-mestre-lista'); if (l) l.replaceChildren(h('p', { class: 'mensagem erro' }, e.message)); return; }
   const alvo = document.getElementById('bau-mestre-lista');
   if (alvo) alvo.replaceChildren(...bauListaMestre(bau));
+  const hist = document.getElementById('bau-mestre-historico');
+  if (hist) hist.replaceChildren(...bau.historico.slice(0, 3).map((x) => h('li', {}, h('small', { class: 'dica' }, bauHora(x.quando) + ' · '), x.texto)));
 }
 
 async function bauMestreFazer(acao, corpo) {
@@ -201,8 +222,6 @@ function bauListaMestre(bau) {
     bau.itens.length ? h('div', { class: 'grade-espacos', id: 'bau-mestre-grade' }, ...blocos) : h('p', { class: 'dica' }, 'O Baú está vazio.'),
     sel ? h('div', { class: 'bau-acao' }, h('strong', {}, sel.nome + (sel.infinito ? ' (infinito)' : '') + (sel.por ? ' · de ' + sel.por : '')),
       h('button', { type: 'button', id: 'bau-remover', class: 'botao pequeno perigo', onclick: () => bauMestreFazer('remover', { entradaId: sel.id }) }, 'Remover')) : null,
-    h('h3', {}, 'Histórico'),
-    h('ul', { class: 'lista bau-historico' }, ...bau.historico.slice(0, 12).map((x) => h('li', {}, h('small', { class: 'dica' }, bauHora(x.quando) + ' · '), x.texto))),
   ].filter(Boolean);
 }
 
@@ -220,21 +239,19 @@ function bauFormularioMestre() {
   const qtd = h('input', { id: 'bau-quantidade', type: 'number', min: '1', max: '9999', value: '30', 'aria-label': 'Quantidade por retirada' });
   const infinito = h('input', { id: 'bau-infinito', type: 'checkbox' });
   const msg = h('p', { id: 'bau-mestre-msg', class: 'mensagem erro', hidden: true });
-  const linhaCatalogo = h('div', {}, catalogo);
-  const linhaLivre = h('div', { hidden: true }, nome, espacos);
-  const linhaMeus = h('div', { hidden: true }, meusItens, h('p', { class: 'dica' }, 'O Jogador recebe uma cópia (nome, texto e imagem). Depois de retirado, o item é dele: editar ou apagar o original não muda a cópia.'));
-  const linhaMunicao = h('div', { hidden: true }, municao);
-  const linhaQtd = h('div', { hidden: true }, h('label', { for: 'bau-quantidade' }, 'Quantidade (por retirada, se infinito)'), qtd);
-  const linhaInf = h('label', { class: 'bau-infinito' }, infinito, ' Infinito (nunca acaba; só você vê esta marca)');
+  // Campos soltos numa grade de 2 colunas (os ocultos saem do fluxo e os demais encaixam lado a lado).
+  const dicaMeus = h('p', { class: 'dica largura-total' }, 'O Jogador recebe uma cópia (nome, texto e imagem). Depois de retirado, o item é dele: editar ou apagar o original não muda a cópia.');
+  const linhaQtd = h('div', { hidden: true, title: 'Quantidade (por retirada, se infinito)' }, qtd);
+  const linhaInf = h('label', { class: 'bau-infinito', title: 'Nunca acaba; só você vê esta marca' }, infinito, ' Infinito (só você vê)');
   const atualizar = () => {
-    linhaCatalogo.hidden = tipo.value !== 'catalogo';
-    linhaLivre.hidden = tipo.value !== 'livre';
-    linhaMeus.hidden = tipo.value !== 'mestre';
+    catalogo.hidden = tipo.value !== 'catalogo';
+    nome.hidden = espacos.hidden = tipo.value !== 'livre';
+    meusItens.hidden = dicaMeus.hidden = tipo.value !== 'mestre';
     if (tipo.value === 'mestre') { // lista os itens da aba "Itens" do Painel (atualiza a cada vez que o tipo é escolhido)
       const itens = (typeof conteudoMestre !== 'undefined' && Array.isArray(conteudoMestre.itens)) ? conteudoMestre.itens : [];
       meusItens.replaceChildren(...(itens.length ? itens.map((i) => h('option', { value: String(i.id) }, i.nome)) : [h('option', { value: '' }, '(nenhum item criado na aba Itens)')]));
     }
-    linhaMunicao.hidden = tipo.value !== 'municao';
+    municao.hidden = tipo.value !== 'municao';
     linhaQtd.hidden = !['municao', 'moedas'].includes(tipo.value);
     linhaInf.hidden = tipo.value === 'moedas';
   };
@@ -258,8 +275,10 @@ function bauFormularioMestre() {
   atualizar();
   return h('div', { id: 'bau-formulario' },
     h('h3', {}, 'Colocar item exclusivo no Baú'),
-    tipo, linhaCatalogo, linhaLivre, linhaMeus, linhaMunicao, linhaQtd, linhaInf, msg,
-    h('button', { type: 'button', id: 'bau-adicionar', class: 'botao pequeno primario', onclick: adicionar }, 'Colocar no Baú'));
+    h('div', { class: 'lado-a-lado' },
+      tipo, catalogo, nome, espacos, meusItens, municao, dicaMeus, linhaQtd, linhaInf,
+      h('button', { type: 'button', id: 'bau-adicionar', class: 'botao pequeno primario', onclick: adicionar }, 'Colocar no Baú')),
+    msg);
 }
 
 /* ---------- Evento SSE ---------- */

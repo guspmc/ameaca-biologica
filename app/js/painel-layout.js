@@ -5,17 +5,18 @@
  * Roda depois de cada desenho da Mesa (MutationObserver) e é idempotente: só mexe no que ainda está solto.
  * Os cartões são apenas MOVIDOS (ids e eventos continuam valendo).
  */
+// A ordem aqui é a ordem na tela e na barra inferior (decisão do dono, v0.18: do mais usado ao mais raro).
 const SECOES_PAINEL = [
   { chave: 'convite', titulo: 'Convidar jogadores', curto: 'Convite' },
   { chave: 'config', titulo: 'Configurações da Mesa', curto: 'Mesa' },
   { chave: 'fichas', titulo: 'Fichas de Personagem', curto: 'Fichas' },
   { chave: 'nivel', titulo: 'Progressão de Nível', curto: 'Nível' },
-  { chave: 'itens', titulo: 'Itens liberados para o Inventário', curto: 'Itens' },
   { chave: 'bau', titulo: 'Baú Compartilhado', curto: 'Baú' },
+  { chave: 'combate', titulo: 'Combate e iniciativa', curto: 'Combate' },
+  { chave: 'itens', titulo: 'Itens liberados para o Inventário', curto: 'Itens' },
+  { chave: 'conteudo', titulo: 'Painel de conteúdo', curto: 'Conteúdo' },
   { chave: 'backup', titulo: 'Backup da Mesa', curto: 'Backup' },
   { chave: 'limpeza', titulo: 'Limpeza da Mesa', curto: 'Limpeza' },
-  { chave: 'combate', titulo: 'Combate e iniciativa', curto: 'Combate' },
-  { chave: 'conteudo', titulo: 'Painel de conteúdo', curto: 'Conteúdo' },
 ];
 const CHAVE_SECOES_ABERTAS = 'ab-painel-abertas';
 let secoesAbertasPainel = (() => {

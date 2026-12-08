@@ -295,11 +295,14 @@ function cartaoConvite(m) {
   const dica = h('p', { class: 'dica', hidden: true }, 'Este computador tem mais de um endereço de rede. Se o celular não abrir, toque em outro:');
   renderizarEnderecos(lista, imagem, dica, '/?mesa=' + m.codigo, renderizarMesa);
   return cartao('Convidar jogadores',
-    h('p', { class: 'dica' }, 'Código da Mesa:'),
-    h('p', { class: 'codigo-mesa' }, m.codigoFormatado),
-    h('div', { class: 'linha' }, botao('Gerar novo código', '', gerarNovoCodigo)),
-    h('p', { class: 'dica' }, 'Ou peça para escanearem o QR Code com a câmera do celular. Ele abre o servidor e já pede entrada nesta Mesa:'),
-    imagem, dica, lista);
+    h('div', { class: 'convite-grade' },
+      h('div', {},
+        h('p', { class: 'dica' }, 'Código da Mesa:'),
+        h('p', { class: 'codigo-mesa' }, m.codigoFormatado),
+        h('div', { class: 'linha' }, botao('Gerar novo código', '', gerarNovoCodigo)),
+        h('p', { class: 'dica' }, 'Ou peça para escanearem o QR Code com a câmera do celular. Ele abre o servidor e já pede entrada nesta Mesa:')),
+      imagem),
+    dica, lista);
 }
 
 function painelDoMestre(m) {
@@ -324,15 +327,17 @@ function painelDoMestre(m) {
       : h('p', { class: 'dica' }, 'Ninguém entrou ainda. Compartilhe o código ou o QR Code acima.'),
     h('p', { class: 'dica' }, 'As Fichas de Personagem são dos Jogadores: o Mestre aprova quem entra, mas não abre as Fichas.')));
 
+  const celula = (rotulo, campo, classe = '') => h('div', { class: 'campo-celula ' + classe }, rotulo, campo);
   partes.push(cartao('Configurações da Mesa',
     h('form', { onsubmit: salvarConfiguracao },
-      h('label', { for: 'cfg-nome' }, 'Nome da Mesa'),
-      h('input', { id: 'cfg-nome', type: 'text', maxlength: '40', required: true, value: m.nome }),
-      h('label', { for: 'cfg-jogadores' }, 'Máximo de jogadores'),
-      h('select', { id: 'cfg-jogadores' }, opcoes(JOGADORES_MIN, JOGADORES_MAX, m.limiteJogadores)),
-      h('label', { for: 'cfg-nivel' }, 'Nível máximo de personagem'),
-      h('select', { id: 'cfg-nivel' }, opcoes(1, NIVEL_MAX, m.limiteNivel)),
-      h('div', { class: 'linha' }, h('button', { type: 'submit', class: 'botao primario' }, 'Salvar')))));
+      h('div', { class: 'lado-a-lado' },
+        celula(h('label', { for: 'cfg-nome' }, 'Nome da Mesa'),
+          h('input', { id: 'cfg-nome', type: 'text', maxlength: '40', required: true, value: m.nome }), 'largura-total'),
+        celula(h('label', { for: 'cfg-jogadores' }, 'Máximo de jogadores'),
+          h('select', { id: 'cfg-jogadores' }, opcoes(JOGADORES_MIN, JOGADORES_MAX, m.limiteJogadores))),
+        celula(h('label', { for: 'cfg-nivel' }, 'Nível máximo de personagem'),
+          h('select', { id: 'cfg-nivel' }, opcoes(1, NIVEL_MAX, m.limiteNivel))),
+        h('button', { type: 'submit', class: 'botao primario largura-total' }, 'Salvar')))));
 
   // Solicitações de ficha pendentes (async: insere elemento vazio e atualiza depois).
   const cartaoFichasEl = h('div', { class: 'cartao' }, h('p', { class: 'dica' }, 'Carregando fichas…'));

@@ -136,7 +136,7 @@ function req(metodo, caminho, corpo, token) {
     }
     confere('Inventário cheio: Retirar recusa (409) e o item fica no Baú', !!recusou && /Espaço/.test(recusou.corpo.erro));
     const baulivre = await req('GET', bauUrl(), null, tM);
-    confere('Mestre vê itens e histórico com horário', baulivre.corpo.bau.historico.length > 3 && !!baulivre.corpo.bau.historico[0].quando);
+    confere('Mestre vê só as 3 últimas movimentações, com horário', baulivre.corpo.bau.historico.length === 3 && !!baulivre.corpo.bau.historico[0].quando);
     r = await req('POST', bauUrl('remover'), { entradaId: infId }, tM);
     confere('Mestre remove a munição infinita', r.status === 200 && !r.corpo.bau.itens.some((i) => i.id === infId));
 
@@ -146,6 +146,26 @@ function req(metodo, caminho, corpo, token) {
     confere('Não envia mais Moedas do que tem (409)', r.status === 409);
     r = await req('POST', bauUrl('enviar'), { fichaId: fA, tipo: 'moedas', qtd: 3 }, tA);
     confere('Envia 3 Moedas', r.status === 200 && r.corpo.ficha.moedas === 2);
+
+    // ---- Retirar parte de uma pilha (v0.18)
+    r = await req('POST', bauUrl('adicionar'), { tipo: 'moedas', qtd: 6 }, tM);
+    const pilhaMoedas = r.corpo.bau.itens.filter((i) => i.tipo === 'moedas').pop();
+    confere('Mestre põe 6 Moedas e a visão traz qtd e porEspaco', !!pilhaMoedas && pilhaMoedas.qtd === 6 && pilhaMoedas.porEspaco === 3);
+    r = await req('POST', bauUrl('retirar'), { fichaId: fA, entradaId: pilhaMoedas.id, qtd: 0 }, tA);
+    confere('Quantidade zero é recusada (409)', r.status === 409);
+    r = await req('POST', bauUrl('retirar'), { fichaId: fA, entradaId: pilhaMoedas.id, qtd: 7 }, tA);
+    confere('Quantidade maior que a pilha é recusada (409)', r.status === 409);
+    r = await req('POST', bauUrl('retirar'), { fichaId: fA, entradaId: pilhaMoedas.id, qtd: 2 }, tA);
+    const sobrou = r.corpo.bau && r.corpo.bau.itens.find((i) => i.id === pilhaMoedas.id);
+    confere('Ana retira 2 de 6 Moedas: 4 ficam no Baú', r.status === 200 && r.corpo.ficha.moedas === 4 && !!sobrou && sobrou.qtd === 4, JSON.stringify(r.corpo).slice(0, 160));
+    r = await req('POST', bauUrl('retirar'), { fichaId: fA, entradaId: pilhaMoedas.id }, tA);
+    confere('Sem quantidade, leva a pilha toda (compatível com antes)', r.status === 200 && r.corpo.ficha.moedas === 8 && !r.corpo.bau.itens.some((i) => i.id === pilhaMoedas.id));
+
+    // ---- Log completo no servidor (um arquivo por Mesa e por login do Mestre)
+    const pastaLogs = path.join(copia, 'servidor', 'dados', 'logs');
+    const arquivosLog = fs.existsSync(pastaLogs) ? fs.readdirSync(pastaLogs).filter((n) => n.startsWith('bau-' + mesaId)) : [];
+    const textoLog = arquivosLog.length ? fs.readFileSync(path.join(pastaLogs, arquivosLog[0]), 'utf8') : '';
+    confere('Log do Baú gravado no servidor com todas as movimentações', arquivosLog.length === 1 && textoLog.split('\n').filter(Boolean).length > 10 && /Ana retirou Moedas Antigas ×2/.test(textoLog), arquivosLog.join(','));
 
     // ---- Fechar
     r = await req('POST', bauUrl('fechar'), {}, tA);

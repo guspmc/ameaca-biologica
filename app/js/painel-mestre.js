@@ -412,20 +412,7 @@ function desenharCombateMestre(){
       }
     }
     if(p.tipo==='criatura'&&p.pvMaximo!==undefined){
-      const ficha=document.createElement('p');ficha.className='dica';ficha.textContent=(p.perseguidor&&p.fase==='perseguicao'?'PV de Perseguição ':'PV ')+p.pvAtual+'/'+p.pvMaximo+' · Defesa '+p.defesa+' · Movimento '+p.movimento;
-      const pv=document.createElement('input');pv.type='number';pv.min='0';pv.max=String(p.pvMaximo);pv.value=p.pvAtual;pv.disabled=Boolean(p.perseguidor&&p.fase==='perseguicao'&&p.aguardandoRetorno);pv.setAttribute('aria-label','PV atuais de '+p.nome);
-      pv.addEventListener('change',()=>{
-        const valor=Number(pv.value);
-        if(Number.isInteger(valor)&&valor>=0&&valor<=p.pvMaximo&&!pv.disabled){
-          const pvAnterior=p.pvAtual;p.pvAtual=valor;
-          if(p.perseguidor&&p.fase==='perseguicao'&&pvAnterior>0&&valor===0){
-            p.rodadasAtordoado=Math.floor(Math.random()*4)+1;
-            p.aguardandoRetorno=true;p.rodadaInicioAtordoado=combateMestre.rodada;
-          }
-          salvarCombateMestre();
-        }else pv.value=p.pvAtual;
-      });
-      const linhaPv=document.createElement('div');linhaPv.className='combate-pv';linhaPv.append(ficha,pv);li.append(linhaPv);
+      li.append(crControlePv(p)); // − PV + (criatura-ui.js)
       if(p.perseguidor&&p.fase==='perseguicao'){
         if(p.aguardandoRetorno){
           const atordoado=document.createElement('p');atordoado.className='mensagem aviso';
@@ -456,6 +443,7 @@ function desenharCombateMestre(){
         li.append(avancar);
       }
     }
+    if(p.tipo==='criatura'){const mini=typeof miniFichaCriatura==='function'?miniFichaCriatura(p):null;if(mini)li.append(mini);}
     const condicoes=document.createElement('div');condicoes.className='combate-condicoes';
     for(const condicao of (p.condicoes||[])){
       const tag=document.createElement('div');tag.className='condicao-combate';
@@ -489,21 +477,27 @@ function desenharCombateMestre(){
     mais.addEventListener('click',()=>{rasc.rod=Math.min(99,rasc.rod+1);valorDuracao.textContent=String(rasc.rod);});
     passo.append(rotuloPasso,menos,valorDuracao,mais);
     const referencia=document.createElement('div');referencia.className='condicao-referencia dica';referencia.setAttribute('aria-live','polite');
+    const detRef=document.createElement('details');detRef.className='condicao-ref';const resumoRef=document.createElement('summary');resumoRef.textContent='Efeito no livro';detRef.append(resumoRef,referencia);
     const manualInput=document.createElement('input');manualInput.id='condicao-manual-'+p.id;manualInput.type='text';manualInput.maxLength=60;manualInput.placeholder='Nome da condição personalizada';manualInput.setAttribute('aria-label','Nome da condição personalizada');manualInput.value=rasc.manual;
     manualInput.addEventListener('input',()=>{rasc.manual=manualInput.value;});
-    const observacao=document.createElement('textarea');observacao.id='condicao-observacao-'+p.id;observacao.rows=2;observacao.maxLength=300;observacao.placeholder='Observação (opcional): fonte, teste necessário ou detalhe da cena';observacao.setAttribute('aria-label','Observação da condição');observacao.value=rasc.obs;
+    const observacao=document.createElement('textarea');observacao.id='condicao-observacao-'+p.id;observacao.rows=2;observacao.maxLength=300;observacao.placeholder='Observação (opcional)';observacao.setAttribute('aria-label','Observação da condição');observacao.value=rasc.obs;
     observacao.addEventListener('input',()=>{rasc.obs=observacao.value;});
     function atualizarReferencia(){
       const item=CONDICOES_OFICIAIS_AB.find(x=>x.nome===seletor.value);referencia.replaceChildren();
       if(item){const efeito=document.createElement('p');efeito.textContent='Efeito: '+item.efeito;const dur=document.createElement('p');dur.textContent='Duração/remoção no livro: '+item.duracao;const pagina=document.createElement('p');pagina.className='condicao-pagina';pagina.textContent=referenciaPaginaCondicao(item);referencia.append(efeito,dur,pagina);}
       else if(seletor.value==='__manual__')referencia.textContent='Condição personalizada: registre o efeito e o término nas observações.';
       manualInput.hidden=seletor.value!=='__manual__';
+      detRef.hidden=!item&&seletor.value!=='__manual__';
     }
     seletor.addEventListener('change',()=>{rasc.sel=seletor.value;atualizarReferencia();});
     atualizarReferencia();
     const adicionar=document.createElement('button');adicionar.type='button';adicionar.className='botao pequeno';adicionar.textContent='Aplicar condição';adicionar.addEventListener('click',()=>adicionarCondicaoCombate(p.id));
-    const linhaCond=document.createElement('div');linhaCond.className='condicao-linha';linhaCond.append(seletor,passo);
-    condicoes.append(linhaCond,referencia,manualInput,observacao,adicionar);li.append(condicoes);lista.append(li);
+    // Layout compacto (v0.18): menu, Duração e Aplicar na coluna da esquerda; Observação na da direita, na mesma altura.
+    const grade=document.createElement('div');grade.className='cond-grade';
+    const esq=document.createElement('div');esq.className='cond-esq';esq.append(seletor,passo,adicionar);
+    const dir=document.createElement('div');dir.className='cond-dir';dir.append(observacao);
+    grade.append(esq,dir);
+    condicoes.append(grade,manualInput,detRef);li.append(condicoes);lista.append(li);
   }
   $('combate-rodada').textContent=String(combateMestre.rodada);
   $('combate-status').textContent=combateMestre.combateAtivo?'Combate em andamento':'Preparação';

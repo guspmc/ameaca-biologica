@@ -404,18 +404,43 @@ $('btn-desconectar').addEventListener('click', () => desconectar());
 $('btn-sair').addEventListener('click', sair);
 
 let pedidoDeInstalacao = null;
+const jaInstalado = () => {
+  try {
+    return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  } catch {
+    return false;
+  }
+};
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   pedidoDeInstalacao = e;
-  $('btn-instalar').hidden = false;
 });
-$('btn-instalar').addEventListener('click', async () => {
-  if (!pedidoDeInstalacao) return;
-  pedidoDeInstalacao.prompt();
-  await pedidoDeInstalacao.userChoice;
+window.addEventListener('appinstalled', () => {
   pedidoDeInstalacao = null;
-  $('btn-instalar').hidden = true;
+  for (const b of document.querySelectorAll('.btn-instalar')) b.hidden = true;
 });
+function ajudaDeInstalacao() {
+  const fundo = h('div', { class: 'exame-fundo', onclick: (e) => { if (e.target === e.currentTarget) fundo.remove(); } },
+    h('div', { class: 'exame' },
+      h('h3', {}, 'Instalar o app'),
+      h('p', { class: 'dica' }, 'O navegador não ofereceu a instalação automática. Faça pelo menu dele:'),
+      h('ul', {},
+        h('li', {}, 'Android (Chrome): menu ⋮ → "Instalar app" ou "Adicionar à tela inicial".'),
+        h('li', {}, 'iPhone (Safari): botão Compartilhar → "Adicionar à Tela de Início".'),
+        h('li', {}, 'PC (Chrome ou Edge): ícone de instalar na barra de endereço, ou menu → "Instalar".')),
+      h('p', { class: 'dica' }, 'Atenção: só é possível instalar abrindo o endereço seguro (https ou localhost). Pelo IP do Mestre (http://192.168...) o app funciona como página normal, mas não fica instalado.'),
+      h('button', { class: 'botao primario', type: 'button', onclick: () => fundo.remove() }, 'Entendi')));
+  document.body.append(fundo);
+}
+for (const b of document.querySelectorAll('.btn-instalar')) {
+  b.hidden = jaInstalado();
+  b.addEventListener('click', async () => {
+    if (!pedidoDeInstalacao) return ajudaDeInstalacao();
+    pedidoDeInstalacao.prompt();
+    await pedidoDeInstalacao.userChoice;
+    pedidoDeInstalacao = null;
+  });
+}
 
 /* ---------- Início ---------- */
 

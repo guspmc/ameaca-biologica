@@ -34,6 +34,7 @@
         <p class="dica">Se o usuário ainda não existir neste aparelho, ele será criado.
           O login só identifica você na Mesa: não use uma senha que você usa em outros lugares.</p>
       </form>
+      <button class="botao btn-instalar" type="button">Instalar o app neste aparelho</button>
     </section>
 
     <!-- Tela 2: Laboratório -->
@@ -106,7 +107,7 @@
         </div>
       </div>
 
-      <button id="btn-instalar" class="botao" type="button" hidden>Instalar o app neste aparelho</button>
+      <button class="botao btn-instalar" type="button">Instalar o app neste aparelho</button>
     </section>
 
     <!-- Tela 3: criar Mesa (quem cria vira Mestre) -->
@@ -138,7 +139,10 @@
           <h1 id="titulo-mesa">Mesa</h1>
           <p id="subtitulo-mesa" class="subtitulo"></p>
         </div>
-        <button id="btn-voltar-mesa" class="botao discreto" type="button">Voltar</button>
+        <div class="topo-acoes">
+          <button class="botao discreto btn-instalar" type="button">Instalar app</button>
+          <button id="btn-voltar-mesa" class="botao discreto" type="button">Voltar</button>
+        </div>
       </header>
       <p id="aviso-mesa" class="mensagem" role="alert" hidden></p>
       <div id="conteudo-mesa"></div>
@@ -160,6 +164,7 @@
   <script src="js/progressao-mesa.js"></script>
   <script src="js/painel-mestre.js"></script>
   <script src="js/painel-mestre-conteudo.js"></script>
+  <script src="js/criatura-ui.js"></script>
   <script src="js/painel-layout.js"></script>
   <script src="js/app.js"></script>
 </body>

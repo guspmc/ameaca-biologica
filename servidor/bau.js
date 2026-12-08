@@ -15,9 +15,10 @@ const ARSENAL = require('../app/js/dados-arsenal.js');
 const mesmo = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 const erro = (status, mensagem) => ({ ok: false, status, erro: mensagem });
 const HISTORICO_MAX = 200;
+const HISTORICO_PAINEL = 3; // últimas movimentações mostradas ao Mestre; o resto fica só no log do servidor
 const ITENS_MAX = 500;
 
-function criarBau({ carregar, salvar, infoMesa, fichas }) {
+function criarBau({ carregar, salvar, infoMesa, fichas, logar }) {
   const dados = carregar() || {};
   const gravar = () => salvar(dados);
 
@@ -26,8 +27,10 @@ function criarBau({ carregar, salvar, infoMesa, fichas }) {
     return dados[mesaId];
   }
 
-  function registrar(b, usuario, texto, publico = false) {
+  // Cada movimento vai ao histórico curto (o Painel mostra só os últimos) e, inteiro, ao log do servidor (arquivo por login do Mestre).
+  function registrar(mesaId, b, usuario, texto, publico = false) {
     const agora = new Date().toISOString();
+    if (logar) { try { logar(mesaId, `${agora} | ${usuario} | ${texto}`); } catch { /* log é auxiliar: nunca derruba o Baú */ } }
     b.versao++;
     b.atualizadoEm = agora;
     b.historico.push({ quando: agora, usuario, texto, ...(publico ? { publico: true } : {}) });
@@ -58,14 +61,15 @@ function criarBau({ carregar, salvar, infoMesa, fichas }) {
   function visao(b, papel, estadoDoJogador) {
     const itens = b.itens.map((e) => {
       const r = rotulo(e);
-      return { id: e.id, tipo: e.tipo, nome: r.nome, espacos: r.espacos, ...(papel === 'mestre' ? { infinito: !!e.infinito, por: e.por, quando: e.quando } : {}) };
+      const pilha = e.tipo === 'municao' ? { qtd: e.qtd, porEspaco: (ARSENAL.municaoPorId(e.municao) || { porEspaco: 1 }).porEspaco } : e.tipo === 'moedas' ? { qtd: e.qtd, porEspaco: 3 } : {};
+      return { id: e.id, tipo: e.tipo, nome: r.nome, espacos: r.espacos, ...pilha, ...(papel === 'mestre' ? { infinito: !!e.infinito, por: e.por, quando: e.quando } : {}) };
     });
     const ult = b.historico[b.historico.length - 1] || null;
     // O Jogador só lê o texto de trocas feitas por Jogadores (não revela "infinito", decisões de acesso nem importações).
     const ultima = ult && (papel === 'mestre' ? ult : { quando: ult.quando, texto: ult.publico ? ult.texto : 'O Mestre alterou o Baú.' });
     const base = { versao: b.versao, atualizadoEm: b.atualizadoEm, ultima, itens };
     if (papel === 'mestre') {
-      return { ...base, permissoes: Object.values(b.permissoes), historico: b.historico.slice(-40).reverse() };
+      return { ...base, permissoes: Object.values(b.permissoes), historico: b.historico.slice(-HISTORICO_PAINEL).reverse() };
     }
     return { acesso: estadoDoJogador, ...(estadoDoJogador === 'permitido' ? base : {}) };
   }
@@ -139,7 +143,7 @@ function criarBau({ carregar, salvar, infoMesa, fichas }) {
       if (!p) return erro(404, 'Não há pedido deste Jogador.');
       p.estado = permitir ? 'permitido' : 'negado';
       p.quando = new Date().toISOString();
-      registrar(b, usuario, `${permitir ? 'Permitiu' : 'Negou'} o acesso de ${p.usuario} ao Baú.`);
+      registrar(mesaId, b, usuario, `${permitir ? 'Permitiu' : 'Negou'} o acesso de ${p.usuario} ao Baú.`);
       gravar();
       return { ok: true, status: 200, bau: visao(b, 'mestre'), avisar: [a.info.mestre, p.usuario] };
     },
@@ -153,7 +157,7 @@ function criarBau({ carregar, salvar, infoMesa, fichas }) {
       const b = doBau(mesaId);
       const afetados = Object.values(b.permissoes);
       b.permissoes = {};
-      registrar(b, usuario, 'Fechou o Baú Compartilhado: acesso de todos os Jogadores revogado e lista de pedidos limpa.');
+      registrar(mesaId, b, usuario, 'Fechou o Baú Compartilhado: acesso de todos os Jogadores revogado e lista de pedidos limpa.');
       gravar();
       return { ok: true, status: 200, bau: visao(b, 'mestre'), avisar: [a.info.mestre, ...afetados.map((p) => p.usuario)] };
     },
@@ -196,12 +200,13 @@ function criarBau({ carregar, salvar, infoMesa, fichas }) {
       const m = montarEntrada(r.extra, usuario);
       if (!m.entrada) return erro(409, m.erro || 'Não foi possível enviar este item.');
       b.itens.push(m.entrada);
-      registrar(b, usuario, `${usuario} enviou ${rotulo(m.entrada).nome} ao Baú.`, true);
+      registrar(mesaId, b, usuario, `${usuario} enviou ${rotulo(m.entrada).nome} ao Baú.`, true);
       gravar();
       return { ok: true, status: 200, bau: visao(b, 'jogador', 'permitido'), ficha: r.dados, avisar: todos(x.info, b).filter((u) => !mesmo(u, usuario)) };
     },
 
     // Jogador tira uma entrada do Baú para o próprio Inventário (item "infinito" continua lá).
+    // Munição e Moedas aceitam `qtd` (parte da pilha); sem `qtd`, leva tudo. Item comum sai inteiro.
     retirar(mesaId, usuario, corpo) {
       const x = exigirPermitido(mesaId, usuario);
       if (x.falha) return x.falha;
@@ -209,19 +214,28 @@ function criarBau({ carregar, salvar, infoMesa, fichas }) {
       const { b } = x;
       const e = b.itens.find((i) => i.id === (corpo && corpo.entradaId));
       if (!e) return erro(409, 'Este item já saiu do Baú. Alguém foi mais rápido.');
+      let levar = e.qtd;
+      if (e.tipo !== 'item' && corpo.qtd != null) {
+        levar = Math.trunc(Number(corpo.qtd));
+        if (!(levar >= 1 && levar <= e.qtd)) return erro(409, `Quantidade inválida: o Baú tem ${e.qtd}.`);
+      }
       const r = fichas.mexerNoInventario(mesaId, usuario, corpo.fichaId, (d) => {
         if (e.tipo === 'item') { const { inicial, deOrigem, ...limpo } = e.item; d.itens.push({ ...limpo, equip: false }); }
-        else if (e.tipo === 'municao') d.municoes[e.municao] = (d.municoes[e.municao] || 0) + e.qtd;
+        else if (e.tipo === 'municao') d.municoes[e.municao] = (d.municoes[e.municao] || 0) + levar;
         else {
-          if (d.moedas + e.qtd > 99) return { erro: 'Moedas demais (máximo 99).' };
-          d.moedas += e.qtd;
+          if (d.moedas + levar > 99) return { erro: 'Moedas demais (máximo 99).' };
+          d.moedas += levar;
         }
         return {};
       });
       if (!r.ok) return r;
-      const nome = rotulo(e).nome;
-      if (!e.infinito) b.itens.splice(b.itens.indexOf(e), 1);
-      registrar(b, usuario, `${usuario} retirou ${nome} do Baú.`, true);
+      const parcial = e.tipo !== 'item' && levar < e.qtd;
+      const nome = e.tipo === 'item' ? rotulo(e).nome : rotulo({ ...e, qtd: levar }).nome;
+      if (!e.infinito) {
+        if (parcial) e.qtd -= levar;
+        else b.itens.splice(b.itens.indexOf(e), 1);
+      }
+      registrar(mesaId, b, usuario, `${usuario} retirou ${nome} do Baú.`, true);
       gravar();
       return { ok: true, status: 200, bau: visao(b, 'jogador', 'permitido'), ficha: r.dados, avisar: todos(x.info, b).filter((u) => !mesmo(u, usuario)) };
     },
@@ -236,7 +250,7 @@ function criarBau({ carregar, salvar, infoMesa, fichas }) {
       const m = montarEntrada(corpo || {}, usuario);
       if (m.erro) return erro(400, m.erro);
       b.itens.push(m.entrada);
-      registrar(b, usuario, `Mestre colocou ${rotulo(m.entrada).nome}${m.entrada.infinito ? ' (infinito)' : ''} no Baú.`);
+      registrar(mesaId, b, usuario, `Mestre colocou ${rotulo(m.entrada).nome}${m.entrada.infinito ? ' (infinito)' : ''} no Baú.`);
       gravar();
       return { ok: true, status: 200, bau: visao(b, 'mestre'), avisar: todos(a.info, b) };
     },
@@ -249,7 +263,7 @@ function criarBau({ carregar, salvar, infoMesa, fichas }) {
       const i = b.itens.findIndex((e) => e.id === entradaId);
       if (i < 0) return erro(404, 'Item não encontrado no Baú.');
       const [e] = b.itens.splice(i, 1);
-      registrar(b, usuario, `Mestre removeu ${rotulo(e).nome} do Baú.`);
+      registrar(mesaId, b, usuario, `Mestre removeu ${rotulo(e).nome} do Baú.`);
       gravar();
       return { ok: true, status: 200, bau: visao(b, 'mestre'), avisar: todos(a.info, b) };
     },
@@ -277,7 +291,7 @@ function criarBau({ carregar, salvar, infoMesa, fichas }) {
       const antes = b.itens.length;
       b.itens = b.itens.filter((e) => !(e.tipo === 'item' && e.item && e.item.especial && alvo.has(String(e.item.especial.origemId))));
       if (b.itens.length === antes) return false;
-      registrar(b, 'Mestre', 'O Mestre apagou um item original; as cópias saíram do Baú.');
+      registrar(mesaId, b, 'Mestre', 'O Mestre apagou um item original; as cópias saíram do Baú.');
       gravar();
       return true;
     },
@@ -293,7 +307,7 @@ function criarBau({ carregar, salvar, infoMesa, fichas }) {
       }
       b.itens = novos;
       b.permissoes = {};
-      registrar(b, usuario, `Mestre importou a Mesa: ${novos.length} entrada(s) no Baú.`);
+      registrar(mesaId, b, usuario, `Mestre importou a Mesa: ${novos.length} entrada(s) no Baú.`);
       gravar();
       return novos.length;
     },

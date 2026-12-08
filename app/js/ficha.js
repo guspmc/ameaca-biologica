@@ -665,7 +665,16 @@ function secaoCombate(d) {
       : h('p', { class: 'dica' }, 'Nenhuma Condição ativa.'));
 
   // Defesa, Iniciativa, Deslocamento e PV Temporário ficam no painel de resumo, no topo da Ficha.
+  // Modo Automático: Iniciativa = 1d20 + Iniciativa da Ficha (o total vai para o Mestre colocar na ordem do Combate).
+  const saidaIniciativa = h('div', { id: 'resultado-iniciativa', class: 'resultado-rolagem', hidden: true });
+  const rolarIniciativa = modoAuto()
+    ? h('div', { id: 'painel-iniciativa', class: 'painel-iniciativa' },
+      h('button', { type: 'button', id: 'btn-rolar-iniciativa', class: 'botao primario', onclick: () => rolar('Iniciativa', calc.iniciativa, saidaIniciativa) }, 'Rolar Iniciativa'),
+      saidaIniciativa)
+    : null;
+
   return h('div', { id: 'secao-combate', class: 'secao' },
+    rolarIniciativa,
     h('h3', {}, 'Ataques'),
     painelAtaques(d),
 

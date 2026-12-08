@@ -349,12 +349,25 @@ const fichas = criarFichas({
   infoMesa: (mesaId) => mesas.info(mesaId),
 });
 
+// Log do Baú: um arquivo por Mesa e por login do Mestre (dados/logs/bau-<mesa>-<AAAAMMDD-HHMMSS>.log), com todas as movimentações.
+const PASTA_LOGS = path.join(PASTA_DADOS, 'logs');
+const inicioSessaoMestre = new Map(); // usuário (minúsculo) -> carimbo do último login
+const carimbo = () => new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+const inicioDoServidor = carimbo();
+function logarBau(mesaId, linha) {
+  const info = mesas.info(mesaId);
+  const sessao = (info && inicioSessaoMestre.get(String(info.mestre).toLowerCase())) || inicioDoServidor;
+  fs.mkdirSync(PASTA_LOGS, { recursive: true });
+  fs.appendFileSync(path.join(PASTA_LOGS, `bau-${String(mesaId).replace(/[^\w-]/g, '_')}-${sessao}.log`), linha + '\n', 'utf8');
+}
+
 // Baú Compartilhado (um por Mesa; ver servidor/bau.js).
 const bau = criarBau({
   carregar: () => lerDados('bau.json', {}),
   salvar: (dados) => salvarDados('bau.json', dados),
   infoMesa: (mesaId) => mesas.info(mesaId),
   fichas,
+  logar: logarBau,
 });
 
 // Troca de itens entre Jogadores (ver servidor/trocas.js).
@@ -552,6 +565,7 @@ const servidor = http.createServer(async (req, res) => {
     if (url.pathname === '/api/entrar' && req.method === 'POST') {
       const corpo = await lerCorpo(req);
       const resultado = entrar(corpo.usuario, corpo.senha);
+      if (!resultado.erro && corpo.usuario) inicioSessaoMestre.set(String(corpo.usuario).trim().toLowerCase(), carimbo());
       return json(res, resultado.status || 200, resultado);
     }
 
