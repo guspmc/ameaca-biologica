@@ -419,3 +419,15 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Nenhuma lógica de tela, navegação, permissão, Mesa ou ficha foi alterada.
 - Cache do Service Worker atualizado de `ab-lab-v59` para `ab-lab-v60`.
 - Validação estática concluída; teste visual real em larguras móveis/intermediárias e persistência de preferências fica para a bateria final.
+
+
+## Auditoria de cores residuais do CSS original — rodada 42
+- Revisadas as declarações de cor literal em `app/css/estilo.css` para identificar elementos que poderiam escapar das paletas.
+- Cores fixas restantes foram classificadas como: identidade estrutural de QR (fundo branco), estilos exclusivos de impressão (papel branco/preto), ou valores-base substituídos pelos tokens temáticos.
+- A borda fixa de `.painel-combate` é sobrescrita pelo token `--borda`; estados de criaturas usam `--perigo-fundo`, `--texto` e `--painel-2`; barras de Bio-Infecção/Perseguição usam os tokens da paleta.
+- A régua de Perseguição mantém cores dinâmicas calculadas pela implementação original em JavaScript. Não alterada por ser comportamento de estado e estar fora do escopo visual estrito.
+- Confirmada correspondência entre as 19 opções contextuais (2 Laboratório, 11 Mestre e 6 Jogador) e os seletores CSS. O Preto AMOLED é universal e sobrepõe a paleta contextual.
+- As preferências são independentes por área; o modo AMOLED é global. A mudança de tema atualiza também a cor da barra do navegador.
+- CSS de temas com chaves balanceadas; carregamento antecipado no `head`; Service Worker mantém CSS/JS/SVGs na lista de pré-cache (`ab-lab-v60`).
+- Nenhuma alteração de código necessária nesta rodada. Nenhuma regra, estado, dado ou lógica de jogo foi modificada.
+- Validação permanece estática; renderização real, persistência após reinício, acessibilidade por leitor de tela e comportamento offline serão cobertos na bateria final.
