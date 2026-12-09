@@ -103,7 +103,7 @@
 }
 :root[data-area="jogador"][data-tema="grace"] {
   --fundo:#211d12; --painel:#302a1a; --painel-2:#413923; --borda:#655a3b; --texto:#f0ebdc; --suave:#c4b994;
-  --acento:#e1c45f; --acento-fundo:#92772d; --acento-escuro:#fff; --aviso:#edcb68; --erro:#e57d68; --ok:#79bf8c;
+  --acento:#e1c45f; --acento-fundo:#8d732b; --acento-escuro:#fff; --aviso:#edcb68; --erro:#e57d68; --ok:#79bf8c;
   --campo:#151209; --barra-verde:#347b4b; --barra-amarela:#8a742a; --barra-laranja:#b1622b; --barra-vermelha:#a93632; --barra-texto:#fff;
   --perigo:#f18b7c; --perigo-fundo:#4e2b22; --categoria-protecao:#8da6bd; --categoria-consumivel:#79bf8c; --categoria-expansao:#e1c45f; --categoria-municao:#e1c45f; --sombra:rgba(0,0,0,.68);
 }
