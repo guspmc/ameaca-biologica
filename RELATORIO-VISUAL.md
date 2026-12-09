@@ -221,3 +221,12 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Por orientação do usuário, não será feita extração, conversão, inclusão ou hospedagem de fontes dos PDFs.
 - O PWA manterá a pilha tipográfica padrão já existente no projeto. Não serão adicionados arquivos de fonte, dependências externas, chamadas a CDN ou alterações no Service Worker por esse motivo.
 - A possibilidade de adotar Roboto Condensed e Source Serif 4 fica encerrada nesta etapa; só será reavaliada se o usuário solicitar expressamente e houver arquivos completos com licença adequada.
+
+## Auditoria de cobertura dos ícones — rodada 20
+- Comparada a lista dinâmica de seções definida em `app/js/painel-layout.js` com os seletores de ícones de `tema-identidades.css`.
+- Confirmada cobertura dos 11 atalhos do Painel do Mestre: Convite, Mesa/Configurações, Fichas, Nível, Baú, Perseguidor, Combate, Itens, Conteúdo, Backup e Limpeza.
+- Confirmada cobertura dos quatro atalhos da Ficha: Identificação, Atributos, Combate e Inventário, tanto na apresentação compacta quanto na apresentação desktop.
+- Os ícones são caracteres vetoriais/simbólicos do conjunto tipográfico do sistema, não imagens externas; permanecem leves e não acrescentam dependências ao PWA. Os rótulos originais dos botões e os títulos descritivos do Painel são preservados.
+- A auditoria é estática: a renderização e consistência visual entre Android, iOS e desktop serão verificadas na bateria final de dispositivos/navegadores. Não foi feita alteração de layout ou lógica nesta rodada.
+- A tipografia permanece a padrão do projeto, conforme decisão registrada na rodada anterior. Nenhum arquivo de fonte foi adicionado.
+- Nenhuma alteração em regras, mecânicas, dados, lógica de ficha, combate ou servidor.
