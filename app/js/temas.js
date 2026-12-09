@@ -147,6 +147,7 @@
     const app = document.getElementById('app');
     if (app) observador.observe(app, { childList:true, subtree:true, attributes:true, attributeFilter:['hidden','class'] });
   }
+  tmAplicar('lab'); // define os tokens antes do primeiro desenho da tela.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tmIniciar);
   else tmIniciar();
   window.tmAplicarTemaVisual = tmAplicar;
