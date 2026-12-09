@@ -189,3 +189,13 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - O ajuste só muda a apresentação quando o sistema está em alto contraste; a condição de habilitado/desabilitado e a interação permanecem sob controle do código original.
 - Cache do Service Worker atualizado de `ab-lab-v45` para `ab-lab-v46`.
 - Validação estática por inspeção de CSS; conferência em Windows High Contrast continua pendente da bateria final.
+
+
+## Consistência de seleção, hover e foco — rodada 17
+- Revisados os estados interativos da folha-base e das duas folhas temáticas, incluindo botões primários, atalhos, opções selecionadas, blocos do inventário, itens do seletor, controles desabilitados e foco de teclado.
+- Confirmado que o hover da lista de itens usa o token `--seletor-hover`, com valor próprio para Umbrella (superfície clara) e AMOLED (fundo preto); os demais temas preservam o realce discreto sobre superfícies escuras.
+- Confirmado que seleção usa o acento da paleta em opções, blocos e botões ativos; o foco de teclado também usa o acento, enquanto `forced-colors: active` força o destaque de sistema `Highlight` com prioridade. Não foi encontrada regra de hover que reintroduza cores fixas do tema Dossiê sobre Umbrella ou AMOLED.
+- Os botões primários herdam fundo e texto pelos tokens de cada paleta; o efeito de hover é aplicado por brilho, sem trocar a identidade cromática. A combinação Umbrella mantém texto claro sobre vermelho escuro; AMOLED mantém texto escuro sobre botão claro.
+- Não foi identificada inconsistência que justificasse alterar CSS nesta rodada. Evitada uma mudança cosmética sem benefício comprovado.
+- A rodada foi uma revisão estática da cascata e dos seletores; não equivale a teste de mouse, toque, teclado ou leitor de tela em navegador. Esses testes continuam reservados à validação final.
+- Nenhum arquivo de lógica, dados, gameplay ou servidor foi alterado. Como só o relatório foi atualizado, a versão do cache do Service Worker permanece `ab-lab-v46`.
