@@ -315,3 +315,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Nenhuma incompatibilidade estática foi encontrada. Não foi necessário alterar CSS ou JavaScript; somente este relatório foi atualizado.
 - Validação feita por comparação e inspeção estática de código. Não equivale a teste de execução em navegador, instalação PWA, toque, teclado ou modo offline; esses testes permanecem reservados à bateria final.
 - Nenhuma regra, dado, mecânica, ficha, combate, lógica do servidor ou arquivo de propriedade da `main` foi modificado.
+
+
+## Auditoria de cobertura de tokens e paletas — rodada 31
+- Extraídos os 19 identificadores de tema definidos no controlador JavaScript e comparados com os seletores `data-tema` da folha de identidades. Todos os 19 possuem regra CSS correspondente; nenhum tema do seletor ficou sem paleta.
+- Revisadas as variáveis CSS referenciadas nas folhas base e temáticas. Todos os tokens utilizados possuem definição em alguma das folhas ou fallback explícito no próprio `var()`; não foram encontrados tokens sem resolução.
+- Confirmada a presença das opções contextuais: 2 temas do Laboratório, 11 do Painel do Mestre, 6 da Ficha do Jogador e o tema universal AMOLED.
+- A checagem é estática e não avalia a aparência final calculada pelo navegador, diferenças de renderização entre sistemas ou legibilidade em cada tela. Esses pontos seguem para a bateria final de testes reais.
+- Nenhuma alteração de código foi necessária; apenas este relatório foi atualizado. Nenhuma regra, dado, mecânica, ficha, combate, persistência funcional ou arquivo do servidor foi modificado.
