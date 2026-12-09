@@ -88,7 +88,10 @@
     const marca = document.querySelector('#tela-login .marca');
     if (!marca) return;
     const tema = tmLer(tmChaves.lab) || 'rpd';
-    marca.dataset.marca = tema === 'umbrella' ? 'umbrella' : 'rpd';
+    const tipo = tema === 'umbrella' ? 'umbrella' : 'rpd';
+    marca.dataset.marca = tipo;
+    const imagem = marca.querySelector('img');
+    if (imagem) imagem.setAttribute('src', 'icons/' + tipo + '.svg');
   }
   function tmAreaAtual() {
     const mesa = document.getElementById('tela-mesa');
