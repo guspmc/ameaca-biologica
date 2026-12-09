@@ -292,3 +292,7 @@ progress::-moz-progress-bar { background: var(--acento); }
     outline-offset: 2px;
   }
 }
+
+
+/* Contraste do indicador de conectividade Offline ativo. */
+#pilula-offline.ativa { color: var(--fundo); }
