@@ -238,3 +238,12 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Os outros pares auditados permaneceram acima de 4,5:1; menor resultado entre eles: 5,07:1 para texto de erro sobre painel.
 - Atualizada a versão do cache do Service Worker para `ab-lab-v48`, para que aparelhos instalados recebam o CSS corrigido.
 - Nenhuma alteração em regras, mecânicas, dados, lógica de ficha, combate ou servidor. Verificação estática; testes visuais reais seguem reservados para a bateria final.
+
+
+## Auditoria de contraste dos destaques — rodada 22
+- Revisados os estados ativos de navegação e seleção que exibem texto na cor `--acento` sobre a superfície `--painel-2`, considerando a cascata efetiva das folhas temáticas.
+- Foi identificada uma única exceção: a paleta Dossiê (base comum do Painel do Mestre e da Ficha) apresentava contraste de 4,35:1 para o texto de destaque, abaixo da referência de 4,5:1.
+- Ajustado o token textual `--acento` do Dossiê de `#e0584a` para `#e86a5b`, tanto na folha-base do tema quanto no seletor contextual de Dossiê. O contraste mínimo passou a 5,11:1 sobre `--painel-2` e 5,59:1 sobre `--painel`; a cor de fundo dos botões (`--acento-fundo`) não foi alterada.
+- As demais paletas permaneceram acima de 4,5:1 nesta verificação. O ajuste não muda estados, eventos ou regras: apenas melhora a legibilidade do destaque textual.
+- Cache do Service Worker atualizado para `ab-lab-v49`.
+- Verificação estática de tokens e cascata; inspeção visual em navegador e dispositivos permanece reservada à bateria final. Nenhuma lógica, dado, mecânica, ficha, combate ou arquivo do servidor foi modificado.
