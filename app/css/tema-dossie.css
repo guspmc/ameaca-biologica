@@ -465,3 +465,8 @@ progress::-moz-progress-bar { background: var(--acento); }
 .cr-chip[data-periculosidade="elite"]::before {content:"☠";}
 .cr-chip[data-periculosidade="chefe"]::before {content:"♛";}
 .cr-chip[data-periculosidade="perseguidor"]::before {content:"☣";}
+
+/* PV e Defesa da Criatura: ícones no resumo e no controle de PV. */
+.cr-pv > strong::before {content:"♥";display:inline-block;margin-right:5px;}
+.cr-resumo .cr-chip:nth-child(4) small {font-size:0;}
+.cr-resumo .cr-chip:nth-child(4) small::before {content:"🛡";font-size:.95rem;}
