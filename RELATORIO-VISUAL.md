@@ -407,3 +407,15 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Nenhuma regra, valor, estado, evento ou dado de combate foi alterado.
 - Cache do Service Worker atualizado de `ab-lab-v58` para `ab-lab-v59`.
 - Validação estática: seletores limitados ao contexto Mestre e breakpoint móvel; teste visual/interativo real permanece para a bateria final.
+
+
+## Posicionamento do seletor nos cabeçalhos do Laboratório — rodada 41
+- Auditoria de integração confirmou que o seletor é inserido no cabeçalho visível do Laboratório e da criação de Mesa.
+- Como esses cabeçalhos são flexíveis e horizontais, o seletor poderia disputar espaço com título e botão de retorno em larguras intermediárias.
+- CSS agora permite quebra de linha no cabeçalho e posiciona o seletor em uma linha própria, com largura disponível.
+- Posições no login, Painel do Mestre e Ficha do Jogador permanecem inalteradas.
+- Verificado estaticamente: o seletor do Mestre fica na barra de personagens (fora da raiz reorganizada); o seletor do Jogador fica no editor-topo; a barra inferior do Mestre continua criada fora de #conteudo-mesa.
+- `temas.js` continua carregado antes da renderização e observa transições de tela/classe; o Service Worker pré-cacheia CSS, JS e SVGs de tema.
+- Nenhuma lógica de tela, navegação, permissão, Mesa ou ficha foi alterada.
+- Cache do Service Worker atualizado de `ab-lab-v59` para `ab-lab-v60`.
+- Validação estática concluída; teste visual real em larguras móveis/intermediárias e persistência de preferências fica para a bateria final.

@@ -392,3 +392,16 @@ progress::-moz-progress-bar { background: var(--acento); }
     min-height: 44px;
   }
 }
+
+
+/* Seletor do Laboratório e da criação de Mesa em linha própria no cabeçalho. */
+#tela-lab > .topo,
+#tela-criar > .topo {
+  flex-wrap: wrap;
+}
+#tela-lab > .topo > .tm-aparencia,
+#tela-criar > .topo > .tm-aparencia {
+  flex: 1 1 100%;
+  order: 3;
+  min-width: 0;
+}
