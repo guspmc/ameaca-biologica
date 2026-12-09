@@ -346,3 +346,12 @@ progress::-moz-progress-bar { background: var(--acento); }
   color: var(--suave);
   opacity: 1;
 }
+
+
+/* Safe area inferior: mantém os atalhos acima da área do indicador de início. */
+.barra-inferior {
+  padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+}
+.painel-mestre.com-barra-perseguicao {
+  padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
+}

@@ -359,3 +359,13 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Contraste de `--suave` sobre `--painel-2` calculado em 16 paletas contextuais: mínimo 4,62:1 (Umbrella); as demais ficam acima desse valor. Dossiê e AMOLED usam seus tokens base correspondentes.
 - Alteração apenas de CSS; nenhum conteúdo, cálculo ou fluxo de rolagem foi modificado. Cache do Service Worker atualizado para `ab-lab-v54`.
 - Verificação estática; leitura visual em navegador e dispositivos reais continua pendente.
+
+
+## Área segura inferior da navegação — rodada 36
+- A auditoria da navegação persistente confirmou que a barra inferior usa posicionamento fixo e que a barra de Perseguição já mede a altura real da navegação por `offsetHeight`, sem depender de uma altura presumida.
+- Identificada uma lacuna para dispositivos com área segura inferior (por exemplo, aparelhos com indicador de início): a navegação não reservava espaço para `safe-area-inset-bottom`.
+- A barra inferior agora acrescenta a área segura ao preenchimento inferior. O espaço de rolagem do Painel do Mestre com Perseguição também acompanha esse acréscimo, evitando que o fim do conteúdo fique encoberto.
+- Como a barra de Perseguição mede a altura efetiva da navegação, sua posição acompanha automaticamente a nova altura; nenhum JavaScript de jogo ou de navegação precisou ser alterado.
+- Cache do Service Worker atualizado de `ab-lab-v54` para `ab-lab-v55`.
+- Alteração exclusivamente de apresentação e adaptação a dispositivos. Nenhuma regra, dado, mecânica, ficha, combate, persistência funcional ou lógica do servidor foi modificada.
+- Validação estática por inspeção das regras CSS e do cálculo de posicionamento existente. A confirmação em iOS/Android, navegadores e orientação de tela permanece pendente da bateria final.
