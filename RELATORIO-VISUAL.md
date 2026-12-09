@@ -158,3 +158,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - A implementação atual do Perseguidor usa a mesma estrutura `.barra-contagem` das barras de Bio-Infecção; seus quatro estados agora recebem cores da paleta ativa.
 - Em todas as 17 paletas, o texto principal sobre o fundo de perigo ficou entre 7,16:1 e 11,33:1; a borda de perigo sobre esse fundo ficou entre 4,97:1 e 5,94:1.
 - Nenhuma nova alteração de código foi necessária nesta rodada. A revisão foi estática e não substitui a inspeção da interface renderizada.
+
+## Correção de aplicação real das cores das barras — rodada 13
+- Uma inspeção mais profunda da cascata revelou que a folha-base `estilo.css` ainda declarava cores hexadecimais diretamente nos seletores de cada estado das barras. Portanto, os tokens de cor auditados nas rodadas anteriores não estavam sendo consumidos por esses elementos renderizados.
+- Corrigido em `tema-dossie.css`: os quatro estados das barras agora usam `--barra-verde`, `--barra-amarela`, `--barra-laranja` e `--barra-vermelha`; o texto usa `--barra-texto`.
+- Confirmada a ordem de carregamento: folha-base primeiro, folhas temáticas depois. Os seletores temáticos têm a mesma especificidade dos seletores de estado da folha-base e prevalecem por ordem de carregamento.
+- Recalculados os 68 pares de texto/fundo das 17 paletas com os valores efetivamente consumidos pelos seletores. Todos atingem ao menos 4,5:1; mínimo de 4,50:1.
+- Cache do Service Worker atualizado de `ab-lab-v42` para `ab-lab-v43`.
+- Esta rodada corrige a ligação entre tokens e componentes; continua pendente a inspeção visual em navegador e dispositivos reais.
