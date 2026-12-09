@@ -351,3 +351,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Nenhum cálculo de PV, limiar de vulnerabilidade, dano ou estado de criatura foi alterado. A mudança é exclusivamente CSS.
 - Cache do Service Worker atualizado de `ab-lab-v52` para `ab-lab-v53`.
 - Validação estática; inspeção visual e leitura em dispositivos reais seguem pendentes da bateria final.
+
+
+## Legibilidade dos metadados da mini-ficha — rodada 35
+- A inspeção de acessibilidade da mini-ficha encontrou opacidade reduzida em `.cr-chip small`, `.cr-teste small` e `.cr-titulo`. A opacidade aplicada sobre texto já suave poderia reduzir o contraste real.
+- Os três elementos agora usam diretamente `--suave` com opacidade integral. Isso mantém a hierarquia visual sem atenuar artificialmente o texto.
+- Contraste de `--suave` sobre `--painel-2` calculado em 16 paletas contextuais: mínimo 4,62:1 (Umbrella); as demais ficam acima desse valor. Dossiê e AMOLED usam seus tokens base correspondentes.
+- Alteração apenas de CSS; nenhum conteúdo, cálculo ou fluxo de rolagem foi modificado. Cache do Service Worker atualizado para `ab-lab-v54`.
+- Verificação estática; leitura visual em navegador e dispositivos reais continua pendente.

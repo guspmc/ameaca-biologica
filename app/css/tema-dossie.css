@@ -337,3 +337,12 @@ progress::-moz-progress-bar { background: var(--acento); }
   background: var(--painel-2);
   border-color: var(--borda);
 }
+
+
+/* Metadados da mini-ficha: usar cor suave real, sem reduzir opacidade do texto. */
+:root[data-area] .cr-chip small,
+:root[data-area] .cr-teste small,
+:root[data-area] .cr-titulo {
+  color: var(--suave);
+  opacity: 1;
+}
