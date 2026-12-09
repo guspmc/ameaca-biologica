@@ -29,6 +29,8 @@
   --categoria-expansao: #b59a5a;
   --categoria-municao: #b59a5a;
   --sombra: rgba(0, 0, 0, 0.55);
+  --trilho-progresso: #262017;
+  --seletor-hover: rgba(255, 255, 255, 0.08);
   --raio: 4px;
   --mono: ui-monospace, "Cascadia Mono", "Courier New", Courier, monospace;
 }
@@ -161,7 +163,7 @@ textarea { width: 100%; padding: 12px 14px; font: inherit; color: var(--texto); 
 .seletor-abas { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
 .seletor-lista { list-style: none; margin: 0; padding: 0; max-height: 42vh; overflow-y: auto; }
 .seletor-item { display: flex; gap: 8px; align-items: baseline; width: 100%; padding: 8px; text-align: left; background: transparent; color: inherit; border: 0; border-bottom: 1px solid var(--borda, #333); font: inherit; cursor: pointer; }
-.seletor-item:hover:not(:disabled), .seletor-item:focus-visible { background: rgba(224, 88, 74, 0.12); }
+.seletor-item:hover:not(:disabled), .seletor-item:focus-visible { background: var(--seletor-hover); }
 .seletor-item:disabled { opacity: 0.4; cursor: not-allowed; }
 .si-nome { flex: 1; }
 .si-detalhe, .si-esp { color: var(--suave); font-family: var(--mono); font-size: 0.72rem; white-space: nowrap; }
@@ -215,8 +217,8 @@ details.recolher[open] > summary { border-bottom: 1px solid var(--borda, #333); 
 .exame-fundo { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.7); }
 .exame { width: min(26rem, 100%); max-height: 90vh; overflow-y: auto; padding: 14px; background: var(--painel, #1b1b1b); border: 1px solid var(--acento); border-radius: 6px; }
 .exame-imagem { display: block; max-width: 100%; max-height: 40vh; margin: 10px auto; border-radius: 4px; }
-progress { appearance: none; -webkit-appearance: none; border: 0; border-radius: 2px; background: #2a2a2a; }
-progress::-webkit-progress-bar { background: #2a2a2a; border-radius: 2px; }
+progress { appearance: none; -webkit-appearance: none; border: 0; border-radius: 2px; background: var(--trilho-progresso, var(--painel-2)); }
+progress::-webkit-progress-bar { background: var(--trilho-progresso, var(--painel-2)); border-radius: 2px; }
 progress::-webkit-progress-value { background: var(--acento); border-radius: 2px; }
 progress::-moz-progress-bar { background: var(--acento); }
 
