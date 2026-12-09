@@ -464,3 +464,5 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Removidas as duas declarações duplicadas de `.cr-vulneravel` e `.cr-derrotada` em `tema-identidades.css`. A folha Dossiê agora controla esses estados com `--perigo`/`--perigo-fundo` para vulnerável e `--texto`/`--painel-2` para derrotada.
 - A mudança é exclusivamente CSS e restaura a correção de contraste já prevista, sem tocar em lógica, dados ou componentes.
 - Revisão estática da cascata; a aparência final ainda depende da bateria em navegador.
+
+- Após a correção CSS da rodada 46, o cache do Service Worker foi incrementado de `ab-lab-v60` para `ab-lab-v61`, garantindo nova instalação do conjunto estático atualizado.
