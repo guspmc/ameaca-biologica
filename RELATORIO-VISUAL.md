@@ -166,3 +166,10 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Recalculados os 68 pares de texto/fundo das 17 paletas com os valores efetivamente consumidos pelos seletores. Todos atingem ao menos 4,5:1; mínimo de 4,50:1.
 - Cache do Service Worker atualizado de `ab-lab-v42` para `ab-lab-v43`.
 - Esta rodada corrige a ligação entre tokens e componentes; continua pendente a inspeção visual em navegador e dispositivos reais.
+
+## Foco de teclado e movimento reduzido — rodada 14
+- A folha-base não remove o contorno de foco com `outline:none`, mas os botões e atalhos não tinham um estilo de foco temático explícito.
+- Adicionado contorno de foco visível de 2 px, com afastamento, para botões, links, elementos com papel de botão e elementos com `tabindex`. O contorno usa o acento da paleta ativa.
+- Adicionada regra `prefers-reduced-motion: reduce` para remover as transições das barras de contagem e da régua do Perseguidor quando o sistema solicitar movimento reduzido.
+- Cache do Service Worker atualizado para `ab-lab-v44`.
+- A alteração é de apresentação e acessibilidade; não modifica eventos, navegação ou comportamento de jogo.
