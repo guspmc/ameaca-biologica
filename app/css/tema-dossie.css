@@ -358,3 +358,14 @@ progress::-moz-progress-bar { background: var(--acento); }
 .painel-mestre.com-barra-perseguicao {
   padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
 }
+
+
+/* Formulários do Mestre: uma coluna em celulares estreitos evita campos comprimidos. */
+@media (max-width: 430px) {
+  .form-encontro-mestre {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .form-encontro-mestre > .campo-celula {
+    grid-column: 1 / -1;
+  }
+}

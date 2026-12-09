@@ -378,3 +378,12 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Alteração apenas de CSS; não altera a estrutura de dados, a organização das seções, os limites da Mesa ou qualquer regra de jogo.
 - Cache do Service Worker atualizado de `ab-lab-v55` para `ab-lab-v56`.
 - Validação estática por inspeção dos seletores e breakpoints. A confirmação visual em diferentes larguras e orientações continua reservada à bateria final.
+
+
+## Formulários do Mestre em celulares estreitos — rodada 38
+- A inspeção do Criador de Encontros mostrou que seus campos são organizados em pares dentro de uma grade de duas colunas, sem breakpoint específico para celulares estreitos.
+- Em viewports de até 430 px, o formulário agora usa uma única coluna. Os campos agrupados ocupam a largura disponível, reduzindo compressão de rótulos e controles em telas pequenas.
+- Em telas maiores, o layout de duas colunas permanece inalterado.
+- A regra é restrita à classe visual `.form-encontro-mestre`; não altera conteúdo, validação, cálculos, sorteios, salvamento ou comportamento dos formulários.
+- Cache do Service Worker atualizado de `ab-lab-v56` para `ab-lab-v57`.
+- Validação estática: seletor restrito ao breakpoint móvel, chaves CSS balanceadas e inspeção da estrutura DOM que monta os campos. Testes de toque e renderização real permanecem para a bateria final.
