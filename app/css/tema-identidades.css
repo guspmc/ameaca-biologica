@@ -119,8 +119,6 @@
 :root[data-area] .barra-contagem[data-cor="amarela"] .bc-fundo { background:var(--barra-amarela); }
 :root[data-area] .barra-contagem[data-cor="laranja"] .bc-fundo { background:var(--barra-laranja); }
 :root[data-area] .barra-contagem[data-cor="vermelha"] .bc-fundo { background:var(--barra-vermelha); }
-:root[data-area] .cr-vulneravel { background:var(--perigo-fundo); color:var(--texto); }
-:root[data-area] .cr-derrotada { background:var(--painel-2); color:var(--suave); }
 :root[data-area] .bloco-protecao { border-left-color:var(--categoria-protecao); }
 :root[data-area] .bloco-consumivel { border-left-color:var(--categoria-consumivel); }
 :root[data-area] .bloco-expansao, :root[data-area] .bloco-municao, :root[data-area] .bloco-moedas { border-left-color:var(--categoria-expansao); }

@@ -457,3 +457,10 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Limitação de CI: `.github/workflows/testes.yml` executa em push somente para `main` e `jill/painel-do-mestre`, e em pull request direcionado a `main`. A branch `visual/temas` não está nos gatilhos. Não alteramos o workflow porque ele está fora do escopo visual autorizado; portanto, não há resultado de CI que valide esta branch.
 - `npm test` contém a suíte automatizada do servidor, Mesas, regras, fichas e Painel do Mestre, mas não valida renderização visual, responsividade, leitores de tela ou instalação/offline em navegadores reais.
 - Nenhum código de execução foi alterado nesta rodada. A checagem foi estática por árvore do Git, HTML, Service Worker e configuração de CI. A bateria em navegador e dispositivos permanece pendente.
+
+
+## Correção de cascata CSS na mini-ficha de Criatura — rodada 46
+- A auditoria de cascata identificou dois seletores com a mesma especificidade repetidos em `tema-dossie.css` e `tema-identidades.css`. Como `tema-identidades.css` é carregado depois, suas declarações antigas sobrescreviam as cores semânticas corrigidas na folha Dossiê.
+- Removidas as duas declarações duplicadas de `.cr-vulneravel` e `.cr-derrotada` em `tema-identidades.css`. A folha Dossiê agora controla esses estados com `--perigo`/`--perigo-fundo` para vulnerável e `--texto`/`--painel-2` para derrotada.
+- A mudança é exclusivamente CSS e restaura a correção de contraste já prevista, sem tocar em lógica, dados ou componentes.
+- Revisão estática da cascata; a aparência final ainda depende da bateria em navegador.
