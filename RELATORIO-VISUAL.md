@@ -97,3 +97,12 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - A checagem é limitada aos tokens hexadecimais declarados nas paletas. Não substitui a auditoria da interface renderizada, nem avalia texto sobre imagens, estados transitórios ou componentes que usam cores próprias.
 - Confirmado que o seletor possui altura mínima de 44 px e que os atalhos móveis recebem área mínima de 44 × 44 px.
 - O service worker inclui as duas folhas de tema, o controlador JavaScript e os dois emblemas SVG; versão atual: `ab-lab-v42`.
+
+
+## Auditoria de contexto — rodada 6
+- Identificado e corrigido um erro na detecção do Painel do Mestre: `painel-layout.js` aplica a classe `.painel-mestre` diretamente ao elemento-raiz `#conteudo-mesa`; a busca anterior com `querySelector()` não encontrava a própria raiz.
+- A identificação agora considera o papel da Mesa (`estado.mesaAtual.papel`) e, como confirmação estrutural, a classe aplicada ao próprio contêiner ou a um descendente.
+- O alvo do seletor do Mestre também reconhece a classe no contêiner-raiz, permitindo posicioná-lo junto à barra de personagens quando ela existir.
+- A alteração ficou restrita a `app/js/temas.js`; nenhuma lógica de jogo, dado ou servidor foi modificada.
+- A sintaxe JavaScript foi validada por compilação estática. A confirmação visual da troca de tema e do posicionamento continua reservada à bateria final em navegador.
+- A comparação com `main` após a correção permaneceu em 26 commits à frente, 0 atrás, com os mesmos oito arquivos exclusivamente visuais.
