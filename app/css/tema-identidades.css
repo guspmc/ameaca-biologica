@@ -1,3 +1,6 @@
+/* O carimbo de arquivo pertence às telas temáticas de Mesa, não ao Laboratório. */
+:root[data-area="lab"] .marca::after { content:none; }
+
 /* Identidades visuais por área. Tokens e decoração apenas. */
 :root[data-tema-global="amoled"] {
   --fundo:#000; --painel:#080808; --painel-2:#111; --borda:#303030;
