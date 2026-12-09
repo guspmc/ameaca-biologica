@@ -100,8 +100,11 @@
     const criar = document.getElementById('tela-criar');
     if (mesa && !mesa.hidden) {
       const conteudo = document.getElementById('conteudo-mesa');
-      if (conteudo && conteudo.querySelector('.painel-mestre')) return 'mestre';
-      if (conteudo && conteudo.querySelector('.editor-ficha')) return 'jogador';
+      // O layout marca o próprio #conteudo-mesa com .painel-mestre.
+      // querySelector() não inclui o elemento-raiz, então verificamos ambos.
+      const papel = typeof estado !== 'undefined' ? estado.mesaAtual?.papel : null;
+      if (papel === 'mestre' || (conteudo && (conteudo.classList.contains('painel-mestre') || conteudo.querySelector('.painel-mestre')))) return 'mestre';
+      if (papel === 'jogador' || (conteudo && conteudo.querySelector('.editor-ficha'))) return 'jogador';
       return 'jogador';
     }
     if ((lab && !lab.hidden) || (login && !login.hidden) || (criar && !criar.hidden)) return 'lab';
@@ -121,7 +124,10 @@
     const conteudo = document.getElementById('conteudo-mesa');
     if (!conteudo) return null;
     const ficha = conteudo.querySelector('.editor-ficha');
-    const painel = conteudo.querySelector('.painel-mestre');
+    // .painel-mestre é aplicado ao próprio #conteudo-mesa pelo painel-layout.js.
+    const painel = conteudo.classList.contains('painel-mestre')
+      ? conteudo
+      : conteudo.querySelector('.painel-mestre');
     if (ficha) return ficha.querySelector('.editor-topo') || ficha;
     if (painel) return painel.querySelector('.barra-personagens') || painel;
     return document.querySelector('#tela-mesa > .topo');
