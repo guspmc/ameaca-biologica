@@ -466,3 +466,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Revisão estática da cascata; a aparência final ainda depende da bateria em navegador.
 
 - Após a correção CSS da rodada 46, o cache do Service Worker foi incrementado de `ab-lab-v60` para `ab-lab-v61`, garantindo nova instalação do conjunto estático atualizado.
+
+
+## Revisão cruzada final de temas e tokens — rodada 47
+- Repetida a comparação de seletores CSS entre `tema-identidades.css` e `tema-dossie.css` após a correção da rodada 46: não restaram seletores duplicados entre as duas folhas.
+- Recontadas as opções no controlador e os seletores de paleta: 19 IDs contextuais no JavaScript e 19 correspondências na folha de identidades, sem tema ausente.
+- Revisadas as referências de variáveis CSS da folha Dossiê. A única referência sem declaração local é `--seta`, que possui fallback explícito de 16 px na própria declaração; portanto, não é token ausente.
+- Confirmado Service Worker em `ab-lab-v61`.
+- Auditoria estática concluída para esta rodada; não substitui teste de renderização ou interação em navegador/dispositivos.
