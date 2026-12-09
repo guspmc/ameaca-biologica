@@ -491,3 +491,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Confirmadas quatro chaves locais distintas (`ab-tema-lab`, `ab-tema-mestre`, `ab-tema-jogador`, `ab-tema-global`). O modo AMOLED é global e não apaga as preferências contextuais; ao escolher uma paleta contextual, o modo global é desativado e a preferência da área é gravada.
 - A marca do login deriva da preferência do Laboratório (RPD/Umbrella), sem interferir nas marcas ou temas dentro da Mesa.
 - A revisão estática não encontrou falha de roteamento ou persistência que justificasse alteração de código nesta rodada. Persistência real entre sessões, alternância Mestre/Jogador em execução e posicionamento responsivo do seletor ainda dependem da bateria em navegador.
+
+
+## Auditoria cruzada de tokens e componentes da Mesa — rodada 50
+- Cruzadas as referências `var(--...)` nas folhas de estilo com as declarações semânticas das folhas temáticas.
+- Nenhum token sem fallback foi encontrado. As duas referências sem declaração temática local (`--seta` e `--altura-barra-sup`) têm fallbacks explícitos nos próprios usos, preservando o comportamento quando não há valor definido.
+- Revisados os componentes efetivamente construídos pelo Painel do Mestre e pela Ficha do Jogador: barras persistentes, atalhos, chips de personagens, indicadores, atributos, perícias, condições, inventário/equipamentos, cartões, controles e estados de combate. Os componentes utilizam classes e variáveis semânticas da folha-base; as paletas atuam por tokens e seletores de identidade, sem exigir alterações nos módulos de regras.
+- A checagem não identificou incompatibilidade estática que justificasse mudança de CSS ou JavaScript nesta rodada. Não foram alterados arquivos de execução.
+- Limitação: análise de classes e tokens não substitui inspeção visual de estados reais, foco/teclado, toque, tamanhos de tela e contraste medido após composição do navegador. Esses pontos permanecem na bateria final.
