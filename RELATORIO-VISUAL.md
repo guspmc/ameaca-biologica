@@ -126,3 +126,12 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - A preferência de movimento reduzido cobre a animação tátil dos botões. As transições funcionais de outros componentes não foram alteradas nesta rodada.
 - Alterações limitadas a `app/css/tema-dossie.css` e `app/css/tema-identidades.css`; nenhum arquivo de lógica, dados ou servidor foi modificado.
 - Validação estática confirma os tokens e os overrides de Umbrella/AMOLED. A legibilidade real dos glifos, contraste renderizado e comportamento visual continuam pendentes da bateria final em navegador e dispositivos.
+
+## Auditoria semântica de estados — rodada 9
+- Revisadas as declarações de tokens de estado para as paletas RPD, Umbrella, RE0–RE9, Jill, Leon, Claire, Chris, Grace, Dossiê e a sobreposição AMOLED.
+- Nas paletas escuras com tokens explícitos, os pares verificados para texto principal/secundário, aviso, erro e sucesso sobre painéis, além do texto de perigo sobre fundo de perigo, permaneceram acima de 4,5:1.
+- O realce de seleção e foco usa o acento contextual; os estados desabilitados preservam os controles e reduzem a ênfase visual sem alterar sua semântica ou comportamento.
+- Umbrella utiliza cores específicas para superfície clara e já define tokens próprios de erro, sucesso, aviso e perigo; Dossiê herda os tokens de estado da folha-base. AMOLED redefine os estados globais para manter legibilidade em fundo preto.
+- A checagem é estática e limitada aos tokens declarados. Não representa medição de todos os componentes renderizados, especialmente estados compostos, opacidades, ícones e cores herdadas da folha-base.
+- Nenhuma inconsistência que justificasse alteração de código foi identificada nesta rodada. Nenhum arquivo de lógica, dados ou servidor foi tocado.
+- A validação visual em navegador, nos tamanhos móvel e desktop, continua pendente para a bateria final.
