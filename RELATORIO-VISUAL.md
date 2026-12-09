@@ -151,3 +151,10 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - O contraste da borda de perigo do Dossiê, corrigido na rodada 10, permanece em 5,35:1.
 - A checagem é programática e baseada nos tokens; a aparência final, especialmente a distinção visual entre amarelo/laranja e os estados adjacentes, ainda precisa ser observada na bateria final de navegador.
 - Alterações limitadas às folhas CSS de identidade. Nenhuma regra, dado, lógica de jogo ou arquivo do servidor foi alterado.
+
+## Revisão final de cores residuais — rodada 12
+- Foram examinadas as declarações de cor fixas da folha-base da aplicação e suas sobrescritas no conjunto visual.
+- As cores funcionais de combate, vulnerabilidade/derrota de criaturas e barras de contagem recebem tokens de área nas folhas visuais. As cores fixas restantes identificadas pertencem à impressão e ao fundo branco do QR Code, mantidos intencionalmente.
+- A implementação atual do Perseguidor usa a mesma estrutura `.barra-contagem` das barras de Bio-Infecção; seus quatro estados agora recebem cores da paleta ativa.
+- Em todas as 17 paletas, o texto principal sobre o fundo de perigo ficou entre 7,16:1 e 11,33:1; a borda de perigo sobre esse fundo ficou entre 4,97:1 e 5,94:1.
+- Nenhuma nova alteração de código foi necessária nesta rodada. A revisão foi estática e não substitui a inspeção da interface renderizada.
