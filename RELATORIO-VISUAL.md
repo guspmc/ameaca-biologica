@@ -46,7 +46,7 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - `app/js/temas.js`: preferências locais, aplicação por contexto, seletor e troca do emblema do login.
 - `app/icons/rpd.svg`, `app/icons/umbrella.svg`: emblemas vetoriais locais simplificados.
 - `app/index.html`: carregamento antecipado do controlador e da folha visual.
-- `app/sw.js`: cache offline dos novos arquivos e versão incrementada para `ab-lab-v38`.
+- `app/sw.js`: cache offline dos novos arquivos e versão incrementada para `ab-lab-v41`.
 - `RELATORIO-VISUAL.md`: este documento.
 
 ## Decisões e limites
@@ -80,3 +80,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - No desktop, a navegação da Ficha mantém os rótulos e recebe apenas um símbolo auxiliar.
 - Não foram alterados arquivos de lógica nem os textos/ações dos botões.
 - A escolha dos símbolos é provisória e será refinada na validação visual humana.
+
+
+## Revisão de contraste — rodada 4
+- Foi feita uma verificação programática das combinações de tokens das paletas de área: texto principal sobre fundo, painel e campo; texto secundário sobre fundo; e texto de botão sobre fundo de botão.
+- A revisão identificou acentos com contraste insuficiente sobre o painel secundário em RE2/RE3, Jill, Claire, Leon, RE4 e RE6. Os tons foram clareados mantendo a identidade cromática de cada tema.
+- A verificação posterior dos acentos sobre o painel secundário ficou acima de 4,5:1 nas paletas revisadas; os pares de texto principal e texto secundário verificados também permaneceram acima de 4,5:1.
+- Esta é uma checagem de tokens, não uma auditoria WCAG completa da interface renderizada. Estados, ícones, bordas, imagens e cores fixas residuais ainda dependem de validação visual.
+- A versão do cache do service worker foi atualizada para `ab-lab-v41`.
