@@ -181,3 +181,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - A alteração é restrita à apresentação e à semântica do seletor visual; não altera regras, navegação ou estado de jogo.
 - Cache do Service Worker atualizado de `ab-lab-v44` para `ab-lab-v45`.
 - Validação desta rodada é estática por inspeção dos arquivos. O comportamento em Windows High Contrast/forced-colors e leitores de tela ainda precisa ser conferido na bateria final em navegador.
+
+
+## Ajuste dos estados desabilitados em alto contraste — rodada 16
+- A revisão complementar identificou que alguns controles desabilitados e conteúdos inertes ainda herdavam opacidade reduzida da folha-base, o que poderia diminuir a legibilidade no modo `forced-colors`.
+- No modo de alto contraste, esses estados passam a usar `GrayText` e opacidade integral, incluindo botões, itens do seletor, blocos de inventário, opções de perícia/atributo desabilitadas, conteúdo inerte e cartões marcados como desativados.
+- O ajuste só muda a apresentação quando o sistema está em alto contraste; a condição de habilitado/desabilitado e a interação permanecem sob controle do código original.
+- Cache do Service Worker atualizado de `ab-lab-v45` para `ab-lab-v46`.
+- Validação estática por inspeção de CSS; conferência em Windows High Contrast continua pendente da bateria final.
