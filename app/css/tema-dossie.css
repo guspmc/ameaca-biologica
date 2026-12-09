@@ -323,3 +323,17 @@ progress::-moz-progress-bar { background: var(--acento); }
   :root[data-area] .botao,
   :root[data-area] .bc-botao { box-shadow: none; }
 }
+
+
+/* Estados da mini-ficha de Criatura: cores semânticas seguem a paleta ativa. */
+:root[data-area] .cr-etiqueta { border: 1px solid var(--borda); }
+:root[data-area] .cr-vulneravel {
+  color: var(--perigo);
+  background: var(--perigo-fundo);
+  border-color: var(--perigo);
+}
+:root[data-area] .cr-derrotada {
+  color: var(--texto);
+  background: var(--painel-2);
+  border-color: var(--borda);
+}

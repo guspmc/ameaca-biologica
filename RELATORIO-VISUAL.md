@@ -342,3 +342,12 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - A versão do cache do Service Worker foi elevada de `ab-lab-v51` para `ab-lab-v52` para distribuir a folha CSS atualizada.
 - Alteração restrita a apresentação. Nenhuma regra, dado, mecânica, ficha, combate, persistência funcional ou lógica do servidor foi modificada.
 - Verificação estática feita; teste de toque real, pressão, foco e renderização entre navegadores permanece pendente da bateria final.
+
+
+## Estados visuais da mini-ficha de Criatura — rodada 34
+- Auditoria dos componentes v0.18 identificou duas etiquetas com cores fixas na folha base: `.cr-vulneravel` (fundo marrom e texto branco) e `.cr-derrotada` (cinza e branco).
+- As etiquetas agora consomem tokens semânticos da paleta ativa. Vulnerável usa `--perigo` sobre `--perigo-fundo`; Derrotada usa `--texto` sobre `--painel-2`. A borda acompanha os tokens de interface.
+- Contraste calculado nas 16 paletas explícitas com tokens de perigo: Vulnerável varia de 4,97:1 a 5,94:1. Derrotada varia de 9,61:1 a 11,59:1. O tema base e o modo AMOLED herdam os tokens semânticos definidos no tema Dossiê/sobreposição AMOLED.
+- Nenhum cálculo de PV, limiar de vulnerabilidade, dano ou estado de criatura foi alterado. A mudança é exclusivamente CSS.
+- Cache do Service Worker atualizado de `ab-lab-v52` para `ab-lab-v53`.
+- Validação estática; inspeção visual e leitura em dispositivos reais seguem pendentes da bateria final.
