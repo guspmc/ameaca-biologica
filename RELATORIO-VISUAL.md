@@ -115,3 +115,14 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - O observador de mutações não entra em ciclo contínuo ao inserir o seletor: na mutação seguinte, reconhece o seletor já presente no alvo e encerra a atualização.
 - Revisados os pontos de inserção do seletor no Login, Laboratório, Criação, Painel do Mestre e Ficha. Os seletores usados correspondem às estruturas encontradas no HTML e nos arquivos de layout da `main`.
 - Esta rodada foi estática e de leitura de código. Não substitui a validação de interação em navegador, que continua reservada à bateria final.
+
+
+## Auditoria de estados e navegação — rodada 8
+- A revisão encontrou dois estados visuais com cores fixas na folha de tema: o trilho de elementos `<progress>` e o realce de hover/foco da lista de itens do seletor.
+- Os dois estados agora usam tokens semânticos (`--trilho-progresso` e `--seletor-hover`), evitando que cores da paleta Dossiê vazem para Umbrella e Preto AMOLED.
+- Umbrella recebe trilho claro e realce discreto sobre superfície clara; AMOLED recebe trilho escuro e realce claro sutil. As demais paletas mantêm valores coerentes com a base escura.
+- Revisada a navegação inferior da Ficha: os botões mantêm o texto original no conteúdo acessível, mesmo quando a apresentação visual móvel reduz o tamanho do texto e exibe símbolos. Os atalhos do Mestre também mantêm texto e título descritivo.
+- Os SVGs RPD e Umbrella são vetores locais simples, com rótulos acessíveis e sem dependência externa.
+- A preferência de movimento reduzido cobre a animação tátil dos botões. As transições funcionais de outros componentes não foram alteradas nesta rodada.
+- Alterações limitadas a `app/css/tema-dossie.css` e `app/css/tema-identidades.css`; nenhum arquivo de lógica, dados ou servidor foi modificado.
+- Validação estática confirma os tokens e os overrides de Umbrella/AMOLED. A legibilidade real dos glifos, contraste renderizado e comportamento visual continuam pendentes da bateria final em navegador e dispositivos.
