@@ -421,3 +421,47 @@ progress::-moz-progress-bar { background: var(--acento); }
 .tm-aparencia-marca[hidden] { display:none; }
 #tela-login .tm-aparencia-marca { width:30px; height:30px; }
 #tela-login .tm-aparencia { align-items:center; }
+
+/* Ícones compactos na barra persistente da Ficha. */
+#ficha-barra-superior > .indicador {position:relative;}
+#ficha-barra-superior > .indicador .ind-label {font-size:0;line-height:1;min-height:1.15em;}
+#ficha-barra-superior > .indicador .ind-label::before {font-size:1.05rem;display:inline-block;line-height:1;}
+#ficha-barra-superior > .indicador:nth-child(1) .ind-label::before {content:"♥";}
+#ficha-barra-superior > .indicador:nth-child(2) .ind-label::before {content:"ϟ";}
+#ficha-barra-superior > .indicador:nth-child(3) .ind-label::before {content:"🧬";}
+#ficha-barra-superior > .indicador .ajuste {min-width:30px;}
+#ficha-barra-superior {flex-wrap:wrap;}
+.tm-condicoes-ativas {display:flex;align-items:center;justify-content:center;gap:5px;flex:1 0 100%;min-height:18px;padding:0 4px 2px;}
+.tm-condicao-icone {display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border:1px solid var(--perigo);border-radius:4px;color:var(--perigo);background:var(--perigo-fundo);font-size:12px;line-height:1;font-weight:700;cursor:help;}
+
+/* Resumo do Mestre: indicadores acompanhados de ícones. */
+.resumo-grade-mestre > div {position:relative;}
+.resumo-grade-mestre > div > span.dica {display:block;font-size:0;line-height:1;min-height:1.1em;}
+.resumo-grade-mestre > div > span.dica::before {display:inline-block;font-size:1rem;line-height:1.1;}
+.resumo-grade-mestre > div:nth-child(1) > span.dica::before {content:"♥";}
+.resumo-grade-mestre > div:nth-child(2) > span.dica::before {content:"ϟ";}
+.resumo-grade-mestre > div:nth-child(3) > span.dica::before {content:"🧬";}
+.resumo-grade-mestre > div:nth-child(4) > span.dica::before {content:"🛡";}
+.resumo-grade-mestre > div:nth-child(5) > span.dica::before {content:"◴";}
+.resumo-grade-mestre > div:nth-child(6) > span.dica::before {content:"◉";}
+.resumo-grade-mestre > div:nth-child(7) > span.dica::before {content:"💪";}
+.resumo-grade-mestre > div:nth-child(8) > span.dica::before {content:"➤";}
+.resumo-grade-mestre > div:nth-child(9) > span.dica::before {content:"🧠";}
+
+/* Cinco testes da Criatura recebem os mesmos símbolos. */
+.cr-testes .cr-teste:nth-child(n+5):nth-child(-n+9) small {font-size:0;}
+.cr-testes .cr-teste:nth-child(n+5):nth-child(-n+9) small::before {font-size:.95rem;}
+.cr-testes .cr-teste:nth-child(5) small::before {content:"◴";}
+.cr-testes .cr-teste:nth-child(6) small::before {content:"💪";}
+.cr-testes .cr-teste:nth-child(7) small::before {content:"➤";}
+.cr-testes .cr-teste:nth-child(8) small::before {content:"🧠";}
+.cr-testes .cr-teste:nth-child(9) small::before {content:"◉";}
+
+/* Periculosidade oficial do Arquivo do Mestre. */
+.cr-chip[data-periculosidade] {display:inline-flex;align-items:center;gap:5px;}
+.cr-chip[data-periculosidade]::before {font-size:1rem;line-height:1;}
+.cr-chip[data-periculosidade="comum"]::before {content:"●";}
+.cr-chip[data-periculosidade="perigosa"]::before {content:"⚠";}
+.cr-chip[data-periculosidade="elite"]::before {content:"☠";}
+.cr-chip[data-periculosidade="chefe"]::before {content:"♛";}
+.cr-chip[data-periculosidade="perseguidor"]::before {content:"☣";}

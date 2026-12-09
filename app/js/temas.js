@@ -164,10 +164,27 @@
       if (encerrar) alvo.insertBefore(seletor, encerrar); else alvo.append(seletor);
     } else alvo.prepend(seletor);
   }
+
+  const tmIconesCondicao = {'Cego':'◉̸','Corrosão':'☣','Desacordado':'☾','Desorientado':'🧭','Enfraquecido':'▰̸','Exposto':'⚠','Imobilizado':'⛓','Incapacitado':'⊘','Intoxicado':'⚗','Queimadura':'♨','Surdo':'◖̸','Surpreendido':'ϟ','Vulnerável':'⌖'};
+  function tmAtualizarCondicoesFicha() {
+    const barra=document.getElementById('ficha-barra-superior'); if(!barra)return;
+    let faixa=barra.querySelector('.tm-condicoes-ativas');
+    const nomes=[...document.querySelectorAll('.editor-ficha .cond-lista .cond-item')].map(li=>li.querySelector('strong')?.textContent?.trim()).filter(Boolean);
+    if(!nomes.length){faixa?.remove();return;}
+    if(!faixa){faixa=document.createElement('div');faixa.className='tm-condicoes-ativas';faixa.setAttribute('aria-label','Condições ativas');barra.append(faixa);}
+    faixa.replaceChildren();
+    for(const nome of nomes){const simbolo=tmIconesCondicao[nome];if(!simbolo)continue;const el=document.createElement('span');el.className='tm-condicao-icone';el.textContent=simbolo;el.title=nome;el.setAttribute('aria-label',nome);faixa.append(el);}
+    if(!faixa.childElementCount)faixa.remove();
+  }
+  function tmClassificarPericulosidade() {
+    document.querySelectorAll('.cr-resumo').forEach(resumo=>{const primeiro=resumo.querySelector('.cr-chip');if(!primeiro)return;const texto=primeiro.textContent||'';const grau=['Perseguidor','Chefe','Elite','Perigosa','Comum'].find(x=>texto.includes(x));if(grau){primeiro.dataset.periculosidade=grau.toLowerCase();primeiro.title='Periculosidade: '+grau;}});
+  }
+  function tmAtualizarIconesMesa(){tmAtualizarCondicoesFicha();tmClassificarPericulosidade();}
   function tmIniciar() {
     tmAplicar('lab');
     tmRenderizarSeletor();
-    const observador = new MutationObserver(() => tmRenderizarSeletor());
+    tmAtualizarIconesMesa();
+    const observador = new MutationObserver(() => { tmRenderizarSeletor(); tmAtualizarIconesMesa(); });
     const app = document.getElementById('app');
     if (app) observador.observe(app, { childList:true, subtree:true, attributes:true, attributeFilter:['hidden','class'] });
   }

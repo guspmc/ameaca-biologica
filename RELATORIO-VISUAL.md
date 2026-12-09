@@ -519,3 +519,13 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Cache do Service Worker atualizado de ab-lab-v61 para ab-lab-v62.
 - Nenhuma regra de jogo, dado de Ficha, condição, combate ou lógica do servidor foi modificada. Ícones adicionais de status/condições/criaturas ainda aguardam aprovação da proposta antes de qualquer alteração estrutural.
 - Validação estática das alterações; renderização, encaixe em dispositivos e posicionamento após reorganização dinâmica do Painel ainda precisam ser conferidos na bateria visual.
+
+
+## Ícones de status, testes e condições — rodada 53
+- Barra persistente da Ficha: PV (coração), SA (raio) e BI (DNA) usam símbolo visual; controles e valores numéricos permanecem. Os rótulos textuais continuam no DOM.
+- Resumo do Painel do Mestre: PV, SA, BI, Defesa, Iniciativa, Percepção, Fortitude, Reflexos e Vontade usam ícones acompanhados dos números.
+- Mini-ficha de Criatura: Iniciativa, Fortitude, Reflexos, Vontade e Percepção recebem ícones; os demais atributos permanecem textuais.
+- Condições ativas da Ficha: faixa compacta sob os indicadores, derivada da lista já exibida; não altera estado nem persistência.
+- Periculosidade conforme Arquivo do Mestre, p. 21: Comum (1), Perigosa (2), Elite (4), Chefe (8) e Perseguidor (Especial, fora do orçamento comum). Símbolos: ●, ⚠, ☠, ♛ e ☣.
+- Atributos e perícias da Ficha permanecem inalterados fora da barra superior. Alteração restrita à apresentação, CSS temático, cache e relatório.
+- Cache atualizado para ab-lab-v63. Validação estática; alinhamento, condições e legibilidade precisam de conferência em navegador.
