@@ -323,3 +323,13 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Confirmada a presença das opções contextuais: 2 temas do Laboratório, 11 do Painel do Mestre, 6 da Ficha do Jogador e o tema universal AMOLED.
 - A checagem é estática e não avalia a aparência final calculada pelo navegador, diferenças de renderização entre sistemas ou legibilidade em cada tela. Esses pontos seguem para a bateria final de testes reais.
 - Nenhuma alteração de código foi necessária; apenas este relatório foi atualizado. Nenhuma regra, dado, mecânica, ficha, combate, persistência funcional ou arquivo do servidor foi modificado.
+
+
+## Compatibilidade com a versão v0.19 — rodada 32
+- Comparados os arquivos `painel-mestre.js`, `painel-layout.js`, `perseguidor-ui.js` e `estilo.css` entre `main` e `visual/temas`. Os quatro possuem o mesmo SHA de conteúdo nas duas branches.
+- Inspecionada a criação e atualização das barras de Bio-Infecção e Perseguição: ambas aplicam `data-cor` por meio da função original `bcPintar()`; os seletores temáticos sobrescrevem as cores fixas da folha base com os tokens `--barra-verde`, `--barra-amarela`, `--barra-laranja`, `--barra-vermelha` e `--barra-texto`, sem alterar a lógica de percentual ou estado.
+- Recalculado o contraste das quatro cores de preenchimento contra o texto das barras nas 17 regras de paleta contextual explícitas. Foram avaliados 64 pares; o menor contraste foi 4,50:1 e nenhum par ficou abaixo de 4,5:1. O tema AMOLED universal também possui tokens próprios.
+- Confirmado que o carregamento das folhas CSS e do controlador de temas ocorre no `head`, antes da primeira renderização, e que CSS, JavaScript e SVGs temáticos constam na lista de pré-cache do Service Worker `ab-lab-v51`.
+- Nenhuma incompatibilidade estática foi identificada. Não houve alteração de código nesta rodada; apenas este relatório foi atualizado.
+- Validação limitada à inspeção estática e comparação de conteúdo. Execução real, navegação responsiva, toque, teclado, instalação PWA e comportamento offline continuam pendentes da bateria final.
+- Nenhuma regra, dado, mecânica, ficha, combate, persistência funcional, lógica do servidor ou arquivo da `main` foi modificado.
