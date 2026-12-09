@@ -481,3 +481,13 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Não foram encontrados imports de fontes externas, URLs externas de imagens/recursos, CDNs ou dependências de rede nos recursos visuais desta branch. Os únicos endereços nos SVGs são os namespaces XML padrão.
 - As fontes continuam sendo as fontes locais do sistema, conforme decisão anterior. As marcas RPD e Umbrella são SVGs locais e constam no pré-cache do Service Worker.
 - A identidade visual desta branch não adiciona dependência externa para funcionar. O funcionamento offline completo do aplicativo e a atualização real do cache ainda exigem validação em navegador/dispositivo.
+
+
+## Auditoria de alternância de áreas e persistência visual — rodada 49
+- Verificada a ordem de carregamento: `temas.js` entra no `head`, antes dos scripts da aplicação, aplicando a paleta antes do primeiro desenho.
+- Confirmada a detecção das quatro telas do Laboratório e da Mesa, com papel Mestre obtido de `estado.mesaAtual.papel` e fallback para as classes/elementos do conteúdo.
+- Confirmada a inserção contextual do seletor: login/marca, cabeçalho do Laboratório, cabeçalho de criação de Mesa, barra de personagens do Mestre e topo da Ficha do Jogador.
+- Confirmado o ciclo de vida da barra do Mestre: é criada durante a visão Mestre e removida quando o papel/tela deixa de ser Mestre. O observador de mutações do aplicativo reposiciona o seletor após mudanças de tela e de estrutura.
+- Confirmadas quatro chaves locais distintas (`ab-tema-lab`, `ab-tema-mestre`, `ab-tema-jogador`, `ab-tema-global`). O modo AMOLED é global e não apaga as preferências contextuais; ao escolher uma paleta contextual, o modo global é desativado e a preferência da área é gravada.
+- A marca do login deriva da preferência do Laboratório (RPD/Umbrella), sem interferir nas marcas ou temas dentro da Mesa.
+- A revisão estática não encontrou falha de roteamento ou persistência que justificasse alteração de código nesta rodada. Persistência real entre sessões, alternância Mestre/Jogador em execução e posicionamento responsivo do seletor ainda dependem da bateria em navegador.
