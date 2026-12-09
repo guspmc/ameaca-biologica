@@ -201,3 +201,8 @@
   #ficha-barra-inferior #atalho-combate::before { content: "⚔"; }
   #ficha-barra-inferior #atalho-inventario::before { content: "▣"; }
 }
+
+
+
+/* Ações perigosas: usar o token de perigo, mais claro, sobre o fundo secundário dos botões. */
+:root[data-area] .botao.perigo { color: var(--perigo); }
