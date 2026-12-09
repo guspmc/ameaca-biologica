@@ -73,3 +73,10 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - O script de temas observa mudanças de tela e classes no contêiner do app; a classificação do Painel depende da classe aplicada pelo layout do Painel do Mestre.
 - A folha-base já contém seletores `:has()` anteriores a esta rodada; não foram introduzidos nem modificados por este trabalho visual.
 - Compatibilidade de execução ainda depende de teste em navegadores reais. Meta de validação: versões atuais e imediatamente anteriores de Firefox e Samsung Internet, além de Chrome/Edge; testar também instalação e cache offline separadamente.
+
+## Navegação por ícones — rodada 3
+- Adicionados ícones CSS aos atalhos da Ficha e do Painel do Mestre; em telas estreitas os rótulos visuais são substituídos por símbolos para economizar espaço.
+- Os textos originais dos botões permanecem no DOM, preservando o nome acessível para tecnologias assistivas; os atalhos do Painel já possuem `title` descritivo no código-base.
+- No desktop, a navegação da Ficha mantém os rótulos e recebe apenas um símbolo auxiliar.
+- Não foram alterados arquivos de lógica nem os textos/ações dos botões.
+- A escolha dos símbolos é provisória e será refinada na validação visual humana.
