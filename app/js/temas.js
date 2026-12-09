@@ -127,11 +127,16 @@
     if (!conteudo) return null;
     const ficha = conteudo.querySelector('.editor-ficha');
     // .painel-mestre é aplicado ao próprio #conteudo-mesa pelo painel-layout.js.
+    // A barra de personagens do Mestre é criada como irmã de #conteudo-mesa,
+    // antes do contêiner. O seletor deve ficar nela, fora da raiz reorganizada
+    // por organizarPainelMestre(), para não virar um cartão desconhecido.
+    const barraMestre = document.getElementById('barra-personagens-mestre');
+    if (barraMestre) return barraMestre;
     const painel = conteudo.classList.contains('painel-mestre')
       ? conteudo
       : conteudo.querySelector('.painel-mestre');
     if (ficha) return ficha.querySelector('.editor-topo') || ficha;
-    if (painel) return painel.querySelector('.barra-personagens') || painel;
+    if (painel) return painel;
     return document.querySelector('#tela-mesa > .topo');
   }
   function tmRenderizarSeletor() {

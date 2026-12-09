@@ -295,3 +295,13 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Os identificadores internos dos temas (`jill`, `leon`, `claire`, `chris`, `grace`) e suas paletas CSS foram preservados; a alteração afeta somente os nomes apresentados no seletor.
 - Nenhuma regra de jogo, dado, ficha, combate, lógica de persistência ou arquivo do servidor foi modificado.
 - Alteração estática; conferência visual em navegador e dispositivos permanece reservada à bateria final.
+
+
+## Integração do seletor com o layout do Painel do Mestre — rodada 29
+- Comparado o código de temas com a implementação atual de `painel-mestre.js` e `painel-layout.js` na `main`.
+- Identificado que `#barra-personagens-mestre` é inserida como irmã de `#conteudo-mesa`, antes do contêiner, e não como descendente dele.
+- Corrigido o destino do seletor: quando a barra de personagens do Mestre existir, o seletor é inserido nela. Assim, permanece fora da raiz cujos filhos são reorganizados por `organizarPainelMestre()`.
+- A correção evita que o seletor seja interpretado como cartão desconhecido pelo organizador e evita ciclos de reorganização causados por um filho persistente fora da lista de seções.
+- A Ficha do Jogador continua recebendo o seletor no cabeçalho do editor; o Laboratório mantém seus destinos próprios.
+- Alteração restrita a `app/js/temas.js` e este relatório. Nenhuma mecânica, dado, regra, ficha, combate ou arquivo do servidor foi modificado.
+- Validação estática por leitura dos pontos de inserção e organização na `main`; teste de execução em navegador continua reservado à bateria final.
