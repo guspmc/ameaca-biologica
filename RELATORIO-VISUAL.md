@@ -199,3 +199,12 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Não foi identificada inconsistência que justificasse alterar CSS nesta rodada. Evitada uma mudança cosmética sem benefício comprovado.
 - A rodada foi uma revisão estática da cascata e dos seletores; não equivale a teste de mouse, toque, teclado ou leitor de tela em navegador. Esses testes continuam reservados à validação final.
 - Nenhum arquivo de lógica, dados, gameplay ou servidor foi alterado. Como só o relatório foi atualizado, a versão do cache do Service Worker permanece `ab-lab-v46`.
+
+
+## Isolamento dos componentes compartilhados — rodada 18
+- Comparadas as regras comuns das folhas base e temática com os seletores por área e a detecção de contexto do controlador visual.
+- As paletas e os overrides dos componentes de Mesa estão corretamente separados por `data-area`; o tema AMOLED permanece uma sobreposição universal intencional. O tema Dossiê é a base visual comum de Mestre e Jogador, conforme a decisão do projeto.
+- Identificada uma exceção de identidade no Laboratório: o pseudo-elemento da marca de login herdava o carimbo textual “ARQUIVO CONFIDENCIAL” do Dossiê, mesmo quando a identidade ativa era RPD ou Umbrella.
+- Corrigido em `tema-identidades.css`: o carimbo do Dossiê não aparece nas telas do Laboratório. O emblema RPD/Umbrella continua sendo controlado pelo seletor de identidade já existente.
+- Cache do Service Worker atualizado para `ab-lab-v47`.
+- Revisão estática; a aparência final do login e a consistência dos componentes em telas reais continuam pendentes da bateria final. Nenhuma lógica, dado, ficha, regra ou arquivo do servidor foi alterado.
