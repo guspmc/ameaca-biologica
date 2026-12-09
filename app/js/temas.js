@@ -171,13 +171,15 @@
     let faixa=barra.querySelector('.tm-condicoes-ativas');
     const nomes=[...document.querySelectorAll('.editor-ficha .cond-lista .cond-item')].map(li=>li.querySelector('strong')?.textContent?.trim()).filter(Boolean);
     if(!nomes.length){faixa?.remove();return;}
+    const assinatura=nomes.join('|');
+    if(faixa && faixa.dataset.assinatura===assinatura)return;
     if(!faixa){faixa=document.createElement('div');faixa.className='tm-condicoes-ativas';faixa.setAttribute('aria-label','Condições ativas');barra.append(faixa);}
-    faixa.replaceChildren();
+    faixa.dataset.assinatura=assinatura; faixa.replaceChildren();
     for(const nome of nomes){const simbolo=tmIconesCondicao[nome];if(!simbolo)continue;const el=document.createElement('span');el.className='tm-condicao-icone';el.textContent=simbolo;el.title=nome;el.setAttribute('aria-label',nome);faixa.append(el);}
     if(!faixa.childElementCount)faixa.remove();
   }
   function tmClassificarPericulosidade() {
-    document.querySelectorAll('.cr-resumo').forEach(resumo=>{const primeiro=resumo.querySelector('.cr-chip');if(!primeiro)return;const texto=primeiro.textContent||'';const grau=['Perseguidor','Chefe','Elite','Perigosa','Comum'].find(x=>texto.includes(x));if(grau){primeiro.dataset.periculosidade=grau.toLowerCase();primeiro.title='Periculosidade: '+grau;}});
+    document.querySelectorAll('.cr-resumo').forEach(resumo=>{const primeiro=resumo.querySelector('.cr-chip');if(!primeiro)return;const texto=primeiro.textContent||'';const grau=['Perseguidor','Chefe','Elite','Perigosa','Comum'].find(x=>texto.includes(x));if(grau && primeiro.dataset.periculosidade!==grau.toLowerCase()){primeiro.dataset.periculosidade=grau.toLowerCase();primeiro.title='Periculosidade: '+grau;}});
   }
   function tmAtualizarIconesMesa(){tmAtualizarCondicoesFicha();tmClassificarPericulosidade();}
   function tmIniciar() {
