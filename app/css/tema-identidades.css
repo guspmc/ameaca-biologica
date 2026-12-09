@@ -71,7 +71,7 @@
 :root[data-area="mestre"][data-tema="re9"] {
   --fundo:#141316; --painel:#211f24; --painel-2:#302d34; --borda:#514c56; --texto:#eeeaf0; --suave:#b9b1bd;
   --acento:#b9a2cf; --acento-fundo:#705a80; --acento-escuro:#fff; --aviso:#e2bd70; --erro:#d98285; --ok:#7abd9a;
-  --campo:#0c0b0e; --barra-verde:#347a4d; --barra-amarela:#a28a35; --barra-laranja:#ac652c; --barra-vermelha:#a93a3c; --barra-texto:#fff;
+  --campo:#0c0b0e; --barra-verde:#347a4d; --barra-amarela:#89752d; --barra-laranja:#ac652c; --barra-vermelha:#a93a3c; --barra-texto:#fff;
   --perigo:#f08b90; --perigo-fundo:#512b40; --categoria-protecao:#9a9fc5; --categoria-consumivel:#7abd9a; --categoria-expansao:#b9a2cf; --categoria-municao:#b9a2cf; --sombra:rgba(0,0,0,.72);
 }
 :root[data-area="jogador"][data-tema="jill"] {
