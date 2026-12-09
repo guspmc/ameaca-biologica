@@ -474,3 +474,10 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Revisadas as referências de variáveis CSS da folha Dossiê. A única referência sem declaração local é `--seta`, que possui fallback explícito de 16 px na própria declaração; portanto, não é token ausente.
 - Confirmado Service Worker em `ab-lab-v61`.
 - Auditoria estática concluída para esta rodada; não substitui teste de renderização ou interação em navegador/dispositivos.
+
+
+## Auditoria de independência de rede dos recursos visuais — rodada 48
+- Inspecionados os dois CSS temáticos, controlador JavaScript, marcas SVG, HTML, Service Worker e manifesto.
+- Não foram encontrados imports de fontes externas, URLs externas de imagens/recursos, CDNs ou dependências de rede nos recursos visuais desta branch. Os únicos endereços nos SVGs são os namespaces XML padrão.
+- As fontes continuam sendo as fontes locais do sistema, conforme decisão anterior. As marcas RPD e Umbrella são SVGs locais e constam no pré-cache do Service Worker.
+- A identidade visual desta branch não adiciona dependência externa para funcionar. O funcionamento offline completo do aplicativo e a atualização real do cache ainda exigem validação em navegador/dispositivo.
