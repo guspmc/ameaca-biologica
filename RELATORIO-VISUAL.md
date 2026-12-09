@@ -65,3 +65,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Confirmar que o cache offline instala todos os arquivos.
 - Rever o emblema do login e o tema-color no navegador em aparelho real.
 - Revisar a cobertura das cores fixas residuais em CSS, inclusive a régua de proximidade do Perseguidor.
+
+## Compatibilidade e revisão técnica — rodada 2
+- Removido `color-mix()` do efeito tátil dos botões; a sombra usa diretamente o token `--sombra`, sem depender dessa função CSS mais recente.
+- O controlador usa JavaScript nativo do navegador, sem Java/JVM, bibliotecas ou dependências externas.
+- Conferência estrutural com a `main`: o Painel recebe a classe `.painel-mestre` em `#conteudo-mesa`; a Ficha usa `.editor-ficha`. O seletor tem fallback para a raiz de cada contexto quando cabeçalhos internos não estão disponíveis.
+- O script de temas observa mudanças de tela e classes no contêiner do app; a classificação do Painel depende da classe aplicada pelo layout do Painel do Mestre.
+- A folha-base já contém seletores `:has()` anteriores a esta rodada; não foram introduzidos nem modificados por este trabalho visual.
+- Compatibilidade de execução ainda depende de teste em navegadores reais. Meta de validação: versões atuais e imediatamente anteriores de Firefox e Samsung Internet, além de Chrome/Edge; testar também instalação e cache offline separadamente.
