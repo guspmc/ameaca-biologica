@@ -387,3 +387,12 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - A regra é restrita à classe visual `.form-encontro-mestre`; não altera conteúdo, validação, cálculos, sorteios, salvamento ou comportamento dos formulários.
 - Cache do Service Worker atualizado de `ab-lab-v56` para `ab-lab-v57`.
 - Validação estática: seletor restrito ao breakpoint móvel, chaves CSS balanceadas e inspeção da estrutura DOM que monta os campos. Testes de toque e renderização real permanecem para a bateria final.
+
+
+## Alvos de toque nas ferramentas narrativas — rodada 39
+- A revisão das abas de Itens, Documentos e Mapas e das ações dos registros identificou botões pequenos usados em sequência nas listas.
+- Em viewports de até 700 px, os botões dessas áreas passam a ter altura mínima de 44 px, favorecendo toque sem alterar a distribuição em telas maiores.
+- O ajuste cobre as ações de editar, publicar/retirar publicação, duplicar, excluir e abrir itens narrativos quando renderizadas como botões dessas classes.
+- CSS restrito às ferramentas narrativas do Mestre. Nenhum evento, permissão, compartilhamento, upload ou dado foi alterado.
+- Cache do Service Worker atualizado de `ab-lab-v57` para `ab-lab-v58`.
+- Validação estática: seletores limitados às classes do conteúdo do Mestre e breakpoint móvel; confirmação de uso real permanece na bateria final.

@@ -369,3 +369,14 @@ progress::-moz-progress-bar { background: var(--acento); }
     grid-column: 1 / -1;
   }
 }
+
+
+/* Alvos de toque confortáveis nas ferramentas narrativas do Mestre. */
+@media (max-width: 700px) {
+  .menu-conteudo-mestre .botao {
+    min-height: 44px;
+  }
+  .registro-mestre .botao {
+    min-height: 44px;
+  }
+}
