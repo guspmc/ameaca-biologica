@@ -105,4 +105,13 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - O alvo do seletor do Mestre também reconhece a classe no contêiner-raiz, permitindo posicioná-lo junto à barra de personagens quando ela existir.
 - A alteração ficou restrita a `app/js/temas.js`; nenhuma lógica de jogo, dado ou servidor foi modificada.
 - A sintaxe JavaScript foi validada por compilação estática. A confirmação visual da troca de tema e do posicionamento continua reservada à bateria final em navegador.
-- A comparação com `main` após a correção permaneceu em 26 commits à frente, 0 atrás, com os mesmos oito arquivos exclusivamente visuais.
+- A comparação com `main` após a correção permaneceu em 27 commits à frente, 0 atrás, com os mesmos oito arquivos exclusivamente visuais.
+
+
+## Auditoria de persistência e transições — rodada 7
+- Conferido o carregamento antecipado de `temas.js`: a aplicação inicial de tokens ocorre no `<head>`, enquanto a leitura do papel da Mesa e a instalação do observador aguardam `DOMContentLoaded`, quando o estado global já foi declarado pelos scripts do app.
+- Conferido o fluxo de navegação de `mostrarTela()`: as transições entre Login, Laboratório, Criação e Mesa alteram o atributo `hidden`, observado pelo controlador visual; a troca entre Painel e Ficha também é acompanhada pelas mudanças de classe e conteúdo em `#conteudo-mesa`.
+- Confirmado que as preferências por área são independentes e que o modo AMOLED atua como sobreposição sem apagar os temas locais. Falhas de leitura/gravação do `localStorage` são tratadas sem interromper o app.
+- O observador de mutações não entra em ciclo contínuo ao inserir o seletor: na mutação seguinte, reconhece o seletor já presente no alvo e encerra a atualização.
+- Revisados os pontos de inserção do seletor no Login, Laboratório, Criação, Painel do Mestre e Ficha. Os seletores usados correspondem às estruturas encontradas no HTML e nos arquivos de layout da `main`.
+- Esta rodada foi estática e de leitura de código. Não substitui a validação de interação em navegador, que continua reservada à bateria final.
