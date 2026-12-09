@@ -230,3 +230,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - A auditoria é estática: a renderização e consistência visual entre Android, iOS e desktop serão verificadas na bateria final de dispositivos/navegadores. Não foi feita alteração de layout ou lógica nesta rodada.
 - A tipografia permanece a padrão do projeto, conforme decisão registrada na rodada anterior. Nenhum arquivo de fonte foi adicionado.
 - Nenhuma alteração em regras, mecânicas, dados, lógica de ficha, combate ou servidor.
+
+## Auditoria de contraste de estados ativos — rodada 21
+- Recalculado o contraste de pares usados em estados interativos nas 17 paletas: texto de destaque sobre painel, texto suave sobre painel, texto sobre fundo de perigo, texto de botão/seleção sobre fundo de acento, mensagens de erro e avisos.
+- Foi identificado um único ponto abaixo de 4,5:1: texto branco sobre o fundo de acento da paleta Grace (4,29:1), usado em botões primários e estados selecionados.
+- Ajustado apenas `--acento-fundo` da paleta Grace de `#92772d` para `#8d732b`; o contraste passou a 4,55:1. O restante da paleta e as demais identidades foram preservados.
+- Os outros pares auditados permaneceram acima de 4,5:1; menor resultado entre eles: 5,07:1 para texto de erro sobre painel.
+- Atualizada a versão do cache do Service Worker para `ab-lab-v48`, para que aparelhos instalados recebam o CSS corrigido.
+- Nenhuma alteração em regras, mecânicas, dados, lógica de ficha, combate ou servidor. Verificação estática; testes visuais reais seguem reservados para a bateria final.
