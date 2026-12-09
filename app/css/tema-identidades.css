@@ -140,3 +140,13 @@
   :root[data-area] .botao, :root[data-area] .bc-botao, :root[data-area] .personagem-chip { transition:none; }
   :root[data-area] .botao:active, :root[data-area] .bc-botao:active, :root[data-area] .personagem-chip:active { transform:none; }
 }
+
+/* O modo AMOLED é uma sobreposição universal e deve vencer qualquer paleta de área. */
+:root[data-area][data-tema-global="amoled"] {
+  --fundo:#000; --painel:#080808; --painel-2:#111; --borda:#303030;
+  --texto:#f5f5f5; --suave:#b8b8b8; --acento:#f2f2f2; --acento-fundo:#e5e5e5;
+  --acento-escuro:#111; --aviso:#ffd166; --erro:#ff806f; --ok:#70d99a;
+  --campo:#050505; --barra-verde:#23864c; --barra-amarela:#a17c18; --barra-laranja:#b65b19; --barra-vermelha:#b3261e;
+  --barra-texto:#fff; --perigo:#ff806f; --perigo-fundo:#4a1717; --categoria-protecao:#79a9d4;
+  --categoria-consumivel:#71c48b; --categoria-expansao:#d8b76b; --categoria-municao:#d8b76b; --sombra:rgba(0,0,0,.85);
+}
