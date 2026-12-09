@@ -267,3 +267,13 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Nenhuma alteração de código foi necessária nesta rodada. Apenas este relatório foi atualizado; a versão do cache do Service Worker permanece `ab-lab-v50`.
 - A auditoria é estática e não substitui testes com teclado, leitor de tela, mouse/toque ou Windows High Contrast em navegador. Esses testes continuam reservados à bateria final.
 - Nenhuma regra, dado, mecânica, ficha, combate ou arquivo do servidor foi modificado.
+
+
+## Contraste dos botões de ação perigosa — rodada 25
+- Revisado o estilo dos cartões, indicadores, resumos de personagem, seções expansíveis, combate, condições e controles de perseguição do Painel do Mestre.
+- Identificada uma inconsistência nos botões `.botao.perigo`: a regra-base usa `--erro` como cor do texto sobre `--painel-2`. Embora algumas paletas já passassem, o contraste ficava abaixo de 4,5:1 em várias delas (mínimo de 4,07:1 na paleta Grace).
+- Adicionado override visual em `tema-identidades.css` para usar `--perigo` no texto desses botões. O token já é usado para textos de perigo sobre fundos escuros e foi verificado especificamente sobre `--painel-2`: todas as 16 paletas com valores hexadecimais explícitos ficaram acima de 4,5:1, com mínimo de 4,72:1 (Jill) e máximo de 6,22:1 (Claire). O modo AMOLED usa a sobreposição global de tokens e mantém contraste alto.
+- Nenhum texto, ação, evento ou regra do botão foi alterado; somente a cor do texto foi ajustada.
+- Cache do Service Worker atualizado de `ab-lab-v50` para `ab-lab-v51` para distribuir a folha temática atualizada.
+- Revisão estática; testes visuais de interação em navegador e dispositivos continuam reservados à bateria final.
+- Nenhuma regra de jogo, dado, ficha, combate, lógica ou arquivo do servidor foi modificado.
