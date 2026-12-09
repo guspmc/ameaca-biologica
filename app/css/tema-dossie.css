@@ -271,16 +271,23 @@ progress::-moz-progress-bar { background: var(--acento); }
     outline-offset: 3px;
   }
 
-  .botao:disabled,
-  button:disabled,
-  .seletor-item:disabled,
-  .bloco:disabled {
+  :root[data-area] .botao:disabled,
+  :root[data-area] button:disabled,
+  :root[data-area] .seletor-item:disabled,
+  :root[data-area] .bloco:disabled,
+  :root[data-area] .hab-label:has(input:disabled),
+  :root[data-area] .pericia-linha input:disabled + *,
+  :root[data-area] .atributo-linha input:disabled,
+  :root[data-area] .editor-ficha [inert],
+  :root[data-area] .cartao.desativado {
     color: GrayText;
     border-color: GrayText;
+    opacity: 1;
+    forced-color-adjust: auto;
   }
 
-  .bloco.selecionado,
-  .botao.ativo {
+  :root[data-area] .bloco.selecionado,
+  :root[data-area] .botao.ativo {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
