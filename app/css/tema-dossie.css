@@ -35,6 +35,13 @@
   --mono: ui-monospace, "Cascadia Mono", "Courier New", Courier, monospace;
 }
 
+/* Barras de Bio-Infecção e Perseguição: consomem os tokens da paleta ativa. */
+.barra-contagem[data-cor="verde"] .bc-fundo { background: var(--barra-verde, #2f7d3a); }
+.barra-contagem[data-cor="amarela"] .bc-fundo { background: var(--barra-amarela, #a98a1c); }
+.barra-contagem[data-cor="laranja"] .bc-fundo { background: var(--barra-laranja, #c0611b); }
+.barra-contagem[data-cor="vermelha"] .bc-fundo { background: var(--barra-vermelha, #b3261e); }
+.barra-contagem .bc-texto { color: var(--barra-texto, #fff3e2); }
+
 body {
   background-color: var(--fundo);
   /* linhas muito suaves, como papel pautado */
