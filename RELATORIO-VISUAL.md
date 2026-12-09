@@ -143,3 +143,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Os pares equivalentes das demais paletas escuras explícitas já estavam acima de 4,5:1; o menor contraste de borda de perigo observado foi 4,97:1 em RE9.
 - Esta revisão é estática, calculada a partir dos tokens hexadecimais e de sua aplicação identificada no CSS. Ainda não substitui a verificação visual de todos os componentes renderizados.
 - Alteração limitada a `app/css/tema-dossie.css`. Nenhuma regra de jogo, dado, ficha ou servidor foi modificada.
+
+## Contraste das barras de estado — rodada 11
+- A revisão dos indicadores de contagem identificou que o texto claro das barras amarelas e laranjas ficava abaixo de 4,5:1 em várias paletas, embora os demais estados já estivessem adequados.
+- Foram escurecidos os tons amarelos e laranjas das 16 paletas temáticas específicas (RPD, Umbrella, RE0–RE9 e personagens) e do tema Dossiê, preservando a família de cor de cada identidade.
+- Após o ajuste, os 68 pares únicos de texto da barra contra os fundos verde, amarelo, laranja e vermelho das 17 paletas ficaram em pelo menos 4,5:1. O menor resultado foi 4,50:1 na barra laranja de RE5.
+- O contraste da borda de perigo do Dossiê, corrigido na rodada 10, permanece em 5,35:1.
+- A checagem é programática e baseada nos tokens; a aparência final, especialmente a distinção visual entre amarelo/laranja e os estados adjacentes, ainda precisa ser observada na bateria final de navegador.
+- Alterações limitadas às folhas CSS de identidade. Nenhuma regra, dado, lógica de jogo ou arquivo do servidor foi alterado.
