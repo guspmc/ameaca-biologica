@@ -253,3 +253,35 @@ progress::-moz-progress-bar { background: var(--acento); }
 #tela-login .tm-aparencia { justify-content:center; margin:12px auto 0; max-width:360px; }
 #tela-login .tm-aparencia-select { flex-basis:100%; }
 #tela-mesa .tm-aparencia { margin:8px 0 12px; }
+
+
+/* Alto contraste do sistema: preserva limites, seleção e foco sem depender da paleta. */
+@media (forced-colors: active) {
+  .tm-aparencia,
+  .tm-aparencia-select,
+  button,
+  .botao,
+  .bloco,
+  .seletor-item {
+    border-color: ButtonText;
+  }
+
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 3px;
+  }
+
+  .botao:disabled,
+  button:disabled,
+  .seletor-item:disabled,
+  .bloco:disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
+
+  .bloco.selecionado,
+  .botao.ativo {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
