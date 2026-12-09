@@ -405,3 +405,19 @@ progress::-moz-progress-bar { background: var(--acento); }
   order: 3;
   min-width: 0;
 }
+
+
+/* O seletor da Ficha ocupa a largura inteira do cabeçalho, como uma faixa integrada. */
+.editor-ficha .editor-topo > .tm-aparencia {
+  box-sizing:border-box; flex:1 1 100%; width:100%; min-width:0;
+}
+.editor-ficha .editor-topo > .tm-aparencia .tm-aparencia-select {
+  flex:1 1 auto; min-width:0; width:100%;
+}
+/* Marca contextual ao lado do seletor do Laboratório. */
+.tm-aparencia-marca {
+  display:block; flex:0 0 34px; width:34px; height:34px; object-fit:contain;
+}
+.tm-aparencia-marca[hidden] { display:none; }
+#tela-login .tm-aparencia-marca { width:30px; height:30px; }
+#tela-login .tm-aparencia { align-items:center; }

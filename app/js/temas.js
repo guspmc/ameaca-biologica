@@ -7,11 +7,10 @@
       { id:'umbrella', nome:'Umbrella', descricao:'Identidade clínica, clara e institucional.', cor:'#edf0f2' }
     ],
     mestre: [
-      { id:'dossie-mestre', nome:'Arquivo do Mestre', descricao:'Papel escuro, carimbos e arquivo confidencial.', cor:'#120f0b' },
+      { id:'dossie-mestre', nome:'Arquivo do Mestre', descricao:'Papel marfim, moldura institucional e vermelho Umbrella.', cor:'#f4f1e9' },
       { id:'re0', nome:'Resident Evil 0', descricao:'Ecliptic Express e instalações de pesquisa.', cor:'#111716' },
       { id:'re1', nome:'Resident Evil', descricao:'Mansão, sombras e horror clássico.', cor:'#101710' },
-      { id:'re2', nome:'Resident Evil 2 Remake', descricao:'Raccoon City, aço frio e emergência.', cor:'#101820' },
-      { id:'re3', nome:'Resident Evil 3 Remake', descricao:'Mesma identidade visual de RE2 Remake.', cor:'#101820' },
+      { id:'re2', nome:'Resident Evil 2/3 Remake', descricao:'Raccoon City, aço frio e emergência.', cor:'#101820' },
       { id:'re4', nome:'Resident Evil 4 Remake', descricao:'Europa fria, pedra e tons âmbar.', cor:'#111820' },
       { id:'re5', nome:'Resident Evil 5', descricao:'Areia, calor e tons dourados.', cor:'#211a12' },
       { id:'re6', nome:'Resident Evil 6', descricao:'Ação global, grafite e violeta.', cor:'#141522' },
@@ -58,6 +57,8 @@
     select.id = 'tm-aparencia-select';
     rotulo.htmlFor = select.id;
     select.setAttribute('aria-label', 'Escolher tema visual');
+    const emblema = area === 'lab' ? document.createElement('img') : null;
+    if (emblema) { emblema.className = 'tm-aparencia-marca'; emblema.alt = ''; emblema.setAttribute('aria-hidden', 'true'); }
     const grupo = document.createElement('optgroup');
     grupo.label = area === 'lab' ? 'Laboratório' : area === 'mestre' ? 'Painel do Mestre' : 'Ficha do Jogador';
     for (const item of tmDefinicoes[area]) {
@@ -83,17 +84,20 @@
       tmAplicar(area);
       tmAtualizarMarca();
     });
-    raiz.append(rotulo, select);
+    raiz.append(...(emblema ? [emblema, rotulo, select] : [rotulo, select]));
     return raiz;
   }
   function tmAtualizarMarca() {
     const marca = document.querySelector('#tela-login .marca');
     if (!marca) return;
     const tema = tmLer(tmChaves.lab) || 'rpd';
+    const amoled = tmLer(tmChaves.global) === 'amoled';
     const tipo = tema === 'umbrella' ? 'umbrella' : 'rpd';
-    marca.dataset.marca = tipo;
+    marca.dataset.marca = amoled ? 'none' : tipo;
     const imagem = marca.querySelector('img');
-    if (imagem) imagem.setAttribute('src', 'icons/' + tipo + '.svg');
+    if (imagem) { imagem.setAttribute('src', 'icons/' + tipo + '.svg'); imagem.hidden = amoled; }
+    const emblema = document.querySelector('#tm-aparencia[data-area="lab"] .tm-aparencia-marca');
+    if (emblema) { emblema.src = 'icons/' + tipo + '.svg'; emblema.hidden = amoled; }
   }
   function tmAreaAtual() {
     const mesa = document.getElementById('tela-mesa');
@@ -126,17 +130,12 @@
     const conteudo = document.getElementById('conteudo-mesa');
     if (!conteudo) return null;
     const ficha = conteudo.querySelector('.editor-ficha');
-    // .painel-mestre é aplicado ao próprio #conteudo-mesa pelo painel-layout.js.
-    // A barra de personagens do Mestre é criada como irmã de #conteudo-mesa,
-    // antes do contêiner. O seletor deve ficar nela, fora da raiz reorganizada
-    // por organizarPainelMestre(), para não virar um cartão desconhecido.
-    const barraMestre = document.getElementById('barra-personagens-mestre');
-    if (barraMestre) return barraMestre;
+    // O seletor do Mestre fica no próprio conteúdo, junto ao botão Encerrar Mesa.
     const painel = conteudo.classList.contains('painel-mestre')
       ? conteudo
       : conteudo.querySelector('.painel-mestre');
     if (ficha) return ficha.querySelector('.editor-topo') || ficha;
-    if (painel) return painel;
+    if (painel) return conteudo;
     return document.querySelector('#tela-mesa > .topo');
   }
   function tmRenderizarSeletor() {
@@ -148,13 +147,22 @@
     const existente = document.getElementById('tm-aparencia');
     if (existente && existente.dataset.area === area && alvo.contains(existente)) {
       existente.querySelector('select').value = tmLer(tmChaves.global) === 'amoled' ? 'amoled' : (tmLer(tmChaves[area]) || tmPadrao(area));
+      if (area === 'mestre') {
+        const botoes = [...alvo.querySelectorAll(':scope > button')];
+        const encerrar = botoes.find((b) => /encerrar\s+mesa/i.test(b.textContent)) || botoes.at(-1);
+        if (encerrar && existente.nextElementSibling !== encerrar) alvo.insertBefore(existente, encerrar);
+      }
       return;
     }
     if (existente) existente.remove();
     const seletor = tmSeletor(area);
     seletor.id = 'tm-aparencia';
     seletor.dataset.area = area;
-    alvo.prepend(seletor);
+    if (area === 'mestre') {
+      const botoes = [...alvo.querySelectorAll(':scope > button')];
+      const encerrar = botoes.find((b) => /encerrar\s+mesa/i.test(b.textContent)) || botoes.at(-1);
+      if (encerrar) alvo.insertBefore(seletor, encerrar); else alvo.append(seletor);
+    } else alvo.prepend(seletor);
   }
   function tmIniciar() {
     tmAplicar('lab');

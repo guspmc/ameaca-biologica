@@ -508,3 +508,14 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Esse resultado comprova a suíte automatizada no commit de `main`, não na branch `visual/temas`; o workflow não inclui a branch visual nos gatilhos. Não se atribui, portanto, status de CI aprovado à branch.
 - Preparação da bateria manual registrada: (1) alternar temas nas três áreas e reiniciar; (2) verificar RPD/Umbrella no login e Laboratório; (3) abrir Mesa como Mestre e Jogador; (4) validar barras persistentes, atalhos e seletores em larguras móveis/tablet/desktop; (5) testar teclado, foco, redução de movimento e modo de alto contraste; (6) instalar/atualizar PWA e confirmar atualização dos recursos temáticos; (7) repetir sem rede e verificar cache/retorno à conexão.
 - Nenhum navegador, dispositivo ou instalação PWA foi executado nesta sessão; esses testes seguem pendentes. Nenhum arquivo de execução foi modificado nesta rodada.
+
+
+## Ajustes de identidade e posicionamento solicitados — rodada 52
+- O tema Arquivo do Mestre foi redesenhado a partir da linguagem editorial do PDF anexado: papel marfim, superfícies claras, moldura/filetes discretos, vermelho institucional, texto preto e marca d'água Umbrella de baixa opacidade. Não foi reutilizada a arte da capa.
+- No Laboratório, o seletor de aparência agora recebe o emblema RPD ou Umbrella conforme a paleta escolhida. O emblema fica oculto no modo Preto AMOLED; o símbolo do login segue a mesma regra.
+- A opção Resident Evil 3 Remake foi removida; a opção compartilhada passa a se chamar Resident Evil 2/3 Remake.
+- O seletor do Painel do Mestre foi retirado da barra persistente de personagens e reposicionado antes do botão Encerrar Mesa.
+- Na Ficha, a faixa de aparência passa a ocupar toda a largura horizontal disponível do cabeçalho.
+- Cache do Service Worker atualizado de ab-lab-v61 para ab-lab-v62.
+- Nenhuma regra de jogo, dado de Ficha, condição, combate ou lógica do servidor foi modificada. Ícones adicionais de status/condições/criaturas ainda aguardam aprovação da proposta antes de qualquer alteração estrutural.
+- Validação estática das alterações; renderização, encaixe em dispositivos e posicionamento após reorganização dinâmica do Painel ainda precisam ser conferidos na bateria visual.

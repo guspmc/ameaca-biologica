@@ -35,7 +35,7 @@
   --campo:#0b110b; --barra-verde:#347b45; --barra-amarela:#88752a; --barra-laranja:#b16226; --barra-vermelha:#a9362e; --barra-texto:#fff;
   --perigo:#f18b78; --perigo-fundo:#512622; --categoria-protecao:#7d9ebc; --categoria-consumivel:#70bd83; --categoria-expansao:#c2a35c; --categoria-municao:#c2a35c; --sombra:rgba(0,0,0,.65);
 }
-:root[data-area="mestre"][data-tema="re2"], :root[data-area="mestre"][data-tema="re3"] {
+:root[data-area="mestre"][data-tema="re2"] {
   --fundo:#101820; --painel:#192630; --painel-2:#263743; --borda:#425866; --texto:#e6edf1; --suave:#aabac4;
   --acento:#e98a86; --acento-fundo:#873b40; --acento-escuro:#fff; --aviso:#d7b45c; --erro:#f08073; --ok:#70bd8b;
   --campo:#0b1218; --barra-verde:#347b4b; --barra-amarela:#8a742a; --barra-laranja:#b1622b; --barra-vermelha:#a93632; --barra-texto:#fff;
@@ -204,3 +204,51 @@
 
 /* Ações perigosas: usar o token de perigo, mais claro, sobre o fundo secundário dos botões. */
 :root[data-area] .botao.perigo { color: var(--perigo); }
+
+
+/* Arquivo do Mestre: identidade editorial do PDF (papel marfim, filete rubro e selo Umbrella). */
+:root[data-area="mestre"][data-tema="dossie-mestre"] {
+  color-scheme: light;
+  --fundo:#f4f1e9; --painel:#fbfaf6; --painel-2:#ebe7dd; --borda:#c9bfb0;
+  --texto:#201d1a; --suave:#625c55; --acento:#b51f35; --acento-fundo:#b51f35; --acento-escuro:#fffaf5;
+  --aviso:#805b18; --erro:#a51f2b; --ok:#34764b; --campo:#fffefa;
+  --barra-verde:#39784a; --barra-amarela:#94711b; --barra-laranja:#b85b24; --barra-vermelha:#a51f2b; --barra-texto:#fff;
+  --perigo:#a51f2b; --perigo-fundo:#f1dfe0; --categoria-protecao:#547b9b; --categoria-consumivel:#39784a;
+  --categoria-expansao:#98742f; --categoria-municao:#98742f; --sombra:rgba(44,32,24,.14);
+  --trilho-progresso:#e4dfd5; --seletor-hover:rgba(181,31,53,.07);
+}
+:root[data-area="mestre"][data-tema="dossie-mestre"] body {
+  background-color:var(--fundo);
+  background-image:repeating-linear-gradient(0deg,rgba(80,65,45,.025) 0 1px,transparent 1px 30px);
+}
+:root[data-area="mestre"][data-tema="dossie-mestre"] #app {
+  position:relative; isolation:isolate;
+}
+:root[data-area="mestre"][data-tema="dossie-mestre"] #app::before {
+  content:""; position:fixed; z-index:-1; pointer-events:none;
+  width:min(68vw,680px); aspect-ratio:1; right:-14vw; top:18vh;
+  background:url("../icons/umbrella.svg") center/contain no-repeat;
+  opacity:.055; filter:grayscale(1) sepia(.2);
+}
+:root[data-area="mestre"][data-tema="dossie-mestre"] .cartao,
+:root[data-area="mestre"][data-tema="dossie-mestre"] .secao,
+:root[data-area="mestre"][data-tema="dossie-mestre"] .cartao-ataque,
+:root[data-area="mestre"][data-tema="dossie-mestre"] .item-arsenal {
+  background:var(--painel); border-color:var(--borda); border-left-color:var(--acento);
+  box-shadow:0 2px 0 rgba(60,42,30,.08);
+}
+:root[data-area="mestre"][data-tema="dossie-mestre"] .barra-personagens,
+:root[data-area="mestre"][data-tema="dossie-mestre"] .barra-superior,
+:root[data-area="mestre"][data-tema="dossie-mestre"] .barra-inferior {
+  background:rgba(251,250,246,.96); border-color:var(--borda);
+}
+:root[data-area="mestre"][data-tema="dossie-mestre"] h1,
+:root[data-area="mestre"][data-tema="dossie-mestre"] h2,
+:root[data-area="mestre"][data-tema="dossie-mestre"] h3 { color:var(--texto); }
+:root[data-area="mestre"][data-tema="dossie-mestre"] h2 { border-bottom-color:var(--acento); }
+:root[data-area="mestre"][data-tema="dossie-mestre"] .botao:not(.primario) {
+  color:var(--texto); border-color:var(--borda); background:var(--painel);
+}
+:root[data-area="mestre"][data-tema="dossie-mestre"] .tm-aparencia {
+  background:var(--painel); border-color:var(--borda);
+}
