@@ -448,3 +448,12 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Comparadas as quatro seções da Ficha do Jogador com os quatro seletores CSS de ícones. Todas possuem correspondência; os seletores aparecem em duas regras responsivas (móvel e desktop), como esperado.
 - Confirmado que os atalhos são criados com os mesmos IDs usados pela folha temática; não há divergência de nomenclatura que deixe botão sem símbolo ou aplique símbolo a botão inexistente.
 - Nenhum arquivo de execução foi alterado. A verificação é estática; a legibilidade dos glifos, recorte, alinhamento e leitura por tecnologia assistiva seguem para a bateria final.
+
+
+## Auditoria de carregamento PWA e integração com CI — rodada 45
+- Comparados os nove módulos centrais entre `main` e `visual/temas`: `app.js`, `painel-layout.js`, `painel-mestre.js`, `painel-mestre-conteudo.js`, `perseguidor-ui.js`, `ficha.js`, `estilo.css`, `mesas.js` e `servidor/server.js`. Os hashes são idênticos nas duas branches.
+- Conferidos todos os caminhos `src` e `href` locais de `app/index.html` contra a árvore completa do repositório: nenhum recurso referenciado está ausente.
+- Conferida a lista do Service Worker `ab-lab-v60` contra a árvore do repositório: todos os recursos listados existem. As cinco adições temáticas (`tema-dossie.css`, `tema-identidades.css`, `temas.js`, `rpd.svg`, `umbrella.svg`) estão incluídas no pré-cache. O HTML também carrega as duas folhas temáticas e o controlador antes dos scripts da aplicação.
+- Limitação de CI: `.github/workflows/testes.yml` executa em push somente para `main` e `jill/painel-do-mestre`, e em pull request direcionado a `main`. A branch `visual/temas` não está nos gatilhos. Não alteramos o workflow porque ele está fora do escopo visual autorizado; portanto, não há resultado de CI que valide esta branch.
+- `npm test` contém a suíte automatizada do servidor, Mesas, regras, fichas e Painel do Mestre, mas não valida renderização visual, responsividade, leitores de tela ou instalação/offline em navegadores reais.
+- Nenhum código de execução foi alterado nesta rodada. A checagem foi estática por árvore do Git, HTML, Service Worker e configuração de CI. A bateria em navegador e dispositivos permanece pendente.
