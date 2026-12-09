@@ -277,3 +277,14 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Cache do Service Worker atualizado de `ab-lab-v50` para `ab-lab-v51` para distribuir a folha temática atualizada.
 - Revisão estática; testes visuais de interação em navegador e dispositivos continuam reservados à bateria final.
 - Nenhuma regra de jogo, dado, ficha, combate, lógica ou arquivo do servidor foi modificado.
+
+
+## Auditoria de mensagens, estados de reanimação e etiquetas — rodada 26
+- Revisados os componentes visuais de alerta/erro/informação (`.mensagem.erro`, `.mensagem.aviso`, `.mensagem.info`), os marcadores de Morte (`.chip-morte`), a seção e os resultados de Reanimação (`.secao-reanimacao`, `.rea-slot.sucesso`, `.rea-slot.falha`), além dos estados de criaturas (`.cr-vulneravel`, `.cr-derrotada`).
+- Nas 17 paletas temáticas, recalculado o contraste dos tokens de texto de erro, aviso, informação e sucesso sobre as superfícies correspondentes. Todos os pares avaliados ficaram acima de 4,5:1; o menor foi 4,62:1 para o texto suave da paleta Umbrella sobre a superfície secundária. O menor par de texto de erro sobre painel foi 5,07:1 (Grace).
+- Os componentes de reanimação e as etiquetas de criatura usam bordas ou combinações de fundo/texto já cobertas pelos tokens auditados; não foi encontrado defeito comprovável que justificasse uma sobrescrita adicional. Os marcadores de Morte também usam o token de erro sobre a superfície do cartão.
+- Inspecionada a régua de perseguição no código do Painel do Mestre: ela recebe cor de fundo e texto inline calculados pela lógica de intensidade. A transição entre texto escuro e branco depende de um limiar já definido no JavaScript; qualquer correção exigiria alterar lógica fora do escopo visual autorizado. O ponto fica registrado para revisão de integração/teste, sem alteração nesta branch.
+- Os controles desabilitados foram rechecados em conjunto com o tratamento de foco/seleção da rodada 24. Não foi adicionada regra genérica que pudesse sobrescrever o comportamento nativo ou alterar estados funcionais.
+- Nenhuma alteração de CSS, JavaScript ou Service Worker foi necessária nesta rodada. Apenas este relatório foi atualizado; o cache permanece `ab-lab-v51`.
+- Auditoria estática de código e contraste; inspeção real de cores, teclado, leitor de tela, toque e navegadores permanece reservada à bateria final.
+- Nenhuma regra de jogo, dado, ficha, combate, lógica ou arquivo do servidor foi modificado.
