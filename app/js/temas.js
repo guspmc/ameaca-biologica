@@ -55,6 +55,8 @@
     rotulo.textContent = 'Aparência';
     const select = document.createElement('select');
     select.className = 'tm-aparencia-select';
+    select.id = 'tm-aparencia-select';
+    rotulo.htmlFor = select.id;
     select.setAttribute('aria-label', 'Escolher tema visual');
     const grupo = document.createElement('optgroup');
     grupo.label = area === 'lab' ? 'Laboratório' : area === 'mestre' ? 'Painel do Mestre' : 'Ficha do Jogador';
