@@ -296,3 +296,30 @@ progress::-moz-progress-bar { background: var(--acento); }
 
 /* Contraste do indicador de conectividade Offline ativo. */
 #pilula-offline.ativa { color: var(--fundo); }
+
+
+/* Botões com resposta tátil discreta: profundidade em repouso e pressão ao acionar. */
+:root[data-area] .botao,
+:root[data-area] .bc-botao {
+  box-shadow: 0 2px 0 var(--borda), 0 3px 6px var(--sombra);
+  transform: translateY(0);
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+:root[data-area] .botao:active:not(:disabled),
+:root[data-area] .bc-botao:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--borda), 0 1px 2px var(--sombra);
+}
+:root[data-area] .botao:disabled,
+:root[data-area] .bc-botao:disabled {
+  transform: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-area] .botao,
+  :root[data-area] .bc-botao { transition: none; }
+}
+@media (forced-colors: active) {
+  :root[data-area] .botao,
+  :root[data-area] .bc-botao { box-shadow: none; }
+}
