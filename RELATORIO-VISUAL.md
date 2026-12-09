@@ -431,3 +431,13 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - CSS de temas com chaves balanceadas; carregamento antecipado no `head`; Service Worker mantém CSS/JS/SVGs na lista de pré-cache (`ab-lab-v60`).
 - Nenhuma alteração de código necessária nesta rodada. Nenhuma regra, estado, dado ou lógica de jogo foi modificada.
 - Validação permanece estática; renderização real, persistência após reinício, acessibilidade por leitor de tela e comportamento offline serão cobertos na bateria final.
+
+
+## Auditoria de controles interativos e navegação — rodada 43
+- Revisados o controlador `temas.js`, os estilos do seletor visual, foco, botões, atalhos, estados desabilitados, movimento reduzido e alto contraste.
+- O seletor de aparência possui rótulo visível associado ao `select` por `for/id`, nome acessível explícito e alvo de toque mínimo de 44 px. O foco visível é aplicado aos controles interativos; o modo `forced-colors` usa cores do sistema e o efeito tátil respeita `prefers-reduced-motion`.
+- Confirmado que os atalhos móveis mantêm seus textos originais na árvore DOM enquanto os símbolos são acrescentados por CSS. A leitura efetiva desses nomes e símbolos por leitores de tela ainda depende de teste real.
+- Identificada uma diferença estrutural preexistente: a barra inferior do Painel do Mestre é um elemento `nav` com `aria-label`; a barra inferior da Ficha do Jogador é um `div` sem landmark de navegação. O ponto pertence à estrutura da Ficha, em arquivo protegido nesta branch (`app/js/ficha.js`), e fica registrado para integração/revisão posterior, sem alteração nesta etapa visual.
+- A inspeção dos controles de personagem do Mestre confirmou que são botões nativos, expõem `aria-expanded` e recebem foco temático. Os atalhos do Painel têm `title` descritivo.
+- Nenhuma correção visual adicional foi considerada necessária nesta rodada. Não foram alterados CSS, JavaScript de execução, dados, regras, combate ou servidor; somente este relatório foi atualizado.
+- Validação estática por leitura dos arquivos. Teclado, leitor de tela, alto contraste, toque e renderização em dispositivos continuam pendentes da bateria final em navegador.
