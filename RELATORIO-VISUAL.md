@@ -499,3 +499,12 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Revisados os componentes efetivamente construídos pelo Painel do Mestre e pela Ficha do Jogador: barras persistentes, atalhos, chips de personagens, indicadores, atributos, perícias, condições, inventário/equipamentos, cartões, controles e estados de combate. Os componentes utilizam classes e variáveis semânticas da folha-base; as paletas atuam por tokens e seletores de identidade, sem exigir alterações nos módulos de regras.
 - A checagem não identificou incompatibilidade estática que justificasse mudança de CSS ou JavaScript nesta rodada. Não foram alterados arquivos de execução.
 - Limitação: análise de classes e tokens não substitui inspeção visual de estados reais, foco/teclado, toque, tamanhos de tela e contraste medido após composição do navegador. Esses pontos permanecem na bateria final.
+
+
+## Preparação da bateria final e conferência de CI — rodada 51
+- Reconsultado o estado de `main` e `visual/temas`: `main` permanece em `ab5d8ef`; a branch visual permanece isolada e contém apenas os arquivos visuais/documentais previstos.
+- A comparação continua apontando uma divergência de um commit documental em `main` e 99 commits de trabalho na branch visual. Não foi feito merge, rebase, cherry-pick nem atualização de `main`.
+- Conferido o workflow `Testes`: a execução mais recente é o run #300, no commit `ab5d8ef` de `main`, disparado por push e concluído com sucesso. O job `testes` e todas as etapas reportaram sucesso.
+- Esse resultado comprova a suíte automatizada no commit de `main`, não na branch `visual/temas`; o workflow não inclui a branch visual nos gatilhos. Não se atribui, portanto, status de CI aprovado à branch.
+- Preparação da bateria manual registrada: (1) alternar temas nas três áreas e reiniciar; (2) verificar RPD/Umbrella no login e Laboratório; (3) abrir Mesa como Mestre e Jogador; (4) validar barras persistentes, atalhos e seletores em larguras móveis/tablet/desktop; (5) testar teclado, foco, redução de movimento e modo de alto contraste; (6) instalar/atualizar PWA e confirmar atualização dos recursos temáticos; (7) repetir sem rede e verificar cache/retorno à conexão.
+- Nenhum navegador, dispositivo ou instalação PWA foi executado nesta sessão; esses testes seguem pendentes. Nenhum arquivo de execução foi modificado nesta rodada.
