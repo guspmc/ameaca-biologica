@@ -441,3 +441,10 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - A inspeção dos controles de personagem do Mestre confirmou que são botões nativos, expõem `aria-expanded` e recebem foco temático. Os atalhos do Painel têm `title` descritivo.
 - Nenhuma correção visual adicional foi considerada necessária nesta rodada. Não foram alterados CSS, JavaScript de execução, dados, regras, combate ou servidor; somente este relatório foi atualizado.
 - Validação estática por leitura dos arquivos. Teclado, leitor de tela, alto contraste, toque e renderização em dispositivos continuam pendentes da bateria final em navegador.
+
+
+## Correspondência dos ícones de navegação — rodada 44
+- Comparadas as chaves das 11 seções definidas em `SECOES_PAINEL` com os 11 seletores de ícones CSS do Painel do Mestre. Todas as chaves possuem ícone correspondente, sem ícones órfãos.
+- Comparadas as quatro seções da Ficha do Jogador com os quatro seletores CSS de ícones. Todas possuem correspondência; os seletores aparecem em duas regras responsivas (móvel e desktop), como esperado.
+- Confirmado que os atalhos são criados com os mesmos IDs usados pela folha temática; não há divergência de nomenclatura que deixe botão sem símbolo ou aplique símbolo a botão inexistente.
+- Nenhum arquivo de execução foi alterado. A verificação é estática; a legibilidade dos glifos, recorte, alinhamento e leitura por tecnologia assistiva seguem para a bateria final.
