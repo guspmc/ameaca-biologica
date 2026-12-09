@@ -33,7 +33,7 @@
 }
 :root[data-area="mestre"][data-tema="re2"], :root[data-area="mestre"][data-tema="re3"] {
   --fundo:#101820; --painel:#192630; --painel-2:#263743; --borda:#425866; --texto:#e6edf1; --suave:#aabac4;
-  --acento:#c65b59; --acento-fundo:#873b40; --acento-escuro:#fff; --aviso:#d7b45c; --erro:#f08073; --ok:#70bd8b;
+  --acento:#e98a86; --acento-fundo:#873b40; --acento-escuro:#fff; --aviso:#d7b45c; --erro:#f08073; --ok:#70bd8b;
   --campo:#0b1218; --barra-verde:#347b4b; --barra-amarela:#a48a32; --barra-laranja:#b7652c; --barra-vermelha:#a93632; --barra-texto:#fff;
   --perigo:#f18b78; --perigo-fundo:#51252a; --categoria-protecao:#7da9c6; --categoria-consumivel:#70bd8b; --categoria-expansao:#c2a35c; --categoria-municao:#c2a35c; --sombra:rgba(0,0,0,.65);
 }
@@ -51,7 +51,7 @@
 }
 :root[data-area="mestre"][data-tema="re6"] {
   --fundo:#141522; --painel:#202235; --painel-2:#2d3047; --borda:#4b4d69; --texto:#e9e9f2; --suave:#b3b5ca;
-  --acento:#a78bd6; --acento-fundo:#68518e; --acento-escuro:#fff; --aviso:#e4bd67; --erro:#e67d80; --ok:#75c49b;
+  --acento:#b99ce5; --acento-fundo:#68518e; --acento-escuro:#fff; --aviso:#e4bd67; --erro:#e67d80; --ok:#75c49b;
   --campo:#0e0f19; --barra-verde:#347b50; --barra-amarela:#a18b36; --barra-laranja:#b76631; --barra-vermelha:#a9363a; --barra-texto:#fff;
   --perigo:#f18c8f; --perigo-fundo:#512b3d; --categoria-protecao:#8299c7; --categoria-consumivel:#75c49b; --categoria-expansao:#c1a3d9; --categoria-municao:#c1a3d9; --sombra:rgba(0,0,0,.68);
 }
@@ -75,19 +75,19 @@
 }
 :root[data-area="jogador"][data-tema="jill"] {
   --fundo:#101c2b; --painel:#192b40; --painel-2:#253c55; --borda:#405c78; --texto:#e6eff8; --suave:#aabed1;
-  --acento:#65a8e8; --acento-fundo:#315f91; --acento-escuro:#fff; --aviso:#e6bd65; --erro:#f0807c; --ok:#71c58c;
+  --acento:#69adee; --acento-fundo:#315f91; --acento-escuro:#fff; --aviso:#e6bd65; --erro:#f0807c; --ok:#71c58c;
   --campo:#0b1420; --barra-verde:#347b4b; --barra-amarela:#a48a32; --barra-laranja:#b7652c; --barra-vermelha:#a93632; --barra-texto:#fff;
   --perigo:#f18b84; --perigo-fundo:#54272d; --categoria-protecao:#75a9db; --categoria-consumivel:#71c58c; --categoria-expansao:#c7a768; --categoria-municao:#c7a768; --sombra:rgba(0,0,0,.65);
 }
 :root[data-area="jogador"][data-tema="leon"] {
   --fundo:#1b1422; --painel:#281e33; --painel-2:#382a46; --borda:#574468; --texto:#eee7f4; --suave:#bcb0c8;
-  --acento:#b18bd8; --acento-fundo:#70518f; --acento-escuro:#fff; --aviso:#e5bd67; --erro:#e77e87; --ok:#75c49b;
+  --acento:#c09be2; --acento-fundo:#70518f; --acento-escuro:#fff; --aviso:#e5bd67; --erro:#e77e87; --ok:#75c49b;
   --campo:#100c16; --barra-verde:#347b50; --barra-amarela:#a18b36; --barra-laranja:#b76631; --barra-vermelha:#a9363a; --barra-texto:#fff;
   --perigo:#f18c95; --perigo-fundo:#512b42; --categoria-protecao:#8f9fce; --categoria-consumivel:#75c49b; --categoria-expansao:#bda1d6; --categoria-municao:#bda1d6; --sombra:rgba(0,0,0,.68);
 }
 :root[data-area="jogador"][data-tema="claire"] {
   --fundo:#241416; --painel:#351d21; --painel-2:#47282e; --borda:#70434a; --texto:#f4e8e9; --suave:#c9aeb1;
-  --acento:#ec737d; --acento-fundo:#a83e4a; --acento-escuro:#fff; --aviso:#e6bd65; --erro:#ff8b83; --ok:#75c49b;
+  --acento:#f08088; --acento-fundo:#a83e4a; --acento-escuro:#fff; --aviso:#e6bd65; --erro:#ff8b83; --ok:#75c49b;
   --campo:#150b0d; --barra-verde:#347b50; --barra-amarela:#a18b36; --barra-laranja:#b76631; --barra-vermelha:#a9363a; --barra-texto:#fff;
   --perigo:#ff9690; --perigo-fundo:#57262d; --categoria-protecao:#8da8ca; --categoria-consumivel:#75c49b; --categoria-expansao:#d6a16c; --categoria-municao:#d6a16c; --sombra:rgba(0,0,0,.68);
 }
