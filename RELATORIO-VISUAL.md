@@ -288,3 +288,10 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Nenhuma alteração de CSS, JavaScript ou Service Worker foi necessária nesta rodada. Apenas este relatório foi atualizado; o cache permanece `ab-lab-v51`.
 - Auditoria estática de código e contraste; inspeção real de cores, teclado, leitor de tela, toque e navegadores permanece reservada à bateria final.
 - Nenhuma regra de jogo, dado, ficha, combate, lógica ou arquivo do servidor foi modificado.
+
+
+## Padronização dos nomes dos temas de personagens — rodada 28
+- Atualizados os rótulos do seletor da Ficha do Jogador para usar nomes completos: Jill Valentine, Leon S. Kennedy, Claire Redfield, Chris Redfield e Grace Ashcroft.
+- Os identificadores internos dos temas (`jill`, `leon`, `claire`, `chris`, `grace`) e suas paletas CSS foram preservados; a alteração afeta somente os nomes apresentados no seletor.
+- Nenhuma regra de jogo, dado, ficha, combate, lógica de persistência ou arquivo do servidor foi modificado.
+- Alteração estática; conferência visual em navegador e dispositivos permanece reservada à bateria final.

@@ -21,10 +21,10 @@
     ],
     jogador: [
       { id:'dossie-jogador', nome:'Arquivo do Jogador', descricao:'A ficha no estilo do livro.', cor:'#120f0b' },
-      { id:'jill', nome:'Jill', descricao:'Azul S.T.A.R.S.', cor:'#101c2b' },
-      { id:'leon', nome:'Leon', descricao:'Violeta e grafite.', cor:'#1b1422' },
-      { id:'claire', nome:'Claire', descricao:'Vermelho e carmesim.', cor:'#241416' },
-      { id:'chris', nome:'Chris', descricao:'Verde tático.', cor:'#101d17' },
+      { id:'jill', nome:'Jill Valentine', descricao:'Azul S.T.A.R.S.', cor:'#101c2b' },
+      { id:'leon', nome:'Leon S. Kennedy', descricao:'Violeta e grafite.', cor:'#1b1422' },
+      { id:'claire', nome:'Claire Redfield', descricao:'Vermelho e carmesim.', cor:'#241416' },
+      { id:'chris', nome:'Chris Redfield', descricao:'Verde tático.', cor:'#101d17' },
       { id:'grace', nome:'Grace Ashcroft', descricao:'Amarelo e dourado discreto.', cor:'#211d12' }
     ]
   };
