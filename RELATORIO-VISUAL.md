@@ -173,3 +173,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Adicionada regra `prefers-reduced-motion: reduce` para remover as transições das barras de contagem e da régua do Perseguidor quando o sistema solicitar movimento reduzido.
 - Cache do Service Worker atualizado para `ab-lab-v44`.
 - A alteração é de apresentação e acessibilidade; não modifica eventos, navegação ou comportamento de jogo.
+
+
+## Acessibilidade do seletor e alto contraste — rodada 15
+- O rótulo visível “Aparência” agora está explicitamente associado ao elemento `select` por `for/id`; o nome acessível explícito do controle foi mantido.
+- Adicionado tratamento para `forced-colors: active`: foco usa a cor de sistema `Highlight`, bordas de controles ficam identificáveis e estados desabilitados usam `GrayText`. Seleção e foco permanecem distinguíveis sem depender das cores das paletas.
+- A alteração é restrita à apresentação e à semântica do seletor visual; não altera regras, navegação ou estado de jogo.
+- Cache do Service Worker atualizado de `ab-lab-v44` para `ab-lab-v45`.
+- Validação desta rodada é estática por inspeção dos arquivos. O comportamento em Windows High Contrast/forced-colors e leitores de tela ainda precisa ser conferido na bateria final em navegador.
