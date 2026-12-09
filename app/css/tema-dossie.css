@@ -42,6 +42,17 @@
 .barra-contagem[data-cor="vermelha"] .bc-fundo { background: var(--barra-vermelha, #b3261e); }
 .barra-contagem .bc-texto { color: var(--barra-texto, #fff3e2); }
 
+/* Foco de teclado consistente em controles e atalhos interativos. */
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+/* Respeita a preferência do sistema por movimento reduzido. */
+@media (prefers-reduced-motion: reduce) {
+  .bc-fundo, .regua-trilho { transition: none !important; }
+}
+
 body {
   background-color: var(--fundo);
   /* linhas muito suaves, como papel pautado */
