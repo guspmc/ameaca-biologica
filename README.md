@@ -1,72 +1,152 @@
 # Ameaça Biológica · Laboratório
 
-Aplicativo (PWA) para jogar **Ameaça Biológica RPG**: fichas de personagem, Painel do Mestre e Mesas, tudo ligado por um servidor local no computador do Mestre. Gratuito, sem internet e sem bibliotecas externas.
+Aplicativo (PWA) para jogar **Ameaça Biológica RPG** à mesa: **Fichas de Personagem**, **Painel do Mestre** e **Mesas**, ligados por um servidor local no computador do Mestre. Gratuito, funciona sem internet e não usa nenhuma biblioteca externa.
 
-> **Etapa atual (v0.14):** ajustes após o teste da v0.13 e **auditoria**: a arma-ferramenta do Operário entra no Inventário (e troca enquanto a Ficha é rascunho); **Fechar Baú Compartilhado** limpa a lista de pedidos (cada novo pedido reabre a lista; só os aprovados usam o Baú); **Troca entre Jogadores** (botão acima do Baú: escolher o personagem, o outro aceita, os dois montam as ofertas, os dois confirmam e as duas Fichas são salvas de uma vez; precisa haver Espaço livre); correções da revisão (servidor não cai com requisição malformada, mais proteção de Fichas e Importar Mesa).
->
-> **Antes (v0.13):** **Baú Compartilhado** (botão abaixo do Inventário; o Mestre autoriza cada Jogador, que pode enviar itens do Inventário e retirar itens do Baú; o servidor faz cada troca de uma vez, com horário, para ninguém pegar o mesmo item; o Mestre adiciona itens exclusivos, inclusive **munição infinita**, e vê o histórico), **Mapas** no Painel do Mestre (guardar, enviar aos Jogadores, abrir em nova guia), **Abrir em nova guia** também para itens e documentos privados, **Exportar Mesa / Importar Mesa** (backup do Painel do Mestre, anexos e Baú) e `verificar-dependencias.bat` (o `iniciar.bat` confere o Node.js e oferece instalar).
->
-> **Antes (v0.12):** ajustes pedidos após o teste da v0.11: Origens com efeito real (Operário escolhe a arma-ferramenta, Lutador, Desgarrado, usos 1/Descanso, botões de SA), equipamento inicial editável no rascunho, avisos abaixo dos botões e limpos ao enviar, lixeira no lugar do ✕, resumo (Nível/Classe/Origem) no pedido do Mestre, imagens de itens reduzidas a 640 px, "Itens do Mestre" em blocos na Ficha, Ficha enxuta (Resumo no topo, Ataques com seletor de arma, seções recolhidas, sem Perícias Passivas), **modo Manual/Auto**, barra superior com folga para o entalhe da câmera, marcador da barra inferior acompanha a rolagem e **Exportar PDF** da Ficha Ativa. As Fichas Offline foram removidas: a Ficha só existe dentro de uma Mesa; depois de aprovada, dá para exportar em PDF (somente leitura) e, para jogar sem aparelhos, há a ficha imprimível nas últimas páginas do Arquivo do Jogador.
->
-> **Antes (v0.7):** **Subir de Nível** (a Ficha Ativa gera um rascunho de Nível +1; quando o Mestre aprova, ele substitui a antiga), **Duplicar**, **Exportar/Importar Ficha** em arquivo `.json` e **Fichas Offline** (guardadas só no aparelho, sem servidor, Mesa ou aprovação; até 30).
->
-> **Antes (v0.6):** nova **identidade visual "Dossiê"** (papel escuro, vermelho-carimbo, números em fonte de máquina de escrever, carimbos), **Ficha compacta** (Perícias em seletor de 3 botões, Atributos alinhados) e **telas largas** (Ficha e Laboratório em 2 colunas no PC). O tema fica em `app/css/tema-dossie.css`.
->
-> **Antes (v0.5):** adiciona o **Arsenal**: catálogo do capítulo 3 do livro (armas, proteções, Peças Extras, munição, consumíveis) no Inventário da Ficha, com Espaços calculados, carregador e recarga, Defesa e RD pelo colete equipado, Proficiência por Classe e **cartões de ataque** no Combate (teste, dano, crítico, Vantagem/Desvantagem, Mirar, Disparo Cadenciado, Rajada, consumo de munição).
->
-> **Antes (v0.4):** adiciona a **Ficha de Personagem** (rascunhos, Fichas Ativas aprovadas pelo Mestre, barras de PV/SA/BI, rolador de dados). O Mestre aprova a Ficha, mas não vê o conteúdo dela. O Painel do Mestre completo vem depois.
->
-> **Antes (v0.3):** servidor local que escolhe uma porta livre sozinho, login por usuário e senha, Laboratório com status **Offline/Local**, presença em tempo real e **Mesas**: criar (quem cria vira Mestre), código aleatório, entrar por código ou QR Code, aprovação do Mestre e limites de jogadores e de Nível. O Painel do Mestre completo e as Fichas vêm nas próximas etapas.
+> Primeira vez aqui? Vá direto ao **[Guia rápido para novatos](GUIA-RAPIDO.md)**. Quer saber o que mudou? Veja o **[Histórico de versões](CHANGELOG.md)**.
 
-## Como iniciar o servidor (Windows, computador do Mestre)
+## Para que serve
 
-1. O Node.js (versão LTS, gratuito) é a única coisa necessária. Se não estiver instalado, o `iniciar.bat` avisa e oferece instalar sozinho (ou abre o site de download). Também dá para instalar antes pelo [nodejs.org](https://nodejs.org).
+O Laboratório **não substitui os livros**. Quem joga continua usando o *Arquivo do Jogador* e o *Arquivo do Mestre*; o app só faz o trabalho de bastidor para a mesa render mais:
+
+- **Jogadores** montam e mantêm a Ficha (Atributos, Perícias, Habilidades, Inventário em blocos, Arsenal, Condições), com PV, SA e BI sempre à vista e as contas das regras feitas pelo app.
+- **O Mestre** conduz a sessão por um Painel: combate e iniciativa, Criaturas do Bestiário com ficha completa, Perseguidor, encontros prontos, documentos, mapas, itens exclusivos e anotações.
+- **A Mesa** liga todos em tempo real: cada mudança importante aparece nos outros aparelhos sem recarregar.
+- As rolagens de dados podem ser **Manuais** (você rola os dados de verdade e o app só mostra os valores) ou **Automáticos** (o app rola e mostra o resultado). Cada aparelho escolhe o seu modo.
+
+## Como funciona
+
+```
+  Celular do Jogador ──┐
+  Celular do Jogador ──┼──  Wi-Fi da casa  ──►  PC do Mestre  (servidor local)
+  Notebook do Jogador ─┘                         └─ guarda tudo em servidor/dados/
+```
+
+1. O **PC do Mestre** roda um pequeno servidor (`iniciar.bat`). Ele guarda tudo em arquivos JSON e avisa os aparelhos em tempo real.
+2. Cada pessoa abre o app no navegador (pelo endereço ou QR Code do servidor) e faz **login** com usuário e senha (de 4 a 40 caracteres). Não há cadastro separado: na **primeira vez**, o nome e a senha digitados criam a conta; depois, são os mesmos para entrar. O login leva ao **Laboratório**.
+3. O Laboratório mostra o **status** da conexão:
+   - **Offline**: o app aberto, sem servidor. Só dá para ver o Laboratório; não há Mesas nem Fichas.
+   - **Local**: conectado ao servidor do Mestre. Libera Mesas, Fichas e Painel.
+   - **Online**: reservado para o futuro (desativado).
+4. Quem **cria uma Mesa** vira o **Mestre** dela. Os demais entram pelo código (`ABC-123`) ou pelo QR Code da Mesa e esperam a aprovação do Mestre.
+5. Dentro da Mesa, o Jogador cria **Fichas Rascunho** (até 5), envia para aprovação e passa a ter **Fichas Ativas** (até 3). O Mestre aprova a entrada de Jogadores e as Fichas.
+
+### Privacidade das Fichas
+
+O Mestre **não abre as Fichas** dos Jogadores. No Painel ele só vê, em modo somente leitura, o que ajuda a conduzir: nomes, PV/SA/BI, Defesa, Iniciativa, Condições, Perícias passivas e se o personagem sofreu Morte. Nenhum Jogador abre a Ficha de outro (na Troca entre Jogadores, só se veem os itens oferecidos).
+
+### Limites
+
+| O quê | Limite |
+|---|---|
+| Jogadores por Mesa | de 2 a 9 (o Mestre define) |
+| Nível máximo da Mesa | de 1 a 10 (o Mestre define e pode mudar) |
+| Mesas por Mestre / por servidor | 5 / 30 |
+| Fichas Rascunho por Jogador | 5 |
+| Fichas Ativas por Jogador | 3 |
+
+## O que o app faz
+
+**Ficha de Personagem**
+- Rascunho → aprovação → Ficha Ativa. O app só libera o que o Nível permite (Atributos, Perícias, Habilidades) e avisa o que está errado.
+- Barra superior fixa com PV, SA e BI (com + e −) e uma faixa de **Bio-Infecção**; barra inferior com atalhos (Identificação, Atributos, Combate, Inventário).
+- **Arsenal** do capítulo 3 do livro: armas, proteções, Peças Extras, munição, consumíveis, Receitas, cartões de ataque (Disparo Cadenciado, Rajada, Mirar etc.).
+- **Inventário em blocos** (um bloco por Espaço), **Baú Compartilhado** e **Troca entre Jogadores**.
+- **Subir de Nível** na própria Ficha Ativa, Descansos (Parcial e Completo), **Reanimação** e **Morte** conforme o livro, Duplicar e **Exportar/Importar** a Ficha em arquivo `.json`, **Exportar PDF** para leitura e impressão.
+
+**Painel do Mestre** (seções que abrem e fecham, com barra de atalhos)
+- **Convite** (código e QR Code), **configurações**, **progressão** (Missões e Marco Narrativo liberam o Nível), **itens liberados** para o Inventário.
+- **Baú Compartilhado** (itens, munição, Moedas, itens infinitos e histórico), **Perseguidor** (Marcadores de Som e ficha simplificada) e **Combate e iniciativa** (Bestiário com mini-ficha, Condições com duração, ordem de turnos).
+- **Painel de conteúdo**: anotações, encontros (orçamento por Nível), documentos, mapas, itens exclusivos.
+- **Backup da Mesa** (exportar e importar) e **Limpeza da Mesa**.
+
+## Como iniciar o servidor
+
+### Windows (computador do Mestre)
+
+1. O **Node.js** (versão LTS, gratuito) é a única coisa necessária. Se faltar, o `iniciar.bat` avisa e oferece instalar sozinho (ou abre o site de download). Também dá para instalar antes pelo [nodejs.org](https://nodejs.org).
 2. Baixe este projeto (botão verde **Code → Download ZIP**) e extraia numa pasta.
 3. Dê **dois cliques em `iniciar.bat`**.
 4. Se o Windows perguntar sobre o Firewall, marque **Redes privadas** e permita.
 5. O navegador abre o Laboratório. A janela preta mostra os endereços para os jogadores, como `http://192.168.0.10:3000`.
 
-Para encerrar, feche a janela preta.
+Para encerrar, feche a janela preta. Se a porta 3000 estiver ocupada, o servidor usa a 3001, e assim por diante até a 3010, e avisa qual ficou valendo. Abrir o `iniciar.bat` duas vezes não liga dois servidores: a segunda janela avisa e fecha.
 
-**Porta:** o servidor usa a 3000. Se ela estiver ocupada por outro programa, usa a 3001, e assim por diante até a 3010, e avisa na janela preta qual ficou valendo. Se você abrir o `iniciar.bat` duas vezes, a segunda janela avisa que o servidor já está ligado e fecha.
+### Linux e macOS
+
+Com o Node.js 18 ou mais novo instalado, na pasta do projeto:
+
+```
+node servidor/server.js
+```
+
+O servidor funciona do mesmo jeito (os testes automáticos rodam em Linux). Para abrir o navegador sozinho, use `ABRIR_NAVEGADOR=1 node servidor/server.js`. Ainda não há um atalho de duplo clique para Linux; ele está nos planos.
 
 ## Como os jogadores entram
 
-Com o celular **na mesma rede Wi-Fi** do computador do Mestre, há dois caminhos:
+Com o celular **na mesma rede Wi-Fi** do computador do Mestre:
 
-- **QR Code:** no Laboratório do Mestre (conectado ao servidor), aparece o QR Code em "Convidar jogadores". É só escanear com a câmera do celular. Se o computador tiver mais de um endereço de rede, toque em outro endereço da lista quando o celular não abrir.
-- **Endereço:** abra no navegador o endereço mostrado na janela preta, ou digite no campo "Servidor local" do Laboratório. Se não digitar a porta, o app procura o servidor entre as portas 3000 e 3010.
+- **QR Code:** no Laboratório do Mestre (conectado), aparece o QR Code em "Convidar jogadores". É só escanear com a câmera. Se o computador tiver mais de um endereço de rede, toque em outro da lista quando o celular não abrir.
+- **Endereço:** abra no navegador o endereço mostrado na janela preta, ou digite no campo "Servidor local" do Laboratório. Sem a porta, o app procura o servidor entre as portas 3000 e 3010.
+- **Entrar na Mesa:** pelo QR Code da Mesa (já pede a entrada) ou digitando o código em "Entrar em uma Mesa".
 
-Depois de fazer login, o Laboratório mostra **Local**.
+## Instalar como aplicativo (PWA)
 
-## Mesas
+O Laboratório é um PWA: pode ser instalado e ganha ícone próprio. Há um botão **Instalar app** no login, no Laboratório e na Mesa. Regras dos navegadores:
 
-1. O Mestre conecta ao servidor, toca em **Criar Mesa** e escolhe nome, máximo de jogadores (2 a 9) e Nível máximo de personagem (1 a 10). Ele cai no **Painel do Mestre**, com o código da Mesa (ex.: `ABC-123`) e um QR Code.
-2. O jogador escaneia o QR Code da Mesa (abre o servidor e já pede entrada) ou digita o código em **Entrar em uma Mesa**.
-3. O Mestre vê o pedido no Painel e toca em **Aprovar** ou **Recusar**. Quem foi aprovado vê a Mesa em tempo real.
-4. O Mestre pode gerar um novo código, mudar os limites, remover jogadores e encerrar a Mesa. O Mestre **não acessa as Fichas** dos jogadores.
+- Só dá para **instalar** (e guardar o app para uso offline) em endereço seguro: `https://` ou `localhost`.
+- No **computador do Mestre**, abrir `http://localhost:3000` conta como seguro: dá para instalar normalmente.
+- Nos **celulares**, o endereço é o IP do Mestre (`http://192.168...`), que não é seguro: o app funciona como uma página normal do navegador, sem instalação. Isso não atrapalha o jogo; só não fica ícone na tela. Se o navegador do celular oferecer "Adicionar à tela inicial", ele cria um atalho para a página.
+- Um app instalado a partir de `https://` não consegue falar com um servidor `http://` da rede local. Se isso acontecer, abra o endereço do servidor direto no navegador.
 
-## Painel do Mestre
-Cada seção do Painel abre e fecha (dropdown); a barra de baixo leva a cada uma e a barra de cima lista os personagens da Mesa. O Laboratório tem **Importar Mesa** ao lado de **Criar Mesa**, e recarregar a página volta para a Mesa/Ficha em que você estava.
+## Onde ficam os dados e como fazer backup
 
-## Estrutura
+Tudo fica no computador do Mestre, na pasta `servidor/dados/` (não vai para o GitHub):
 
-| Pasta | O que tem |
+| Arquivo ou pasta | Conteúdo |
 |---|---|
-| `app/` | O aplicativo (PWA): telas, estilo, service worker |
-| `servidor/` | Servidor Node.js (sem dependências), gerador de QR Code e a pasta `dados/` com o que ele salva |
-| `testes/` | Testes automáticos do servidor (`npm test`) |
+| `usuarios.json` | Logins (as senhas ficam em texto simples) |
+| `mesas.json` | Mesas, jogadores, progressão |
+| `fichas.json` | Fichas de todos os Jogadores |
+| `bau.json` | Baú Compartilhado |
+| `painel-mestre.json`, `painel-mestre-conteudo.json` | Combate e conteúdo do Painel do Mestre |
+| `arquivos-mesas/` | Imagens e anexos enviados pelo Mestre |
+| `logs/` | Histórico completo do Baú, um arquivo por Mesa e por login do Mestre |
+
+- **Backup completo:** com o servidor fechado, copie a pasta `servidor/dados/`.
+- **Backup da Mesa:** o Mestre usa **Exportar Mesa** no Painel (conteúdo, anexos, Baú e progressão; **não** leva as Fichas nem o combate em andamento) e **Importar Mesa** para restaurar.
+- **Ficha:** cada Jogador pode **Exportar arquivo** (`.json`, volta com Importar) e **Exportar PDF**.
+- Guardado só no aparelho: modo Manual/Auto, seções abertas do Painel, o Perseguidor escolhido e o último lugar aberto. Trocar de aparelho começa do zero nesses itens.
+
+## Estrutura do projeto
+
+| Pasta ou arquivo | O que tem |
+|---|---|
+| `app/` | O aplicativo (PWA): telas (`index.html`), estilo (`css/`), código (`js/`), dados do livro e Bestiário (`dados/`), ícones, service worker |
+| `servidor/` | Servidor Node.js sem dependências, gerador de QR Code e a pasta `dados/` |
+| `testes/` | Testes automáticos do servidor e das regras (`npm test`) |
 | `ferramentas/` | Utilitários (ex.: gerar os ícones) |
-| `iniciar.bat` | Inicia o servidor no Windows |
+| `iniciar.bat`, `verificar-dependencias.bat` | Iniciam o servidor no Windows e conferem o Node.js |
+| `GUIA-RAPIDO.md` | Passo a passo para quem está começando |
+| `GUIA-VISUAL.md` | Regras para mexer só na aparência (identidade visual e temas) |
+| `CHANGELOG.md` | O que entrou em cada versão |
+| `CLAUDE.md`, `PAINEL-DO-MESTRE.md` | Contexto técnico e decisões do projeto |
 
 ## Para quem desenvolve
 
 - `node servidor/server.js` inicia o servidor (porta 3000, ou a de `PORTA=4000`; se ocupada, tenta as 10 seguintes).
-- `npm test` roda os testes do servidor.
-- Os dados ficam em `servidor/dados/*.json` e não vão para o GitHub.
-- Veja `CLAUDE.md` para o contexto do projeto e as decisões já tomadas.
+- `npm test` roda os testes do servidor e das regras do jogo (só Node).
+- Sem dependências: nada de `npm install`, CDN ou fontes externas. Tudo funciona sem internet.
+- Todos os scripts do app compartilham o mesmo escopo global: **nunca repita o nome de uma função ou constante global** de outro arquivo (veja `CLAUDE.md`).
+- Ao mudar a lista de arquivos do app, aumente `VERSAO` em `app/sw.js`, senão o celular continua com a versão antiga.
+- Veja `CLAUDE.md` para o contexto completo e as decisões já tomadas.
 
 ## Limitações conhecidas
 
-- O login só identifica jogadores numa rede local. **Não é segurança**: as senhas ficam em texto simples no servidor.
-- Navegadores só permitem instalar um PWA e guardar o app para uso offline em endereço seguro (`https://` ou `localhost`). Abrindo pelo IP do Mestre (`http://192.168...`), o app funciona como página normal, mas não fica instalado. Uma versão instalada a partir de um endereço `https://` não consegue falar com um servidor `http://` da rede local: nesse caso, abra o endereço do servidor direto no navegador. Isso será tratado numa etapa própria.
+- O login só identifica jogadores numa rede local. **Não é segurança**: as senhas ficam em texto simples no servidor. Use o app em rede de confiança.
+- Não há recuperação de senha pela tela: quem esquecer a senha precisa de um novo usuário (ou o Mestre edita `servidor/dados/usuarios.json`, com o servidor fechado). O nome de usuário vale para todas as Mesas do servidor.
+- O app foi testado no Chromium (Linux) e, pelo dono, no Windows e em celulares. Outros navegadores (como o Safari) podem ter diferenças.
+- O jogo exige o servidor ligado: se o PC do Mestre dormir ou desligar, todos perdem a conexão (os dados já salvos continuam).
+
+## Planos
+
+Rodada de ajuste visual e **escolha de temas** (ver `GUIA-VISUAL.md`), depois o **beta**, a **versão para Linux** e, se for viável, uma versão para **Android**.
