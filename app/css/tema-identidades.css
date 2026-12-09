@@ -109,7 +109,7 @@
 }
 /* Dossiês usam as cores da folha tema-dossie.css; apenas diferenciam o contexto. */
 :root[data-area="mestre"][data-tema="dossie-mestre"],
-:root[data-area="jogador"][data-tema="dossie-jogador"] { --acento:#e0584a; }
+:root[data-area="jogador"][data-tema="dossie-jogador"] { --acento:#e86a5b; }
 :root[data-area] input, :root[data-area] select, :root[data-area] textarea { background-color:var(--campo); }
 :root[data-area] .botao.primario { background:var(--acento-fundo); border-color:var(--acento-fundo); color:var(--acento-escuro); }
 :root[data-area] .botao.primario:hover { filter:brightness(1.12); }
