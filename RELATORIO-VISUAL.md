@@ -369,3 +369,12 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Cache do Service Worker atualizado de `ab-lab-v54` para `ab-lab-v55`.
 - Alteração exclusivamente de apresentação e adaptação a dispositivos. Nenhuma regra, dado, mecânica, ficha, combate, persistência funcional ou lógica do servidor foi modificada.
 - Validação estática por inspeção das regras CSS e do cálculo de posicionamento existente. A confirmação em iOS/Android, navegadores e orientação de tela permanece pendente da bateria final.
+
+
+## Largura do Painel do Mestre em telas médias e largas — rodada 37
+- A inspeção da estrutura confirmou que `#tela-mesa` contém tanto o Painel do Mestre quanto a experiência do Jogador. A regra de largura larga contemplava o Laboratório e o editor da Ficha, mas não contemplava a tela da Mesa como um todo.
+- Em telas a partir de 700 px, a tela da Mesa agora pode ocupar até 760 px; a partir de 980 px, pode ocupar até 1120 px. A largura efetiva continua limitada à viewport disponível.
+- A mudança evita que o Painel do Mestre permaneça preso à largura geral de 560 px em monitores e tablets, dando mais espaço aos cartões, à barra de personagens e à navegação textual do desktop.
+- Alteração apenas de CSS; não altera a estrutura de dados, a organização das seções, os limites da Mesa ou qualquer regra de jogo.
+- Cache do Service Worker atualizado de `ab-lab-v55` para `ab-lab-v56`.
+- Validação estática por inspeção dos seletores e breakpoints. A confirmação visual em diferentes larguras e orientações continua reservada à bateria final.

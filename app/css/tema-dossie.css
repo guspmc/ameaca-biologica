@@ -135,8 +135,11 @@ textarea { width: 100%; padding: 12px 14px; font: inherit; color: var(--texto); 
 
 /* ---------- Telas largas ---------- */
 .ficha-colunas { display: block; }
+@media (min-width: 700px) {
+  #app:has(#tela-mesa:not([hidden])) { max-width: 760px; }
+}
 @media (min-width: 980px) {
-  #app:has(.editor-ficha), #app:has(#tela-lab:not([hidden])) { max-width: 1120px; }
+  #app:has(.editor-ficha), #app:has(#tela-lab:not([hidden])), #app:has(#tela-mesa:not([hidden])) { max-width: 1120px; }
   .barra-superior, .barra-inferior { padding-left: calc(50% - 560px); padding-right: calc(50% - 560px); }
   .ficha-colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
   .editor-ficha { padding-top: calc(env(safe-area-inset-top, 0px) + 100px); }
