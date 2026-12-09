@@ -216,3 +216,8 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Auditoria estática responsiva: revisados os breakpoints existentes, a ficha em duas colunas a partir de 980px, a navegação horizontal do Painel do Mestre, os seletores com quebra de linha e os componentes de combate em telas estreitas. Os estilos já preveem rolagem horizontal nos atalhos do Mestre e redução de colunas nos formulários de combate em larguras pequenas. Não foi identificado defeito comprovável apenas pela leitura do CSS que justificasse alterar o layout sem teste real; a validação em larguras de 320px, 360px, 390px, tablet e desktop permanece na bateria final.
 - Ícones: a navegação móvel já usa símbolos/glyphs por seção, mantendo os rótulos textuais originais no DOM; RPD e Umbrella possuem emblemas SVG locais simplificados. A rodada não substituiu esses símbolos por uma biblioteca externa, preservando o caráter leve e offline-first do PWA.
 - Nenhuma alteração em regras, mecânicas, dados, lógica de ficha, combate ou servidor. Apenas este relatório foi atualizado; a versão do cache do Service Worker permanece ab-lab-v47.
+
+## Decisão tipográfica — fontes personalizadas adiadas
+- Por orientação do usuário, não será feita extração, conversão, inclusão ou hospedagem de fontes dos PDFs.
+- O PWA manterá a pilha tipográfica padrão já existente no projeto. Não serão adicionados arquivos de fonte, dependências externas, chamadas a CDN ou alterações no Service Worker por esse motivo.
+- A possibilidade de adotar Roboto Condensed e Source Serif 4 fica encerrada nesta etapa; só será reavaliada se o usuário solicitar expressamente e houver arquivos completos com licença adequada.
