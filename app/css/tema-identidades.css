@@ -14,6 +14,7 @@
   --perigo:#ff9a8e; --perigo-fundo:#5b2428; --categoria-protecao:#78b7e5; --categoria-consumivel:#70c58a; --categoria-expansao:#d2b36d; --categoria-municao:#d2b36d; --sombra:rgba(0,0,0,.5);
 }
 :root[data-area="lab"][data-tema="umbrella"] {
+  --trilho-progresso:#d5dce1; --seletor-hover:rgba(32,43,51,.07);
   --fundo:#edf0f2; --painel:#fff; --painel-2:#e2e7eb; --borda:#b9c4cc; --texto:#202b33; --suave:#596873;
   --acento:#b32632; --acento-fundo:#a51f2b; --acento-escuro:#fff; --aviso:#8a5a00; --erro:#a52b32; --ok:#247844;
   --campo:#f7f8f9; --barra-verde:#287c43; --barra-amarela:#a17b14; --barra-laranja:#b65a18; --barra-vermelha:#a51f2b; --barra-texto:#fff;
@@ -143,6 +144,7 @@
 
 /* O modo AMOLED é uma sobreposição universal e deve vencer qualquer paleta de área. */
 :root[data-area][data-tema-global="amoled"] {
+  --trilho-progresso:#181818; --seletor-hover:rgba(255,255,255,.08);
   --fundo:#000; --painel:#080808; --painel-2:#111; --borda:#303030;
   --texto:#f5f5f5; --suave:#b8b8b8; --acento:#f2f2f2; --acento-fundo:#e5e5e5;
   --acento-escuro:#111; --aviso:#ffd166; --erro:#ff806f; --ok:#70d99a;
