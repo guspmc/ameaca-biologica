@@ -333,3 +333,12 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Nenhuma incompatibilidade estática foi identificada. Não houve alteração de código nesta rodada; apenas este relatório foi atualizado.
 - Validação limitada à inspeção estática e comparação de conteúdo. Execução real, navegação responsiva, toque, teclado, instalação PWA e comportamento offline continuam pendentes da bateria final.
 - Nenhuma regra, dado, mecânica, ficha, combate, persistência funcional, lógica do servidor ou arquivo da `main` foi modificado.
+
+
+## Resposta tátil dos botões — rodada 33
+- A inspeção da v0.19 identificou que os novos controles `.bc-botao` da barra de Perseguição não recebiam o mesmo tratamento visual dos botões principais. A auditoria também confirmou que os botões principais estavam sem um estado de pressão tátil explícito na folha temática.
+- Adicionado relevo discreto em repouso aos botões `.botao` e `.bc-botao`, com sombra baseada nos tokens da paleta; ao pressionar, o botão desloca 2 px e a sombra diminui. Controles desabilitados não recebem relevo.
+- O efeito respeita `prefers-reduced-motion` e desativa sombras em `forced-colors`, preservando foco visível e contraste definidos anteriormente.
+- A versão do cache do Service Worker foi elevada de `ab-lab-v51` para `ab-lab-v52` para distribuir a folha CSS atualizada.
+- Alteração restrita a apresentação. Nenhuma regra, dado, mecânica, ficha, combate, persistência funcional ou lógica do servidor foi modificada.
+- Verificação estática feita; teste de toque real, pressão, foco e renderização entre navegadores permanece pendente da bateria final.
