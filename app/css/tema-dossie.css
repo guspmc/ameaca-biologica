@@ -380,3 +380,15 @@ progress::-moz-progress-bar { background: var(--acento); }
     min-height: 44px;
   }
 }
+
+
+/* Controles de combate, criaturas e Perseguidor: alvos de toque em telas móveis. */
+@media (max-width: 700px) {
+  :root[data-area="mestre"] .condicao-combate .botao,
+  :root[data-area="mestre"] .cr-botoes .botao,
+  :root[data-area="mestre"] .cr-pv .botao,
+  :root[data-area="mestre"] .regua-controles .botao,
+  :root[data-area="mestre"] .barra-perseguicao .bc-botao {
+    min-height: 44px;
+  }
+}

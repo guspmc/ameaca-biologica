@@ -396,3 +396,14 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - CSS restrito às ferramentas narrativas do Mestre. Nenhum evento, permissão, compartilhamento, upload ou dado foi alterado.
 - Cache do Service Worker atualizado de `ab-lab-v57` para `ab-lab-v58`.
 - Validação estática: seletores limitados às classes do conteúdo do Mestre e breakpoint móvel; confirmação de uso real permanece na bateria final.
+
+
+## Auditoria de combate, Criaturas e Perseguidor — rodada 40
+- Revistos os módulos `painel-mestre.js`, `criatura-ui.js` e `perseguidor-ui.js`, além das regras visuais correspondentes.
+- Barras Bio-Infecção/Perseguição consomem os tokens de paleta por `data-cor`; valores e percentuais continuam sob controle do código original.
+- Estados Vulnerável/Derrotada e metadados das mini-fichas de criaturas usam tokens semânticos da paleta.
+- A régua de proximidade do Perseguidor usa cor calculada inline pelo módulo original; foi mantida intacta para não interferir na representação de intensidade.
+- Em telas móveis, botões de condições, ações de criaturas, controles da régua e botões da barra de Perseguição passam a ter altura mínima de 44 px. A barra de Perseguição calcula sua posição pela altura real, portanto a alteração permanece no CSS e não altera lógica.
+- Nenhuma regra, valor, estado, evento ou dado de combate foi alterado.
+- Cache do Service Worker atualizado de `ab-lab-v58` para `ab-lab-v59`.
+- Validação estática: seletores limitados ao contexto Mestre e breakpoint móvel; teste visual/interativo real permanece para a bateria final.
