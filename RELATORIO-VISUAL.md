@@ -46,7 +46,7 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - `app/js/temas.js`: preferências locais, aplicação por contexto, seletor e troca do emblema do login.
 - `app/icons/rpd.svg`, `app/icons/umbrella.svg`: emblemas vetoriais locais simplificados.
 - `app/index.html`: carregamento antecipado do controlador e da folha visual.
-- `app/sw.js`: cache offline dos novos arquivos e versão incrementada para `ab-lab-v41`.
+- `app/sw.js`: cache offline dos novos arquivos e versão incrementada para `ab-lab-v42`.
 - `RELATORIO-VISUAL.md`: este documento.
 
 ## Decisões e limites
@@ -88,3 +88,5 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - A verificação posterior dos acentos sobre o painel secundário ficou acima de 4,5:1 nas paletas revisadas; os pares de texto principal e texto secundário verificados também permaneceram acima de 4,5:1.
 - Esta é uma checagem de tokens, não uma auditoria WCAG completa da interface renderizada. Estados, ícones, bordas, imagens e cores fixas residuais ainda dependem de validação visual.
 - A versão do cache do service worker foi atualizada para `ab-lab-v41`.
+
+- Corrigida a escolha do cabeçalho-alvo do seletor no fluxo de criação de Mesa: quando a tela de criação está ativa, o seletor passa a ser inserido no cabeçalho visível dessa tela, e não no cabeçalho oculto do Laboratório.
