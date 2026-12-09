@@ -305,3 +305,13 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - A Ficha do Jogador continua recebendo o seletor no cabeçalho do editor; o Laboratório mantém seus destinos próprios.
 - Alteração restrita a `app/js/temas.js` e este relatório. Nenhuma mecânica, dado, regra, ficha, combate ou arquivo do servidor foi modificado.
 - Validação estática por leitura dos pontos de inserção e organização na `main`; teste de execução em navegador continua reservado à bateria final.
+
+
+## Auditoria de compatibilidade com a versão v0.19 — rodada 30
+- Comparados os arquivos de integração do Painel do Mestre entre `main` e `visual/temas`: `painel-mestre.js`, `painel-layout.js`, `painel-mestre-conteudo.js`, `perseguidor-ui.js`, `app.js` e `estilo.css`. Os conteúdos estão idênticos nas duas branches.
+- Conferida a estrutura da barra de personagens: `#barra-personagens-mestre` é criada como irmã de `#conteudo-mesa`, antes dele. O seletor visual é inserido nessa barra, fora da raiz reorganizada pelo layout do Painel.
+- Revisada a compatibilidade temática dos componentes recentes: barra de Perseguição e seus controles, barra de contagem, régua de proximidade, cartões de Criaturas e navegação inferior do Mestre. Os elementos que usam cores dinâmicas recebem tokens semânticos; a régua de proximidade mantém o preenchimento e a escolha de cor do texto calculados inline pela lógica original.
+- O Service Worker da branch inclui as duas folhas temáticas, o controlador de temas e os SVGs locais, com cache `ab-lab-v51`. A lista não foi alterada nesta rodada.
+- Nenhuma incompatibilidade estática foi encontrada. Não foi necessário alterar CSS ou JavaScript; somente este relatório foi atualizado.
+- Validação feita por comparação e inspeção estática de código. Não equivale a teste de execução em navegador, instalação PWA, toque, teclado ou modo offline; esses testes permanecem reservados à bateria final.
+- Nenhuma regra, dado, mecânica, ficha, combate, lógica do servidor ou arquivo de propriedade da `main` foi modificado.
