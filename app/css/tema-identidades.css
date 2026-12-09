@@ -150,3 +150,49 @@
   --barra-texto:#fff; --perigo:#ff806f; --perigo-fundo:#4a1717; --categoria-protecao:#79a9d4;
   --categoria-consumivel:#71c48b; --categoria-expansao:#d8b76b; --categoria-municao:#d8b76b; --sombra:rgba(0,0,0,.85);
 }
+
+
+/* Navegação compacta por ícones — mantém os rótulos textuais na árvore acessível. */
+@media (max-width: 699px) {
+  #ficha-barra-inferior .atalho,
+  #painel-barra-inferior .atalho {
+    font-size: 0;
+    line-height: 1;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #ficha-barra-inferior .atalho::before,
+  #painel-barra-inferior .atalho::before {
+    font-family: system-ui, sans-serif;
+    font-size: 1.2rem;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  #ficha-barra-inferior #atalho-identificacao::before { content: "♙"; }
+  #ficha-barra-inferior #atalho-atributos::before { content: "▤"; }
+  #ficha-barra-inferior #atalho-combate::before { content: "⚔"; }
+  #ficha-barra-inferior #atalho-inventario::before { content: "▣"; }
+
+  #painel-barra-inferior #atalho-painel-convite::before { content: "✉"; }
+  #painel-barra-inferior #atalho-painel-config::before { content: "⚙"; }
+  #painel-barra-inferior #atalho-painel-fichas::before { content: "▤"; }
+  #painel-barra-inferior #atalho-painel-nivel::before { content: "↑"; }
+  #painel-barra-inferior #atalho-painel-bau::before { content: "▣"; }
+  #painel-barra-inferior #atalho-painel-perseguidor::before { content: "◉"; }
+  #painel-barra-inferior #atalho-painel-combate::before { content: "⚔"; }
+  #painel-barra-inferior #atalho-painel-itens::before { content: "◈"; }
+  #painel-barra-inferior #atalho-painel-conteudo::before { content: "▧"; }
+  #painel-barra-inferior #atalho-painel-backup::before { content: "⤓"; }
+  #painel-barra-inferior #atalho-painel-limpeza::before { content: "⌫"; }
+}
+@media (min-width: 700px) {
+  #ficha-barra-inferior .atalho::before { margin-right: 6px; }
+  #ficha-barra-inferior #atalho-identificacao::before { content: "♙"; }
+  #ficha-barra-inferior #atalho-atributos::before { content: "▤"; }
+  #ficha-barra-inferior #atalho-combate::before { content: "⚔"; }
+  #ficha-barra-inferior #atalho-inventario::before { content: "▣"; }
+}
