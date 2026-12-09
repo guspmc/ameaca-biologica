@@ -1,0 +1,67 @@
+# Relatório visual — rodada 1
+
+## Escopo
+Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de dados, endpoint, lógica de ficha, combate ou comportamento de jogo foi alterado.
+
+## Arquitetura aplicada
+- Preferência local e independente por contexto: Laboratório, Painel do Mestre e Ficha do Jogador.
+- Tema universal **Preto AMOLED**, que prevalece temporariamente sobre o tema da área sem apagar a preferência guardada daquela área.
+- Mesa usa o conjunto do papel ativo: Mestre no Painel; Jogador na Ficha.
+- Seletor acessível no topo da estrutura, sem inserir controles na barra persistente PV/SA/BI.
+- Preferências armazenadas apenas no aparelho, com tratamento de falha de localStorage; nenhum dado enviado ao servidor.
+- CSS e emblemas locais, sem bibliotecas, CDN, fontes ou imagens remotas.
+
+## Temas incluídos
+### Laboratório
+- RPD / Raccoon City
+- Umbrella (claro)
+### Painel do Mestre
+- Arquivo do Mestre
+- Resident Evil 0
+- Resident Evil 1
+- Resident Evil 2 Remake
+- Resident Evil 3 Remake (mesma identidade visual de RE2 Remake)
+- Resident Evil 4 Remake
+- Resident Evil 5
+- Resident Evil 6
+- Resident Evil 7
+- Village (Resident Evil 8)
+- Resident Evil Requiem (Resident Evil 9)
+### Ficha do Jogador
+- Arquivo do Jogador
+- Jill (azul)
+- Leon (violeta)
+- Claire (vermelho)
+- Chris (verde)
+- Grace Ashcroft (amarelo)
+### Universal
+- Preto AMOLED
+
+## Tokens semânticos
+`--fundo`, `--painel`, `--painel-2`, `--borda`, `--texto`, `--suave`, `--acento`, `--acento-fundo`, `--acento-escuro`, `--aviso`, `--erro`, `--ok`, `--campo`, `--barra-verde`, `--barra-amarela`, `--barra-laranja`, `--barra-vermelha`, `--barra-texto`, `--perigo`, `--perigo-fundo`, `--categoria-protecao`, `--categoria-consumivel`, `--categoria-expansao`, `--categoria-municao`, `--sombra`.
+
+## Arquivos tocados
+- `app/css/tema-identidades.css`: paletas de cada área e tema AMOLED.
+- `app/css/tema-dossie.css`: tokens semânticos do tema-base, cores de estados e estilo do seletor; efeito tátil 3D sutil e foco visível.
+- `app/js/temas.js`: preferências locais, aplicação por contexto, seletor e troca do emblema do login.
+- `app/icons/rpd.svg`, `app/icons/umbrella.svg`: emblemas vetoriais locais simplificados.
+- `app/index.html`: carregamento antecipado do controlador e da folha visual.
+- `app/sw.js`: cache offline dos novos arquivos e versão incrementada para `ab-lab-v38`.
+- `RELATORIO-VISUAL.md`: este documento.
+
+## Decisões e limites
+- As capas servem como referência de paleta e atmosfera; não reproduzimos artes de capa.
+- RE2 e RE3 Remake compartilham a mesma paleta.
+- O emblema RPD e o símbolo Umbrella são interpretações vetoriais simplificadas, não cópias de artes promocionais.
+- O seletor é montado com APIs DOM; não usa `innerHTML`.
+- O seletor da Ficha fica no cabeçalho de edição, não na barra PV/SA/BI.
+- Não foram alterados arquivos JS de gameplay nem código do servidor.
+- O guia visual da main ainda descreve um único tema global e um seletor apenas no Laboratório; esta implementação segue a decisão posterior do projeto, com preferências independentes por área e AMOLED universal. O Claude deve atualizar o contrato visual ao integrar.
+
+## Pendências de validação
+- Rodar `npm test` e validar visualmente em 390×844 e 1280×900.
+- Conferir a identificação de papel em todos os estados de navegação do Painel e da Ficha.
+- Revisar contraste WCAG de cada combinação, especialmente texto secundário e controles.
+- Confirmar que o cache offline instala todos os arquivos.
+- Rever o emblema do login e o tema-color no navegador em aparelho real.
+- Revisar a cobertura das cores fixas residuais em CSS, inclusive a régua de proximidade do Perseguidor.
