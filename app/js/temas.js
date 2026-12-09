@@ -111,9 +111,12 @@
     if (area === 'lab') {
       const login = document.querySelector('#tela-login .marca');
       if (login && !document.getElementById('tela-login').hidden) return login;
+      const telaLab = document.getElementById('tela-lab');
       const lab = document.querySelector('#tela-lab > .topo');
-      if (lab) return lab;
-      return document.querySelector('#tela-criar > .topo');
+      if (lab && telaLab && !telaLab.hidden) return lab;
+      const telaCriar = document.getElementById('tela-criar');
+      if (telaCriar && !telaCriar.hidden) return document.querySelector('#tela-criar > .topo');
+      return lab || document.querySelector('#tela-criar > .topo');
     }
     const conteudo = document.getElementById('conteudo-mesa');
     if (!conteudo) return null;
