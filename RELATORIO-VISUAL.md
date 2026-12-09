@@ -247,3 +247,12 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - As demais paletas permaneceram acima de 4,5:1 nesta verificação. O ajuste não muda estados, eventos ou regras: apenas melhora a legibilidade do destaque textual.
 - Cache do Service Worker atualizado para `ab-lab-v49`.
 - Verificação estática de tokens e cascata; inspeção visual em navegador e dispositivos permanece reservada à bateria final. Nenhuma lógica, dado, mecânica, ficha, combate ou arquivo do servidor foi modificado.
+
+
+## Contraste do indicador de conexão Offline — rodada 23
+- Revisada a cascata do selo `#pilula-offline.ativa` no Laboratório. A regra-base altera o fundo do selo para `--aviso`, mas preservava a cor de texto herdada de `--acento-escuro`, destinada aos botões primários.
+- A combinação apresentava contraste abaixo de 4,5:1 em 16 das 17 paletas avaliadas; o menor valor era 1,57:1 na paleta Grace. A paleta Umbrella era a única que já atendia ao critério.
+- Adicionado um override visual para que o texto do selo Offline ativo use `--fundo` como cor de primeiro plano. O contraste resultante varia de 5,18:1 (Umbrella) a 10,68:1 (Grace), permanecendo acima de 4,5:1 em todas as paletas.
+- O fundo amarelo de alerta, a lógica de conectividade e os estados do aplicativo não foram alterados.
+- Cache do Service Worker atualizado para `ab-lab-v50`.
+- Auditoria estática de tokens e cascata; a leitura visual em navegadores/dispositivos segue para a bateria final. Nenhuma regra, dado, ficha, combate ou arquivo do servidor foi modificado.
