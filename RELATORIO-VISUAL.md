@@ -135,3 +135,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - A checagem é estática e limitada aos tokens declarados. Não representa medição de todos os componentes renderizados, especialmente estados compostos, opacidades, ícones e cores herdadas da folha-base.
 - Nenhuma inconsistência que justificasse alteração de código foi identificada nesta rodada. Nenhum arquivo de lógica, dados ou servidor foi tocado.
 - A validação visual em navegador, nos tamanhos móvel e desktop, continua pendente para a bateria final.
+
+## Revisão de contraste dos estados — rodada 10
+- A auditoria passou a considerar o uso efetivo de `--perigo`: ele funciona como borda/indicador visual sobre `--perigo-fundo`, não como cor de texto.
+- Foi encontrada uma exceção no tema Dossiê: o par original apresentava contraste de 2,55:1, abaixo da referência de 3:1 para componentes gráficos.
+- O token `--perigo` do Dossiê foi ajustado de `#e0584a` para `#ffb08f`, mantendo a família coral/vermelha e elevando o contraste da borda para 5,35:1. O texto principal sobre o fundo de perigo permanece em 7,16:1.
+- Os pares equivalentes das demais paletas escuras explícitas já estavam acima de 4,5:1; o menor contraste de borda de perigo observado foi 4,97:1 em RE9.
+- Esta revisão é estática, calculada a partir dos tokens hexadecimais e de sua aplicação identificada no CSS. Ainda não substitui a verificação visual de todos os componentes renderizados.
+- Alteração limitada a `app/css/tema-dossie.css`. Nenhuma regra de jogo, dado, ficha ou servidor foi modificada.
