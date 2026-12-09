@@ -87,6 +87,13 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - A revisão identificou acentos com contraste insuficiente sobre o painel secundário em RE2/RE3, Jill, Claire, Leon, RE4 e RE6. Os tons foram clareados mantendo a identidade cromática de cada tema.
 - A verificação posterior dos acentos sobre o painel secundário ficou acima de 4,5:1 nas paletas revisadas; os pares de texto principal e texto secundário verificados também permaneceram acima de 4,5:1.
 - Esta é uma checagem de tokens, não uma auditoria WCAG completa da interface renderizada. Estados, ícones, bordas, imagens e cores fixas residuais ainda dependem de validação visual.
-- A versão do cache do service worker foi atualizada para `ab-lab-v41`.
+- A versão do cache do service worker foi atualizada para `ab-lab-v42`.
 
 - Corrigida a escolha do cabeçalho-alvo do seletor no fluxo de criação de Mesa: quando a tela de criação está ativa, o seletor passa a ser inserido no cabeçalho visível dessa tela, e não no cabeçalho oculto do Laboratório.
+
+## Revisão complementar — rodada 5
+- Repetida a checagem automatizada das 17 paletas (Laboratório, Mestre e Jogador), com 96 comparações de contraste entre texto principal, texto secundário, acentos, superfícies e texto de botões.
+- Nenhum dos 96 pares avaliados ficou abaixo de 4,5:1. O menor resultado foi 4,75:1 (acento Jill sobre painel secundário).
+- A checagem é limitada aos tokens hexadecimais declarados nas paletas. Não substitui a auditoria da interface renderizada, nem avalia texto sobre imagens, estados transitórios ou componentes que usam cores próprias.
+- Confirmado que o seletor possui altura mínima de 44 px e que os atalhos móveis recebem área mínima de 44 × 44 px.
+- O service worker inclui as duas folhas de tema, o controlador JavaScript e os dois emblemas SVG; versão atual: `ab-lab-v42`.
