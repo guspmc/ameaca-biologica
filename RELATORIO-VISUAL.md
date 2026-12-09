@@ -256,3 +256,14 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - O fundo amarelo de alerta, a lógica de conectividade e os estados do aplicativo não foram alterados.
 - Cache do Service Worker atualizado para `ab-lab-v50`.
 - Auditoria estática de tokens e cascata; a leitura visual em navegadores/dispositivos segue para a bateria final. Nenhuma regra, dado, ficha, combate ou arquivo do servidor foi modificado.
+
+
+
+## Auditoria de foco, seleção e estados visuais — rodada 24
+- Revisados os estilos de foco de teclado, seleção ativa, opções selecionadas, blocos de inventário, botões ativos e estados desabilitados nas folhas temáticas.
+- Os contornos de foco e seleção usam o acento da paleta ativa; no modo `forced-colors: active`, foco e seleção passam a usar `Highlight`, enquanto os controles desabilitados usam `GrayText` com opacidade integral.
+- Recalculado o contraste do acento textual sobre as superfícies principais e secundárias das paletas temáticas. Os pares avaliados ficaram acima de 4,5:1; o menor valor observado foi 4,75:1 na superfície secundária da paleta Jill. Dossiê permanece em 5,11:1 nessa superfície, e Umbrella em 5,20:1.
+- Revisados também os estados de excesso de capacidade do inventário, etiquetas, condições, graus de perícia e indicador Offline. Os seletores usam tokens contextuais ou regras específicas já auditadas nas rodadas anteriores; não foi encontrada nova inconsistência que justificasse alteração de CSS.
+- Nenhuma alteração de código foi necessária nesta rodada. Apenas este relatório foi atualizado; a versão do cache do Service Worker permanece `ab-lab-v50`.
+- A auditoria é estática e não substitui testes com teclado, leitor de tela, mouse/toque ou Windows High Contrast em navegador. Esses testes continuam reservados à bateria final.
+- Nenhuma regra, dado, mecânica, ficha, combate ou arquivo do servidor foi modificado.
