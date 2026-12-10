@@ -410,7 +410,7 @@ function desenharCombateMestre(){
     }
     conteudoCard.append(remover);
     if(p.tipo==='personagem'&&p.fichaId){
-      const fichaVinculada=(resumoFichasMestre||[]).find(f=>f.id===p.fichaId);
+      const fichaVinculada=(resumoFichasMestre||[]).find(f=>String(f.id)===String(p.fichaId));
       if(fichaVinculada){
         const recursosFicha=document.createElement('div');recursosFicha.className='combate-ficha-personagem';
         preencherResumoOperacionalFicha(recursosFicha,fichaVinculada);
