@@ -51,3 +51,7 @@ A arquitetura de temas veio da branch `visual/temas`, mas o seletor foi adaptado
 - Condições ativas são apresentadas como etiquetas compactas com símbolo e nome, sempre em modo somente leitura.
 - Criaturas recebem distinção visual pela categoria oficial de Periculosidade do Arquivo do Mestre: Comum, Perigosa, Elite, Chefe ou Perseguidor. A classificação usa o valor do campo Ameaça do bestiário, não a Função ou o nome da criatura.
 - A apresentação não acrescenta dados à projeção autorizada nem amplia o acesso do Mestre às Fichas completas.
+
+
+### Preto AMOLED
+Preto AMOLED é uma sobreposição universal e deve prevalecer sobre a paleta selecionada em qualquer área (Laboratório, Mestre ou Jogador). A regra CSS fica depois das paletas específicas e tem especificidade suficiente para substituir todos os tokens de cor; também remove a textura de fundo para manter o preto absoluto.

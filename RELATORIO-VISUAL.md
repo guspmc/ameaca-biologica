@@ -327,3 +327,9 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - A auditoria não alterou dados, regras, cálculos, permissões ou conteúdo da projeção autorizada do Mestre.
 - Cache do Service Worker atualizado para `ab-lab-v40`.
 - Validação de execução em navegador/dispositivo continua reservada à bateria final; esta rodada será submetida a verificações estáticas de sintaxe, seletores, integridade de arquivos e contraste.
+
+
+## Correção da sobreposição Preto AMOLED — rodada 70
+- A auditoria de cascata identificou que a regra AMOLED original tinha menor especificidade que as paletas por área; o seletor aparecia, mas parte das cores da paleta ativa prevalecia.
+- Corrigida a cascata com uma regra universal ao final de `tema-identidades.css`, com especificidade equivalente/suficiente para substituir os tokens de Laboratório, Mestre e Jogador; o fundo do corpo também passa a preto absoluto, sem textura.
+- Cache do Service Worker atualizado para `ab-lab-v41`.
