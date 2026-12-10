@@ -637,3 +637,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - As paletas Jill, Leon, Claire, Chris, Grace e Preto AMOLED permanecem separadas e inalteradas; a mudança vale apenas para `data-area=jogador` + `data-tema=dossie-jogador`.
 - Alterados somente `app/css/tema-identidades.css`, `app/sw.js` (cache `ab-lab-v66`) e este relatório. Nenhum DOM, dado ou comportamento foi modificado nesta rodada.
 - Validação estática: sintaxe/estrutura CSS, presença dos tokens e seletor de escopo. A aparência composta precisa ser confirmada na bateria visual final.
+
+
+## Atalhos visuais da navegação inferior — rodada 59
+- A barra inferior da Ficha passa a exibir um símbolo decorativo acima de cada rótulo: Identificação, Atributos, Combate e Inventário.
+- Os quatro IDs, destinos, callbacks e textos acessíveis dos atalhos foram preservados; os símbolos recebem `aria-hidden=true` e não substituem os rótulos.
+- Estilo responsivo ajustado para manter alvos de toque e rótulos legíveis em larguras estreitas. Nenhuma navegação ou lógica de rolagem foi alterada.
+- Alterados `app/js/ficha.js`, `app/css/tema-dossie.css`, `app/sw.js` (cache `ab-lab-v67`) e este relatório. Escopo exclusivo da Ficha do Jogador.
+- Verificação estática: sintaxe JS, balanceamento de chaves CSS, preservação dos IDs e presença dos rótulos. Renderização e toque serão validados na bateria final.

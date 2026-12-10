@@ -1043,3 +1043,27 @@ progress::-moz-progress-bar { background: var(--acento); }
   .editor-ficha #secao-atributos .pericia-linha { padding: 8px; }
   .editor-ficha #secao-atributos .grau-label { font-size: .64rem; }
 }
+
+
+/* Navegação inferior da Ficha: ícones decorativos com rótulos sempre visíveis. */
+.barra-inferior .atalho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 48px;
+}
+.barra-inferior .atalho-icone {
+  font-size: 1.12rem;
+  line-height: 1;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+.barra-inferior .atalho-texto {
+  font-size: .62rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .barra-inferior .atalho-texto { font-size: .56rem; }
+}
