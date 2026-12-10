@@ -84,7 +84,7 @@ function organizarPainelMestre() {
   observadorPainel?.disconnect();
   try {
     raiz.classList.add('painel-mestre');
-    const soltos = [...raiz.children].filter((el) => !el.classList.contains('secao-painel'));
+    const soltos = [...raiz.children].filter((el) => !el.classList.contains('painel-pagina'));
     const itens = soltos.map((el) => ({ el, chave: chaveDoCartaoPainel(el) }));
     itens.sort((a, b) => (a.chave?.startsWith('sub:') ? 1 : 0) - (b.chave?.startsWith('sub:') ? 1 : 0));
     const secao = (chave) => raiz.querySelector(':scope > section.painel-pagina[data-painel="' + chave + '"]') || (() => {
@@ -156,7 +156,7 @@ function montarBarraInferiorPainel() {
       return b;
     }));
   }
-  try { paginaPainelAtiva = localStorage.getItem(chavePaginaPainel()) || paginaPainelAtiva; } catch {}
+  try { paginaPainelAtiva = localStorage.getItem(chavePaginaPainel()) || 'convite'; } catch { paginaPainelAtiva = 'convite'; }
   if (!presentes.some((d) => d.chave === paginaPainelAtiva)) paginaPainelAtiva = presentes[0]?.chave || 'convite';
   exibirPaginaPainel(paginaPainelAtiva, false);
   if (typeof pgPosicionarBarra === 'function') pgPosicionarBarra();
