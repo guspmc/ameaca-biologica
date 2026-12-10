@@ -333,3 +333,10 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - A auditoria de cascata identificou que a regra AMOLED original tinha menor especificidade que as paletas por área; o seletor aparecia, mas parte das cores da paleta ativa prevalecia.
 - Corrigida a cascata com uma regra universal ao final de `tema-identidades.css`, com especificidade equivalente/suficiente para substituir os tokens de Laboratório, Mestre e Jogador; o fundo do corpo também passa a preto absoluto, sem textura.
 - Cache do Service Worker atualizado para `ab-lab-v41`.
+
+
+## Preparação da bateria automatizada da branch — rodada 71
+- A branch `jill/painel-mestre-layout` foi adicionada ao gatilho de push do workflow `Testes`, que executa `npm test` com Node.js 22. Isso permite validar esta branch sem abrir PR ou tocar na `main`.
+- Auditoria estática: sintaxe válida nos 20 scripts carregados por `index.html) e nos 17 scripts de teste; manifesto e bestiário JSON válidos; 29 recursos do pré-cache presentes; 24 criaturas e apenas as cinco categorias oficiais de Periculosidade.
+- Todas as dez paletas do Mestre foram conferidas: contraste mínimo de texto principal 14,17:1, secundário 5,85:1 e texto de botão primário 4,98:1. A regra AMOLED universal foi verificada no fim da cascata.
+- A execução de `npm test` será conferida no resultado do workflow disparado por este commit. A validação visual em navegador, desktop, smartphone, instalação PWA e Offline/Local continua sendo uma etapa distinta.
