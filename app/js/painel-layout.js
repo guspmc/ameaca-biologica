@@ -180,15 +180,30 @@ function montarBarraInferiorPainel() {
     $('tela-mesa').insertBefore(lateral, raiz);
   }
   const links = $('painel-lateral-links');
-  if (links && (links.children.length !== presentes.length || presentes.some((d,i)=>links.children[i]?.dataset.pagina!==d.chave))) {
-    links.replaceChildren(...presentes.map((d)=>{
-      const bt=document.createElement('button');bt.type='button';bt.className='atalho';
-      bt.dataset.pagina=d.chave;bt.id='atalho-lateral-'+d.chave;
-      const titulo=document.createElement('span');titulo.textContent=d.titulo;
-      const seta=document.createElement('span');seta.className='painel-lateral-seta';seta.textContent='›';
-      bt.append(titulo,seta);bt.setAttribute('aria-label',d.titulo);bt.addEventListener('click',()=>abrirSecaoPainel(d.chave));
-      return bt;
-    }));
+  if (links && (links.dataset.destinos !== presentes.map(d=>d.chave).join('|'))) {
+    const grupos=[
+      {titulo:'MESA',chaves:['convite','config','fichas','nivel','bau']},
+      {titulo:'ENCONTROS',chaves:['perseguidor','combate']},
+      {titulo:'ARQUIVOS',chaves:['itens','conteudo']},
+      {titulo:'ADMINISTRAÇÃO',chaves:['backup','limpeza']}
+    ];
+    links.replaceChildren(...grupos.map((grupo)=>{
+      const destinos=grupo.chaves.map(chave=>presentes.find(d=>d.chave===chave)).filter(Boolean);
+      if(!destinos.length)return null;
+      const bloco=document.createElement('section');bloco.className='painel-lateral-secao';
+      const rotulo=document.createElement('span');rotulo.textContent=grupo.titulo;
+      const lista=document.createElement('div');lista.className='painel-lateral-lista';
+      for(const d of destinos){
+        const bt=document.createElement('button');bt.type='button';bt.className='atalho';
+        bt.dataset.pagina=d.chave;bt.id='atalho-lateral-'+d.chave;
+        const titulo=document.createElement('span');titulo.textContent=d.titulo;
+        const seta=document.createElement('span');seta.className='painel-lateral-seta';seta.textContent='›';
+        bt.append(titulo,seta);bt.setAttribute('aria-label',d.titulo);bt.addEventListener('click',()=>abrirSecaoPainel(d.chave));
+        lista.append(bt);
+      }
+      bloco.append(rotulo,lista);return bloco;
+    }).filter(Boolean));
+    links.dataset.destinos=presentes.map(d=>d.chave).join('|');
   }
 
   // O estado no próprio nó sobrevive a redesenhos do conteúdo da Mesa (inclusive após salvar Combate/Conteúdo).
