@@ -100,3 +100,14 @@ A implementação visual da navegação agora usa **páginas independentes**, co
 - Encerrar Mesa fica dentro de Limpeza da Mesa.
 - Manter a navegação funcional em desktop, smartphone e PWA, inclusive Offline/Local.
 - Esta implementação está na branch `jill/painel-mestre-layout`; não sobrescrever, descartar ou reverter suas alterações ao trabalhar na `main` ou em outras branches. Comparar branches antes de qualquer integração.
+
+
+## Diretriz atual — identidade visual do Painel do Mestre
+A identidade visual usa o sistema de temas por área. O padrão é **Arquivo do Mestre** (Dossiê claro/editorial, papel marfim e vermelho institucional); alternativas: Resident Evil 0, 1, 2/3 Remake, 4 Remake, 5, 6, 7, 8/Village e 9/Requiem, além de Preto AMOLED universal. Leia `docs/IDENTIDADE-VISUAL-MESTRE.md` antes de alterar cores, seletor, CSS ou marcação visual.
+
+- O seletor Aparência fica no cabeçalho da página atualmente aberta; não criar seletor global solto nem sidebar.
+- Paletas são tokens CSS escopados por `data-area="mestre"` e `data-tema`; não inserir cores específicas nos módulos funcionais.
+- Manter preferências locais por área/aparelho; o tema do Mestre não altera a Ficha nem o Laboratório.
+- Não usar fontes/CDNs, bibliotecas, imagens remotas ou recursos que exijam internet.
+- Preservar contraste AA de texto (4,5:1), foco visível, movimento reduzido e alvos de toque confortáveis.
+- O cache do Service Worker deve incluir CSS/JS/SVG locais e receber nova versão ao mudar os recursos.

@@ -297,3 +297,13 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Confirmadas as duas marcas vetoriais locais simplificadas (RPD e Umbrella), sem dependência de rede. O carimbo de dossiê permanece oculto no Laboratório.
 - A auditoria foi estática: não foi possível validar nesta rodada a persistência real no navegador, a atualização visual em cada tela nem a experiência tátil em dispositivos. Esses itens seguem para a bateria final.
 - Nenhuma correção foi necessária. Apenas este relatório foi atualizado; CSS, JavaScript funcional, dados, mecânicas e Service Worker permaneceram inalterados (cache `ab-lab-v51`).
+
+
+## Identidade visual inicial do Painel do Mestre — rodada 67
+- Portada para a branch de trabalho a arquitetura de temas já desenvolvida em `visual/temas`, sem copiar alterações de layout/markup da Ficha do Jogador.
+- Integradas as paletas do Mestre: Arquivo do Mestre (padrão claro), Resident Evil 0, 1, 2/3 Remake, 4 Remake, 5, 6, 7, 8/Village e 9/Requiem; Preto AMOLED permanece universal.
+- Criada folha isolada `tema-mestre.css` para a identidade do Painel e o posicionamento do seletor Aparência no cabeçalho da página ativa.
+- O seletor acompanha a navegação entre páginas. Preferências continuam locais por área/aparelho.
+- Adicionados recursos locais RPD/Umbrella e atualizados índice/cache do Service Worker para `ab-lab-v39`.
+- Auditoria estática dos tokens principais: menor contraste verificado 4,98:1 (Resident Evil 5), acima do alvo AA de 4,5:1.
+- Não foram alteradas regras, dados, servidor, permissões, formulários ou cálculos. Renderização, navegação visual, instalação PWA e modo offline ainda não foram testados em navegador/dispositivo.

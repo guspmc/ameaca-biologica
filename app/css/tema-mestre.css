@@ -1,0 +1,37 @@
+/* Identidade visual do Painel do Mestre: apresentação apenas. */
+.tm-aparencia{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;margin:0;padding:6px 8px;border:1px solid var(--borda);border-radius:9px;background:var(--painel)}
+.tm-aparencia-label{margin:0;color:var(--suave);font:800 .65rem/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+.tm-aparencia-select{flex:1 1 190px;min-width:0;min-height:42px;padding:7px 10px;border:1px solid var(--borda);border-radius:7px;color:var(--texto);background:var(--campo);font:600 .82rem/1.2 system-ui,sans-serif}
+:root[data-area="mestre"] .painel-mestre{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+:root[data-area="mestre"] .painel-pagina{min-width:0;margin:0 0 16px;animation:painelPaginaEntrada .18s ease-out}
+@keyframes painelPaginaEntrada{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:none}}
+:root[data-area="mestre"] .painel-pagina-cabecalho{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 16px;padding:4px 2px 13px;border-bottom:1px solid var(--borda)}
+:root[data-area="mestre"] .painel-pagina-cabecalho h2{flex:1 1 220px;min-width:0;margin:0;padding:0;border:0;color:var(--texto);font:800 clamp(1.35rem,3vw,1.85rem)/1.08 system-ui,sans-serif;letter-spacing:-.035em;text-transform:none;overflow-wrap:anywhere}
+:root[data-area="mestre"] .painel-pagina-cabecalho h2::before{content:"UMB // ARQUIVO DO MESTRE";display:block;margin:0 0 7px;color:var(--acento);font:800 .62rem/1.3 var(--mono);letter-spacing:.13em}
+:root[data-area="mestre"] .painel-pagina-cabecalho .tm-aparencia{flex:0 1 290px}
+:root[data-area="mestre"] .secao-corpo{min-width:0}
+:root[data-area="mestre"] .secao-corpo > .cartao:not(.sub-cartao){border:0;padding:0;margin:0;background:transparent;box-shadow:none}
+:root[data-area="mestre"] .secao-corpo > .cartao-principal > h2:first-child{display:none}
+:root[data-area="mestre"] .secao-corpo > .sub-cartao{margin:10px 0 0}
+:root[data-area="mestre"] .painel-pagina .cartao,:root[data-area="mestre"] .painel-pagina .secao,:root[data-area="mestre"] .painel-pagina .cartao-ataque,:root[data-area="mestre"] .painel-pagina .item-arsenal{min-width:0;border:1px solid var(--borda);border-left:3px solid var(--acento);border-radius:11px;background:var(--painel);box-shadow:0 3px 12px var(--sombra)}
+:root[data-area="mestre"] .painel-pagina h3{color:var(--texto);letter-spacing:-.01em}
+:root[data-area="mestre"] .painel-pagina .dica,:root[data-area="mestre"] .painel-pagina .subtitulo{color:var(--suave)}
+:root[data-area="mestre"] .painel-pagina input,:root[data-area="mestre"] .painel-pagina select,:root[data-area="mestre"] .painel-pagina textarea{color:var(--texto);border-color:var(--borda);background:var(--campo)}
+:root[data-area="mestre"] .painel-pagina .botao{min-height:40px;border-radius:8px;font-family:system-ui,sans-serif;font-weight:750;letter-spacing:0;text-transform:none}
+:root[data-area="mestre"] .painel-pagina .botao.primario{background:var(--acento-fundo);border-color:var(--acento-fundo);color:var(--acento-escuro)}
+:root[data-area="mestre"] .painel-pagina .botao.perigo{color:var(--perigo);border-color:var(--perigo)}
+:root[data-area="mestre"] #painel-barra-inferior{z-index:45;display:flex;align-items:stretch;justify-content:flex-start;gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--borda);background:var(--painel);box-shadow:0 -8px 24px var(--sombra);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+:root[data-area="mestre"] #painel-barra-inferior .atalho{display:flex;flex:1 0 auto;align-items:center;justify-content:center;min-width:52px;min-height:46px;padding:8px 10px;border:1px solid transparent;border-radius:8px;color:var(--suave);background:transparent;font:750 .68rem/1.15 system-ui,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap}
+:root[data-area="mestre"] #painel-barra-inferior .atalho.ativo{color:var(--acento-escuro);border-color:var(--acento-fundo);background:var(--acento-fundo);box-shadow:0 2px 0 var(--sombra),inset 0 1px 0 rgba(255,255,255,.12)}
+:root[data-area="mestre"] #painel-barra-inferior .atalho:active{transform:translateY(1px)}
+:root[data-area="mestre"] .barra-personagens,:root[data-area="mestre"] .personagens-fila{border-color:var(--borda);background:var(--painel)}
+:root[data-area="mestre"] .personagem-chip{border-color:var(--borda);background:var(--painel-2);color:var(--texto)}
+:root[data-area="mestre"] .personagem-chip.ativo{border-color:var(--acento);box-shadow:inset 0 -2px 0 var(--acento)}
+:root[data-area="mestre"] .personagem-resumo,:root[data-area="mestre"] .resumo-grade-mestre > *{border-color:var(--borda);background:var(--painel)}
+:root[data-area="mestre"] .painel-combate{border-color:var(--borda);background:var(--painel)}
+:root[data-area="mestre"] .combate-participante.turno-atual{background:var(--painel-2);box-shadow:inset 3px 0 0 var(--acento)}
+:root[data-area="mestre"] .tm-condicao-icone{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border:1px solid var(--perigo);border-radius:4px;color:var(--perigo);background:var(--perigo-fundo);font-size:12px;line-height:1;font-weight:700;cursor:help}
+:root[data-area="mestre"] .painel-pagina :focus-visible,:root[data-area="mestre"] #painel-barra-inferior :focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+@media(max-width:699px){:root[data-area="mestre"] .painel-pagina-cabecalho{align-items:stretch;flex-direction:column}:root[data-area="mestre"] .painel-pagina-cabecalho .tm-aparencia{flex:1 1 auto;width:100%}:root[data-area="mestre"] #painel-barra-inferior{overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}:root[data-area="mestre"] #painel-barra-inferior .atalho{flex:0 0 48px;min-width:48px;padding:8px 6px;font-size:0}:root[data-area="mestre"] #painel-barra-inferior .atalho::before{font:1.15rem/1 system-ui,sans-serif;letter-spacing:0}:root[data-area="mestre"] #atalho-painel-convite::before{content:"✉"}:root[data-area="mestre"] #atalho-painel-config::before{content:"⚙"}:root[data-area="mestre"] #atalho-painel-fichas::before{content:"▤"}:root[data-area="mestre"] #atalho-painel-nivel::before{content:"↑"}:root[data-area="mestre"] #atalho-painel-bau::before{content:"▣"}:root[data-area="mestre"] #atalho-painel-perseguidor::before{content:"◉"}:root[data-area="mestre"] #atalho-painel-combate::before{content:"⚔"}:root[data-area="mestre"] #atalho-painel-itens::before{content:"◈"}:root[data-area="mestre"] #atalho-painel-conteudo::before{content:"▧"}:root[data-area="mestre"] #atalho-painel-backup::before{content:"⤓"}:root[data-area="mestre"] #atalho-painel-limpeza::before{content:"⌫"}}
+@media(min-width:700px){:root[data-area="mestre"] #painel-barra-inferior{justify-content:center;overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){:root[data-area="mestre"] .painel-pagina{animation:none}}

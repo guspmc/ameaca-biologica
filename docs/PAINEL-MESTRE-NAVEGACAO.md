@@ -61,3 +61,10 @@ A ordem e os nomes curtos existentes em `SECOES_PAINEL` devem ser preservados. N
 6. Confirmar que Combate, Perseguidor, Baú, Progressão, Itens, Conteúdo, Backup e Limpeza mantêm seus controles.
 7. Confirmar que Encerrar Mesa continua exigindo o fluxo de confirmação existente.
 8. Testar desktop, smartphone, instalação PWA e modo Offline/Local.
+
+
+## Identidade visual do Painel
+- Tema padrão: Arquivo do Mestre — interface clara, papel marfim, tinta grafite e vermelho institucional.
+- Temas alternativos: RE0, RE1, RE2/3 Remake, RE4 Remake, RE5, RE6, RE7, Village (RE8), Requiem (RE9) e Preto AMOLED universal.
+- O seletor Aparência fica dentro do cabeçalho da página ativa e acompanha a navegação.
+- Preferências visuais são locais e separadas por área. Consulte `docs/IDENTIDADE-VISUAL-MESTRE.md`.
