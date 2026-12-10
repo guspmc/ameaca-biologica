@@ -83,7 +83,20 @@ Roteiro combinado com o dono: (1) ajustes pequenos (feito na v0.17); (2) **termi
 - `app/js/mesas.js`: telas de Mesas (lista, criar, Painel do Mestre, visão do Jogador).
 - `app/js/perseguidor-ui.js` (v0.19: barras de BI/Perseguição e seção Perseguidor), `app/js/criatura-ui.js` (v0.18: mini-ficha da Criatura no Combate), `app/js/reanimacao-ui.js` (v0.16: aviso de efeitos, Reanimação, Morte), `app/js/ficha.js`, `app/js/arsenal-ui.js`, `app/js/inventario-ui.js`, `app/js/progressao-mesa.js`, `app/js/origem-ui.js`, `app/js/ficha-pdf.js`, `app/js/regras.js`, `app/js/dados-livro.js`, `app/js/dados-arsenal.js`: Ficha de Personagem (tela, Arsenal na tela, regras, dados do livro, dados do Arsenal). `servidor/fichas.js`: regras e guarda das Fichas.
 - `servidor/qr.js`: gerador de QR (byte, correção M, versões 1 a 9).
-- `servidor/painel-mestre*.js`, `servidor/arquivos-mestre.js`, `app/js/painel-mestre*.js`: Painel do Mestre (ver v0.11); `app/js/painel-layout.js`: dropdowns e barra inferior do Painel (v0.15).
+- `servidor/painel-mestre*.js`, `servidor/arquivos-mestre.js`, `app/js/painel-mestre*.js`: Painel do Mestre (ver v0.11); `app/js/painel-layout.js`: navegação por páginas independentes e barra persistente do Painel (11 destinos; contrato em `docs/PAINEL-MESTRE-NAVEGACAO.md`).
 - `app/js/app.js`: login, estado Offline/Local, conexão, descoberta de porta, QR, renderização.
 - `app/sw.js`: cache offline (aumente `VERSAO` ao mudar a lista de arquivos).
 - `testes/`: testes do servidor. `ferramentas/gerar-icones.js`: gera `app/icons/*.png`.
+
+
+## Diretriz atual — navegação do Painel do Mestre
+A implementação visual da navegação agora usa **páginas independentes**, conforme o protótipo congelado. A barra persistente troca a página visível; não deve voltar a funcionar como índice de rolagem nem como accordion. Antes de alterar o Painel, leia obrigatoriamente `docs/PAINEL-MESTRE-NAVEGACAO.md`.
+
+- Preservar os 11 destinos e a ordem de `SECOES_PAINEL`.
+- Não criar sidebar adicional; a navegação persistente existente é a navegação principal.
+- Não reintroduzir `scrollIntoView()` como comportamento dos atalhos.
+- Não modificar IDs, campos, callbacks, permissões, regras, cálculos, APIs ou lógica dos cartões.
+- A página ativa é isolada por Mesa. O primeiro acesso a uma Mesa começa em Convite.
+- Encerrar Mesa fica dentro de Limpeza da Mesa.
+- Manter a navegação funcional em desktop, smartphone e PWA, inclusive Offline/Local.
+- Esta implementação está na branch `jill/painel-mestre-layout`; não sobrescrever, descartar ou reverter suas alterações ao trabalhar na `main` ou em outras branches. Comparar branches antes de qualquer integração.
