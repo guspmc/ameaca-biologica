@@ -295,5 +295,5 @@
   #tela-mesa > .topo { display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; gap:8px; }
   #tela-mesa > .topo > .topo-acoes { order:0; grid-column:1; grid-row:1; justify-content:flex-end; width:100%; }
   #tela-mesa > .topo > .tm-aparencia { order:1; grid-column:1; grid-row:2; width:100%; box-sizing:border-box; margin:0; }
-  #tela-mesa > .topo > div:not(.topo-acoes) { order:2; grid-column:1; grid-row:3; min-width:0; }
+  #tela-mesa > .topo > div:not(.topo-acoes):not(.tm-aparencia) { order:2; grid-column:1; grid-row:3; min-width:0; }
 }
