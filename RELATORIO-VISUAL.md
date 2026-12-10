@@ -566,7 +566,7 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 
 ### Estado do trabalho
 - Branch de trabalho: `visual/temas`.
-- Commit de referência desta entrega documental: `38775b53ac1451b827dd4ef0886f816661cac40f` (`docs: consolidar estado atual da ficha`).
+- Estado de referência: HEAD da branch `visual/temas` no momento da consulta.
 - Base `main` consultada em 2026-12-09: `ab5d8ef045821d94520697362ee65e51d3afc517`.
 - A comparação atual indica 118 commits à frente e 1 atrás, com histórico divergente. Não interpretar a diferença como autorização para sincronizar.
 - Por decisão do responsável pelo projeto, `main` está pausada até a conclusão da Ficha do Jogador. Manter o trabalho isolado nesta branch.
