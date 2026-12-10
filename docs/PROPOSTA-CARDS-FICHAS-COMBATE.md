@@ -38,9 +38,8 @@ A implementação usa o mesmo construtor de cartão expansível nas páginas Fic
 
 | Elemento do protótipo | Aplicação real |
 |---|---|
-| Navegação lateral por áreas | Sidebar desktop em grupos Mesa, Encontros, Arquivos e Administração. |
-| Navegação flutuante inferior | Barra inferior persistente no smartphone, com os mesmos destinos e estado ativo da sidebar. |
-| Cabeçalho do Terminal | Cabeçalho da Mesa com ações reais, persistente no desktop. |
+| Navegação | Cabeçalho superior e barra inferior persistentes; sem barra lateral. |
+| Cabeçalho do Terminal | Cabeçalho da Mesa com ações reais, persistente em desktop e smartphone. |
 | Páginas independentes | As 11 seções definidas para o Painel continuam sendo páginas próprias. |
 | Cartões com resumo e expansão | Cards compartilhados de Personagens e Criaturas, com conteúdo operacional real. |
 | Destaque do turno atual | Card do participante ativo abre e recebe destaque visual durante o combate. |
@@ -63,10 +62,10 @@ A implementação usa o mesmo construtor de cartão expansível nas páginas Fic
 - [x] PV de Criatura editável e PV de Personagem somente leitura.
 - [x] Abas e painéis contextuais com estilo alinhado ao protótipo.
 - [x] Documentação atualizada para integração com Claude.
-- [x] Testes automatizados do projeto aprovados no CI.
+- [ ] Testes automatizados da correção atual aprovados no CI.
 - [ ] Testes humanos em navegador, desktop, smartphone, instalação PWA e modo offline.
 
-A etapa de implementação visual está em 100% para o escopo definido acima. Isso não significa que a validação humana ou a integração com a branch principal estejam concluídas.
+A implementação visual permanece em revisão; não declarar 100% até a conclusão dos testes e da conferência visual humana.
 
 
 ## Correção de escopo (10/12/2026)
