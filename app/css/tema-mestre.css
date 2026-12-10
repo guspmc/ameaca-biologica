@@ -176,3 +176,68 @@
   :root[data-area="mestre"] .combate-lista{grid-template-columns:minmax(0,1fr)}
   :root[data-area="mestre"] .combate-card-compartilhado .ficha-mestre-corpo{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* Organização do conteúdo interno das páginas: colunas só onde há espaço útil. */
+@media(min-width:760px){
+  :root[data-area="mestre"] .painel-pagina[data-painel="convite"] .secao-corpo{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start
+  }
+  :root[data-area="mestre"] .painel-pagina[data-painel="convite"] .secao-corpo > .cartao{
+    min-width:0;margin:0
+  }
+  :root[data-area="mestre"] .itens-categorias{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-items:start
+  }
+  :root[data-area="mestre"] #cartao-bau-mestre{
+    display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:12px;align-items:start
+  }
+  :root[data-area="mestre"] #cartao-bau-mestre > h2,
+  :root[data-area="mestre"] #cartao-bau-mestre > h3,
+  :root[data-area="mestre"] #cartao-bau-mestre > #bau-mestre-historico,
+  :root[data-area="mestre"] #cartao-bau-mestre > p{
+    grid-column:1/-1
+  }
+  :root[data-area="mestre"] #bau-mestre-lista{grid-column:1;min-width:0}
+  :root[data-area="mestre"] #bau-formulario{
+    grid-column:2;min-width:0;padding:12px;border:1px solid var(--borda);border-radius:10px;background:var(--painel-2)
+  }
+  :root[data-area="mestre"] #cartao-limpeza-mesa{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start
+  }
+  :root[data-area="mestre"] #cartao-limpeza-mesa > h2,
+  :root[data-area="mestre"] #cartao-limpeza-mesa > p,
+  :root[data-area="mestre"] #cartao-limpeza-mesa > .acoes{
+    grid-column:1/-1
+  }
+  :root[data-area="mestre"] #cartao-limpeza-mesa > .limpeza-linha{
+    min-width:0;margin:0;padding:12px;border:1px solid var(--borda);border-radius:10px;background:var(--painel-2)
+  }
+  :root[data-area="mestre"] #cartao-perseguidor-mestre{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start
+  }
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > h2,
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > p,
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > label,
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > select,
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > .pg-titulo,
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > .criatura-ficha{
+    grid-column:1/-1;min-width:0
+  }
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > .pg-marcadores{grid-column:1}
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > .cr-botoes{grid-column:2;align-self:center}
+  :root[data-area="mestre"] #bestiario-lista{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start
+  }
+  :root[data-area="mestre"] #encontro-composicao-linhas{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
+  }
+}
+@media(max-width:759px){
+  :root[data-area="mestre"] .painel-pagina[data-painel="convite"] .secao-corpo{display:block}
+  :root[data-area="mestre"] #cartao-bau-mestre,
+  :root[data-area="mestre"] #cartao-limpeza-mesa,
+  :root[data-area="mestre"] #cartao-perseguidor-mestre{display:block}
+  :root[data-area="mestre"] #bau-formulario{margin-top:12px}
+  :root[data-area="mestre"] #encontro-composicao-linhas{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+}

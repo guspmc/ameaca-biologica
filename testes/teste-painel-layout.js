@@ -64,6 +64,11 @@ assert.match(temaMestre, /\.combate-lista\{grid-template-columns:repeat\(auto-fi
 assert.match(temaMestre, /\.personagens-fichas-lista\{grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,340px\),1fr\)\)/,
   'Os cards de Fichas devem aproveitar a largura em colunas responsivas.');
 
+assert.match(temaMestre, /data-painel="convite"\] \.secao-corpo\{\s*display:grid/,'Convite e seus cartões relacionados devem usar composição lado a lado em telas largas.');
+assert.match(temaMestre, /#cartao-bau-mestre\{\s*display:grid/,'O Baú deve separar conteúdo e formulário em colunas.');
+assert.match(temaMestre, /#cartao-limpeza-mesa\{\s*display:grid/,'A Limpeza deve distribuir seus blocos em colunas.');
+assert.match(temaMestre, /#cartao-perseguidor-mestre\{\s*display:grid/,'O Perseguidor deve aproveitar o espaço em telas largas.');
+
 assert.match(criaturaUi, /class: 'criatura-ficha combate-ficha-detalhes'/,
   'A mini-ficha da Criatura deve usar o cartão compartilhado de Combate.');
 assert.match(mestre, /classe:'combate-card-compartilhado/,
