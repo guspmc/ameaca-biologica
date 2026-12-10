@@ -684,3 +684,9 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Calculado o contraste de texto principal, texto secundário, destaque e texto de botão nas seis paletas do Jogador (Arquivo, Jill, Leon, Claire, Chris e Grace). As combinações verificadas alcançam AA para texto normal; a menor razão foi 4,55:1 no texto de botão da paleta Grace.
 - `app/js/ficha.js`, `app/js/temas.js` e `app/sw.js` continuam sintaticamente válidos; CSS com chaves balanceadas; os 28 caminhos listados no cache do Service Worker existem no repositório. Cache atual `ab-lab-v70`.
 - Tudo acima é verificação estática. Não substitui a inspeção de composição visual, navegação, foco, toque, atualização PWA ou modo offline no navegador.
+
+
+## Sincronização imediata do nome no cabeçalho — rodada 65
+- Ajustado o cabeçalho editorial para refletir imediatamente a digitação do nome da personagem na seção Identificação, sem exigir redesenho da Ficha.
+- A atualização altera somente o texto do elemento de apresentação; o campo original, seu ID, evento `oninput`, salvamento automático e dados da personagem permanecem inalterados.
+- Cache atualizado para `ab-lab-v71`. Sintaxe JavaScript conferida estaticamente; sincronização visual em execução será conferida no navegador ao final.

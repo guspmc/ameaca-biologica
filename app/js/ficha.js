@@ -293,6 +293,10 @@ function secaoIdentificacao(d) {
   function mudou(campo, valor) {
     if (campo === 'nivel') valor = Math.min(nivelTeto(), Math.max(1, Math.trunc(Number(valor)) || 1));
     fichaAtual.dados[campo] = valor;
+    if (campo === 'nome') {
+      const titulo = document.querySelector('.ficha-identidade-nome');
+      if (titulo) titulo.textContent = valor || 'Personagem sem nome';
+    }
     if (campo === 'origem') {
       // Resetar escolhas de perícia da origem quando a origem muda.
       fichaAtual.dados.origemTreino = '';
