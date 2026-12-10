@@ -52,3 +52,17 @@ assert.match(mestre, /desenharCombateMestre\(\);\s*globalThis\.restaurarPaginaPa
   'Salvar Combate deve manter a página ativa.');
 assert.match(conteudo, /desenharConteudoMestre\(\);\s*globalThis\.restaurarPaginaPainelMestre\?\.\(mesaIdDaOperacao\)/,
   'Salvar Conteúdo deve manter a página ativa.');
+
+
+// Personagens e Criaturas devem usar o mesmo invólucro visual no Combate;
+// pictogramas decorativos não substituem os rótulos textuais dos dados.
+const criaturaUi = fs.readFileSync(path.join(__dirname, '../app/js/criatura-ui.js'), 'utf8');
+const temaMestre = fs.readFileSync(path.join(__dirname, '../app/css/tema-mestre.css'), 'utf8');
+assert.match(criaturaUi, /class: 'criatura-ficha combate-ficha-detalhes'/,
+  'A mini-ficha da Criatura deve usar o cartão compartilhado de Combate.');
+assert.match(mestre, /className='criatura-ficha combate-ficha-detalhes combate-ficha-personagem'/,
+  'O resumo da Personagem deve usar o mesmo cartão compartilhado da Criatura.');
+assert.match(temaMestre, /\.combate-participante \.combate-ficha-detalhes[\s\S]*?background:var\(--painel-2\)/,
+  'Personagens e Criaturas devem receber a mesma superfície visual no Combate.');
+assert.match(temaMestre, /\.combate-participante \.tm-condicao-icone \{ display:none !important; \}/,
+  'Ícones decorativos não devem aparecer nos cartões de Combate.');

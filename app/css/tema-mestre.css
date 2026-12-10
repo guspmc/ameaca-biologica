@@ -70,3 +70,17 @@
 :root[data-area="mestre"] .combate-ficha-personagem .cr-chip { flex:0 1 auto; }
 :root[data-area="mestre"] .resumo-icone,
 :root[data-area="mestre"] .resumo-condicao-icone { display:none !important; }
+
+
+/* Combate: Personagens e Criaturas compartilham o mesmo cartão interno. */
+:root[data-area="mestre"] .combate-participante .combate-ficha-detalhes {
+  box-sizing:border-box; width:100%; min-width:0; padding:10px; border:1px solid var(--borda);
+  border-radius:9px; background:var(--painel-2); box-shadow:inset 0 1px 0 var(--sombra);
+}
+:root[data-area="mestre"] .combate-participante .combate-ficha-detalhes .cr-resumo { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+:root[data-area="mestre"] .combate-participante .combate-ficha-detalhes .cr-chip { display:inline-flex; align-items:baseline; gap:4px; }
+:root[data-area="mestre"] .combate-participante .combate-ficha-detalhes .cr-chip small { display:inline; }
+/* No cartão de combate, toda informação visual é acompanhada por rótulo textual. */
+:root[data-area="mestre"] .combate-participante .resumo-icone,
+:root[data-area="mestre"] .combate-participante .resumo-condicao-icone,
+:root[data-area="mestre"] .combate-participante .tm-condicao-icone { display:none !important; }
