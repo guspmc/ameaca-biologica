@@ -852,3 +852,203 @@ progress::-moz-progress-bar { background: var(--acento); }
   .editor-ficha #secao-reanimacao .rea-slot { padding: 7px 2px; }
   .editor-ficha #secao-reanimacao .rea-res { font-size: .58rem; }
 }
+
+
+/* Ficha do Jogador · Identificação, Atributos/Perícias e Inventário
+   Tratamento visual apenas: todos os campos, IDs, agrupamentos e ações permanecem intactos. */
+.editor-ficha #secao-identificacao,
+.editor-ficha #secao-atributos,
+.editor-ficha #secao-inventario {
+  min-width: 0;
+}
+.editor-ficha #secao-identificacao .campos-identificacao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+.editor-ficha #secao-identificacao .campos-identificacao > label {
+  margin-top: 7px;
+  color: var(--suave);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.editor-ficha #secao-identificacao .campos-identificacao input,
+.editor-ficha #secao-identificacao .campos-identificacao select,
+.editor-ficha #secao-identificacao .campos-identificacao textarea,
+.editor-ficha #secao-inventario > textarea {
+  width: 100%;
+  min-width: 0;
+  border-radius: 9px;
+}
+.editor-ficha #secao-identificacao #fi-historia {
+  min-height: 105px;
+  resize: vertical;
+}
+.editor-ficha #secao-atributos .atributo-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 10px;
+  padding: 10px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--painel);
+}
+.editor-ficha #secao-atributos .atributo-nome {
+  font-weight: 800;
+}
+.editor-ficha #secao-atributos .atributo-dica {
+  grid-column: 1 / -1;
+  color: var(--suave);
+  font-size: .7rem;
+  line-height: 1.35;
+}
+.editor-ficha #secao-atributos .atributo-linha .stepper {
+  gap: 5px;
+}
+.editor-ficha #secao-atributos .atributo-linha .stepper-valor {
+  min-width: 2rem;
+  font-size: 1.15rem;
+  font-weight: 850;
+  text-align: center;
+}
+.editor-ficha #secao-atributos .pericia-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px 10px;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--borda);
+}
+.editor-ficha #secao-atributos .pericia-linha:last-child { border-bottom: 0; }
+.editor-ficha #secao-atributos .per-nome { min-width: 0; font-weight: 650; }
+.editor-ficha #secao-atributos .per-val {
+  min-width: 2.2rem;
+  font-family: var(--mono);
+  font-weight: 800;
+  text-align: right;
+}
+.editor-ficha #secao-atributos .grau-opcoes {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.editor-ficha #secao-atributos .grau-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 5px;
+  border: 1px solid var(--borda);
+  border-radius: 7px;
+  background: var(--fundo);
+  font-size: .7rem;
+  text-align: center;
+}
+.editor-ficha #secao-atributos .grau-label.ativo {
+  border-color: var(--acento);
+  background: var(--acento-fundo);
+  font-weight: 800;
+}
+.editor-ficha #secao-atributos .grau-label input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.editor-ficha #secao-atributos .grau-label:has(input:focus-visible) {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+.editor-ficha #secao-atributos .hab-label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  background: var(--painel);
+}
+.editor-ficha #secao-atributos .hab-label .hab-desc {
+  grid-column: 2 / -1;
+  color: var(--suave);
+  font-size: .76rem;
+  line-height: 1.4;
+}
+.editor-ficha #secao-atributos .hab-label.ativo {
+  border-color: var(--acento);
+  background: var(--acento-fundo);
+}
+.editor-ficha #secao-atributos .grupo-habilidades {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+}
+.editor-ficha #secao-atributos .grupo-habilidades > h4 {
+  margin: 4px 0;
+  color: var(--suave);
+  font-size: .68rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.editor-ficha #secao-inventario > h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--borda);
+}
+.editor-ficha #secao-inventario .equipamento-inicial {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--painel);
+}
+.editor-ficha #secao-inventario .equipamento-inicial > p { margin: 0; }
+.editor-ficha #secao-inventario .equipamento-inicial .botao {
+  min-height: 42px;
+  text-align: left;
+  white-space: normal;
+}
+.editor-ficha #secao-inventario > label {
+  display: block;
+  margin: 12px 0 6px;
+  color: var(--suave);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.editor-ficha #secao-inventario #fi-anotacoes {
+  width: 100%;
+  min-height: 100px;
+  resize: vertical;
+}
+@media (min-width: 700px) {
+  .editor-ficha #secao-identificacao .campos-identificacao {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+  .editor-ficha #secao-identificacao .campos-identificacao > label,
+  .editor-ficha #secao-identificacao .campos-identificacao > input,
+  .editor-ficha #secao-identificacao .campos-identificacao > select,
+  .editor-ficha #secao-identificacao .campos-identificacao > textarea,
+  .editor-ficha #secao-identificacao .campos-identificacao > div {
+    grid-column: 1 / -1;
+  }
+  .editor-ficha #secao-atributos .pericia-linha {
+    grid-template-columns: minmax(0, 1fr) auto minmax(9rem, .9fr);
+  }
+  .editor-ficha #secao-atributos .grau-opcoes { grid-column: auto; }
+}
+@media (max-width: 360px) {
+  .editor-ficha #secao-atributos .atributo-linha,
+  .editor-ficha #secao-atributos .pericia-linha { padding: 8px; }
+  .editor-ficha #secao-atributos .grau-label { font-size: .64rem; }
+}
