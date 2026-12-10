@@ -629,3 +629,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Cache do Service Worker atualizado de `ab-lab-v64` para `ab-lab-v65`.
 - Escopo mantido exclusivamente na Ficha do Jogador; Painel do Mestre não foi alterado.
 - Verificações previstas nesta rodada: sintaxe JavaScript, balanceamento de chaves CSS, conferência dos seletores/classes e revisão do diff. Renderização, navegação, interação e PWA/offline continuam reservadas à bateria final com o responsável pelo projeto.
+
+
+## Paleta-base Arquivo do Jogador — rodada 58
+- Cruzada a paleta padrão da Ficha com o protótipo congelado: a versão anterior ainda herdava o fundo escuro do tema genérico, enquanto o protótipo usa papel marfim, superfícies claras, tinta grafite e vermelho de arquivo.
+- A opção Arquivo do Jogador agora recebe tokens próprios de tema claro, alinhados à linguagem cromática do protótipo e ao tema editorial do Arquivo do Mestre, sem reutilizar a paleta do Mestre literalmente.
+- As paletas Jill, Leon, Claire, Chris, Grace e Preto AMOLED permanecem separadas e inalteradas; a mudança vale apenas para `data-area=jogador` + `data-tema=dossie-jogador`.
+- Alterados somente `app/css/tema-identidades.css`, `app/sw.js` (cache `ab-lab-v66`) e este relatório. Nenhum DOM, dado ou comportamento foi modificado nesta rodada.
+- Validação estática: sintaxe/estrutura CSS, presença dos tokens e seletor de escopo. A aparência composta precisa ser confirmada na bateria visual final.
