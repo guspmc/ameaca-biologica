@@ -550,3 +550,14 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Nenhum JavaScript, regra, dado, ID, evento, permissão ou fluxo foi alterado. Alteração restrita a CSS, relatório e versão do cache.
 - Cache do Service Worker incrementado para `ab-lab-v64`.
 - Validação estática por inspeção do DOM gerado e CSS. Não houve renderização em navegador nem teste em dispositivos; a bateria final continua pendente.
+
+
+## Revisão integrada da Ficha do Jogador — rodada 56
+- Revisadas as quatro seções e os elementos transversais diretamente no DOM gerado por `ficha.js`, `arsenal-ui.js` e `reanimacao-ui.js`.
+- Confirmada a composição desktop em duas colunas: Identificação + Receitas + Atributos/Perícias à esquerda; Combate + Rolagem Avulsa (quando ativa) + Inventário à direita. Em larguras menores, a estrutura volta a uma coluna; a navegação inferior é mantida para o fluxo móvel.
+- Conferidos o resumo superior, os indicadores persistentes PV/SA/BI, a barra inferior, o seletor de tema, o resumo da Ficha, a seção condicional de Reanimação e os estados de campos bloqueados.
+- Confirmada a correspondência dos cartões de ataque, botões de modo, recarga, escolha de munição, manobras e condições. O estilo do botão primário acompanha o primeiro modo de ataque gerado; o botão de recarga usa a classe própria `.recarregar`.
+- Confirmada a composição do resumo (PV, PV Temporário, SA, BI, Defesa, Iniciativa, Deslocamento e Perícias Treinadas) e a renderização de Reanimação nos modos Manual e Automático.
+- Não foram identificadas novas correções CSS seguras que justificassem alterar o layout sem inspeção visual em navegador. Portanto, esta rodada registra auditoria e não introduz mudanças especulativas.
+- Escopo preservado: Ficha do Jogador apenas. Nenhum código de regra, cálculo, persistência, permissão, fluxo de Mesa ou Painel do Mestre foi alterado.
+- Pendências para a etapa final: inspeção visual real em navegador desktop e smartphone; teste de larguras estreitas e largas; interação dos controles e validação PWA/offline. Essas verificações não foram executadas nesta rodada.
