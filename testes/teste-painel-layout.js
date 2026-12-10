@@ -83,19 +83,10 @@ assert.match(mestre, /fichaDoPersonagem\.pv\?\.atual/,
   'O PV da Personagem deve continuar vindo do resumo somente leitura.');
 
 
-assert.match(layout, /id = 'painel-barra-lateral'/,
-  'O Painel do Mestre deve ter navegação lateral no desktop, conforme o protótipo.');
-assert.match(temaMestre, /#painel-lateral-links \.atalho/,
-  'A navegação lateral deve compartilhar os destinos oficiais do Painel.');
-assert.match(layout, /document\.querySelectorAll\('#painel-barra-inferior \.atalho, #painel-lateral-links \.atalho'\)/,
-  'A página ativa deve ser sincronizada entre navegação lateral e inferior.');
-assert.match(temaMestre, /grid-template-columns:224px minmax\(0,1fr\)/,
-  'No desktop, o Painel deve adotar a composição com sidebar do protótipo.');
-
-assert.match(layout, /titulo:'ENCONTROS'/,
-  'A navegação lateral deve agrupar os destinos de Encontros como no protótipo.');
-assert.match(layout, /titulo:'ARQUIVOS'/,
-  'A navegação lateral deve separar a área de Arquivos como no protótipo.');
+assert.doesNotMatch(layout, /painel-barra-lateral|painel-lateral-links/, 'O Painel não deve introduzir navegação lateral.');
+assert.match(layout, /id = 'painel-barra-inferior'/, 'A navegação inferior persistente deve permanecer.');
+assert.doesNotMatch(temaMestre, /#painel-barra-inferior\\{display:none/, 'A barra inferior não deve ser ocultada no desktop.');
+assert.match(temaMestre, /#tela-mesa:not\(\[hidden\]\) > \.topo\{position:sticky/, 'O cabeçalho superior deve permanecer visível no desktop.');
 
 assert.match(temaMestre, /\.menu-conteudo-mestre \[role="tab"\]\[aria-selected="true"\]/,
   'As abas contextuais devem destacar a seleção atual como no protótipo.');
