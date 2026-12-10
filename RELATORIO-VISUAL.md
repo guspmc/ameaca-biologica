@@ -578,7 +578,7 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - `app/js/temas.js`: seleção e persistência local de temas por contexto, exclusivamente apresentação.
 - `app/icons/rpd.svg` e `app/icons/umbrella.svg`: emblemas locais.
 - `app/index.html`: inclusão dos recursos visuais.
-- `app/sw.js`: cache dos recursos visuais; versão atual `ab-lab-v68`.
+- `app/sw.js`: cache dos recursos visuais; versão atual `ab-lab-v70`.
 - `RELATORIO-VISUAL.md`: decisões, auditorias estáticas, limites e pendências.
 
 ### Limites obrigatórios durante a integração
@@ -659,7 +659,7 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Comparação: `visual/temas` está 119 commits à frente e 1 atrás. A única alteração de `main` desde a base comum é documental (`RELATORIO-VISUAL.md`); não há alteração funcional nova da `main` que precise ser incorporada nesta fase.
 - Não houve merge, rebase, cherry-pick, sincronização, PR ou atualização de `main`. A branch permanece isolada.
 - Arquivos de execução alterados pela branch: `app/css/tema-dossie.css`, `app/css/tema-identidades.css`, `app/index.html`, `app/js/temas.js`, `app/js/ficha.js`, `app/sw.js` e os dois SVGs locais. Nenhum módulo de regras, servidor, persistência, combate ou Painel do Mestre foi alterado.
-- Versão atual do cache: `ab-lab-v68`. Os recursos visuais CSS/JS/SVG permanecem listados no pré-cache do Service Worker.
+- Versão atual do cache: `ab-lab-v70`. Os recursos visuais CSS/JS/SVG permanecem listados no pré-cache do Service Worker.
 - Revisão estática consolidada: `ficha.js`, `temas.js` e `sw.js` com sintaxe JavaScript válida; folhas CSS com chaves balanceadas; cabeçalho, paleta e ícones da navegação presentes; contraste dos tokens principais verificado. Isso não comprova renderização, comportamento de foco/toque, atualização do cache nem uso offline.
 - Suíte `npm test` ainda não executada nesta branch. O workflow atual não inclui `visual/temas` nos gatilhos, e não foi alterado para evitar ampliar o escopo visual. A validação de navegador/dispositivo/PWA/offline fica para a etapa final combinada.
 
@@ -676,3 +676,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - As Perícias passam a usar cartões compactos em duas colunas, mantendo nome, modificador, três opções de grau e estados desabilitados/treinamento gratuito. Em telas muito estreitas, a grade retorna a uma coluna para não comprimir os controles.
 - Foram adicionados apenas wrappers de apresentação (`atributos-grade` e `pericias-grade`). Nenhum ID, `name` de radio, callback, cálculo, dado ou regra foi modificado.
 - Cache atualizado para `ab-lab-v70`. Sintaxe JS e estrutura CSS verificadas estaticamente; legibilidade e toque real continuam na validação final.
+
+
+## Auditoria de estrutura e contraste das paletas — rodada 64
+- Comparados os atributos estáticos `id` e `name` de `app/js/ficha.js` com a versão de `main`: os 51 IDs e o único `name` encontrado permanecem presentes, sem IDs removidos ou acrescentados. Os novos wrappers de atributos/perícias não substituem controles nem alteram seus identificadores.
+- Confirmados os seletores CSS para as novas grades e para o cabeçalho editorial. As quatro seções centrais permanecem recolhíveis depois de abertas por padrão.
+- Calculado o contraste de texto principal, texto secundário, destaque e texto de botão nas seis paletas do Jogador (Arquivo, Jill, Leon, Claire, Chris e Grace). As combinações verificadas alcançam AA para texto normal; a menor razão foi 4,55:1 no texto de botão da paleta Grace.
+- `app/js/ficha.js`, `app/js/temas.js` e `app/sw.js` continuam sintaticamente válidos; CSS com chaves balanceadas; os 28 caminhos listados no cache do Service Worker existem no repositório. Cache atual `ab-lab-v70`.
+- Tudo acima é verificação estática. Não substitui a inspeção de composição visual, navegação, foco, toque, atualização PWA ou modo offline no navegador.
