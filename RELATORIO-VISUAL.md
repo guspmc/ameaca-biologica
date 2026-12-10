@@ -662,3 +662,10 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Versão atual do cache: `ab-lab-v68`. Os recursos visuais CSS/JS/SVG permanecem listados no pré-cache do Service Worker.
 - Revisão estática consolidada: `ficha.js`, `temas.js` e `sw.js` com sintaxe JavaScript válida; folhas CSS com chaves balanceadas; cabeçalho, paleta e ícones da navegação presentes; contraste dos tokens principais verificado. Isso não comprova renderização, comportamento de foco/toque, atualização do cache nem uso offline.
 - Suíte `npm test` ainda não executada nesta branch. O workflow atual não inclui `visual/temas` nos gatilhos, e não foi alterado para evitar ampliar o escopo visual. A validação de navegador/dispositivo/PWA/offline fica para a etapa final combinada.
+
+
+## Seções centrais abertas por padrão — rodada 62
+- Identificação, Atributos, Perícias e Habilidades agora iniciam expandidas também nas Fichas Ativas, aproximando a experiência do fluxo contínuo do protótipo móvel.
+- Os blocos continuam sendo elementos recolhíveis; a preferência manual permanece guardada em `detalhesAbertos` durante a sessão/redesenhos. Em evolução de Nível, continuam respeitando quais benefícios daquele Nível estão disponíveis.
+- Não foram removidos controles nem alterados IDs, dados, regras, cálculos, permissões ou callbacks. A mudança limita-se ao estado inicial de apresentação dos blocos.
+- Cache atualizado para `ab-lab-v69`. Validação estática de sintaxe e conferência das expressões de abertura; densidade/rolagem real fica para a inspeção final em navegador.

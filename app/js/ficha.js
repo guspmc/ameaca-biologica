@@ -354,7 +354,7 @@ function secaoIdentificacao(d) {
       oninput: (e) => mudou('historia', e.target.value) }, d.historia));
 
   return h('div', { id: 'secao-identificacao', class: 'secao' },
-    recolher('identificacao', 'Identificação' + (d.nome ? ` · ${d.nome}` : ''), travar(campos), emEdicaoLivre() && !emEvolucao()));
+    recolher('identificacao', 'Identificação' + (d.nome ? ` · ${d.nome}` : ''), travar(campos), true));
 }
 
 /* ---------- Seção: Atributos e Perícias ---------- */
@@ -595,9 +595,10 @@ function secaoAtributos(d) {
           h('option', { value: pid, selected: pid === d.treinoExtra }, periciasPorId[pid] || pid)))
     : null;
 
-  const abertoAtr = emEvolucao() ? !!g.atributo : emEdicaoLivre();
-  const abertoPer = emEvolucao() ? !!g.pontoPericia : emEdicaoLivre();
-  const abertoHab = emEvolucao() ? !!g.habilidade : emEdicaoLivre();
+  // Seções centrais começam visíveis como no protótipo; continuam recolhíveis e lembram a escolha.
+  const abertoAtr = emEvolucao() ? !!g.atributo : true;
+  const abertoPer = emEvolucao() ? !!g.pontoPericia : true;
+  const abertoHab = emEvolucao() ? !!g.habilidade : true;
   const evolucaoEmFoco = emEvolucao();
 
   return h('div', { id: 'secao-atributos', class: 'secao' },
