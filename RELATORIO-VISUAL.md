@@ -611,3 +611,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Confirmada a versão do Service Worker `ab-lab-v64` e a inclusão dos recursos `tema-dossie.css`, `tema-identidades.css`, `temas.js`, `rpd.svg` e `umbrella.svg` na lista de cache.
 - Confirmada em `app/index.html` a inclusão das duas folhas de estilo e do script `temas.js`.
 - Esta conferência é estática. Não substitui renderização no navegador, testes de interação, dispositivos reais ou validação PWA/offline.
+
+
+## Verificações estáticas e CI da branch — 2026-12-09
+- Sintaxe JavaScript conferida por compilação estática (sem executar o código): `app/js/temas.js` e `app/sw.js` passaram.
+- Estrutura CSS conferida por contagem de delimitadores: `tema-dossie.css` (343 pares de chaves) e `tema-identidades.css` (85 pares). Esta checagem simples não substitui parser CSS nem renderização.
+- O `package.json` define `npm test` com 17 suítes automatizadas. O workflow `.github/workflows/testes.yml` só dispara em `push` para `main` ou `jill/painel-do-mestre`, e em PR direcionado a `main`; portanto, não houve execução automática para `visual/temas`.
+- A execução local da suíte completa não foi possível neste ambiente: o clone do repositório falhou por indisponibilidade de resolução de `github.com`. Não registrar os testes de regressão como aprovados.
+- Resultado desta rodada: verificações estáticas limitadas aprovadas; testes automatizados, inspeção visual em navegador, testes de interação e PWA/offline continuam pendentes.
