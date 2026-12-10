@@ -111,3 +111,7 @@ A identidade visual usa o sistema de temas por área. O padrão é **Arquivo do 
 - Não usar fontes/CDNs, bibliotecas, imagens remotas ou recursos que exijam internet.
 - Preservar contraste AA de texto (4,5:1), foco visível, movimento reduzido e alvos de toque confortáveis.
 - O cache do Service Worker deve incluir CSS/JS/SVG locais e receber nova versão ao mudar os recursos.
+
+
+### Integração com a branch visual/temas
+A branch `visual/temas` também contém uma versão anterior de `temas.js`, `tema-identidades.css`, `index.html` e `sw.js`. Na integração, não substitua esses arquivos em bloco: resolva os diffs preservando as paletas, os temas por área e o posicionamento do seletor do Mestre dentro do cabeçalho da página ativa. Preserve também os refinamentos exclusivos da Ficha que estiverem em `visual/temas`. Não sobrescreva `ficha.js` ou CSS da Ficha com a versão desta branch.

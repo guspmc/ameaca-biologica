@@ -307,3 +307,14 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Adicionados recursos locais RPD/Umbrella e atualizados índice/cache do Service Worker para `ab-lab-v39`.
 - Auditoria estática dos tokens principais: menor contraste verificado 4,98:1 (Resident Evil 5), acima do alvo AA de 4,5:1.
 - Não foram alteradas regras, dados, servidor, permissões, formulários ou cálculos. Renderização, navegação visual, instalação PWA e modo offline ainda não foram testados em navegador/dispositivo.
+
+
+## Auditoria estática da identidade do Mestre — rodada 68
+- Conferidos os 11 destinos da navegação e os 11 símbolos móveis correspondentes; todos os seletores CSS existem.
+- O seletor Aparência agora acompanha o cabeçalho da página ativa ao navegar entre páginas; corrigido o posicionamento que ainda procurava o botão de encerramento no modelo antigo.
+- Sintaxe JS válida em `temas.js` e `painel-layout.js`; CSS de identidade com chaves balanceadas; `manifest.webmanifest` válido.
+- Os 29 recursos do pré-cache do Service Worker existem no repositório; cache `ab-lab-v39`.
+- Branch `jill/painel-mestre-layout`: 5 commits à frente e 0 atrás de `main`. Nenhuma alteração em `main`.
+- Comparação desta rodada: as alterações de identidade não modificaram os módulos funcionais do Painel, as Fichas, as regras, os dados ou o servidor.
+- A integração futura com `visual/temas` tem instrução explícita para resolver os arquivos compartilhados por diff, preservando tanto as alterações da Ficha quanto as do Painel.
+- Esta é auditoria estática. Renderização visual, interação real, foco/toque, instalação PWA e funcionamento offline permanecem pendentes da validação final no navegador/dispositivos.

@@ -40,3 +40,7 @@ As paletas são inspiradas nas atmosferas cromáticas dos jogos; não usam artes
 
 ## Auditoria estática de contraste
 Nas paletas Mestre, o texto principal sobre o fundo fica entre 14,17:1 e 15,57:1 nas paletas escuras e 14,86:1 no Arquivo do Mestre. Texto secundário: 8,08:1 a 9,26:1 nas paletas escuras e 5,85:1 no Arquivo do Mestre. Texto de botão primário: menor valor 4,98:1 (Resident Evil 5), acima do mínimo AA de 4,5:1. A auditoria cobre tokens principais, não estados específicos nem renderização real.
+
+
+## Integração entre branches
+A arquitetura de temas veio da branch `visual/temas`, mas o seletor foi adaptado aqui para acompanhar a página ativa do Mestre. Na integração, combinar os arquivos compartilhados por diff; não substituir `temas.js`, `tema-identidades.css`, `index.html` ou `sw.js por inteiro. Preservar as alterações específicas da Ficha na branch `visual/temas` e as alterações específicas do Painel nesta branch.
