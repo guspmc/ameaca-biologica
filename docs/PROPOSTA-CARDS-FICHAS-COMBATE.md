@@ -31,7 +31,7 @@ A implementação usa o mesmo construtor de cartão expansível nas páginas Fic
 
 - Abas horizontais do Painel de conteúdo receberam o tratamento de navegação contextual do protótipo; seus painéis internos e a área de Combate receberam superfícies editoriais consistentes.
 
-- Cabeçalho do Mestre com comportamento persistente no desktop e cartões com acento lateral editorial, mantendo a identidade visual ainda configurável por tema.
+- Cabeçalho do Mestre persistente em desktop e smartphone; conteúdo organizado em cartões editoriais, mantendo a identidade visual configurável por tema.
 
 
 ## Mapeamento de fidelidade ao protótipo congelado
@@ -62,7 +62,7 @@ A implementação usa o mesmo construtor de cartão expansível nas páginas Fic
 - [x] PV de Criatura editável e PV de Personagem somente leitura.
 - [x] Abas e painéis contextuais com estilo alinhado ao protótipo.
 - [x] Documentação atualizada para integração com Claude.
-- [ ] Testes automatizados da correção atual aprovados no CI.
+- [x] Testes automatizados da correção atual aprovados no CI (commit `dd122747`).
 - [ ] Testes humanos em navegador, desktop, smartphone, instalação PWA e modo offline.
 
 A implementação visual permanece em revisão; não declarar 100% até a conclusão dos testes e da conferência visual humana.
