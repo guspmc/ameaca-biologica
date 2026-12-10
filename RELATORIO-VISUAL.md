@@ -369,3 +369,14 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Adicionado teste de regressão ao `npm test` para impedir o retorno do seletor incorreto e garantir a chamada explícita da organização.
 - A correção é de apresentação/navegação; não altera regras, dados, permissões nem APIs.
 - Teste visual no Edge e em dispositivos continua pendente após a execução da CI.
+
+
+## Auditoria de navegação e refinamento do Combate — dezembro/2026
+- Relato de aceitação manual: a navegação principal funcionou, mas adicionar Criatura no Combate e salvar Item em Conteúdo retornou a tela para Convite; F5 também não preservou Combate e Conteúdo. Baú e demais destinos se comportaram corretamente.
+- Reforçada a persistência da página ativa em `#conteudo-mesa.dataset.painelAtivo`, além da chave local por Mesa. A montagem da barra prioriza o estado no próprio elemento raiz durante redesenhos e usa o armazenamento local como persistência entre recargas.
+- Auditado o roteamento dos 11 destinos, com cobertura automatizada para os cartões dinâmicos de Baú, Perseguidor, Combate, Conteúdo, Backup e Limpeza e para os destinos Convite, Mesa, Fichas, Nível e Itens.
+- Resumos operacionais e condições no Painel do Mestre passam a usar somente rótulos textuais, sem pictogramas misturados. Personagens adicionados ao Combate recebem cartões e etiquetas no mesmo padrão visual das Criaturas, limitados aos dados operacionais já autorizados.
+- Corrigida a barra inferior da Ficha: os símbolos são renderizados uma única vez por CSS; o HTML conserva somente os rótulos acessíveis. Atributos usa o símbolo ◈.
+- No celular, o cabeçalho da Mesa passa a ordenar Instalar App/Voltar, Aparência em largura total e, abaixo, nome e identificação da Mesa.
+- Cache do Service Worker atualizado para `ab-lab-v45`. Testes automatizados e estáticos serão executados nesta rodada. A validação real de todos os 11 destinos, F5, desktop, smartphone e PWA permanece necessária no Edge/celular.
+- Nenhuma regra de RPG, cálculo, API, permissão, dado de Ficha ou conteúdo do servidor foi alterado.

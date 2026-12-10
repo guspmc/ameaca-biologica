@@ -133,3 +133,13 @@ A branch `visual/temas` também contém uma versão anterior de `temas.js`, `tem
 - O selo de pedidos pendentes pertence a `.painel-pagina-cabecalho .secao-selo`; nunca procurar `summary .secao-selo`. Uma consulta nula seguida de acesso a `.hidden` interrompe `organizarPainelMestre()`, impedindo a criação da navegação inferior e deixando as páginas ocultas.
 - Manter a chamada explícita a `organizarPainelMestre()` logo após `renderizarMesaBase()` no wrapper de `renderizarMesa`, quando o papel for Mestre. O MutationObserver é complementar, não o único gatilho da montagem inicial.
 - O teste `testes/teste-painel-layout.js` cobre essa regressão e deve permanecer integrado ao `npm test`.
+
+
+### Auditoria e correções visuais — dezembro/2026
+- Ao reorganizar/redesenhar o Painel do Mestre, preservar a página ativa em `#conteudo-mesa.dataset.painelAtivo` e em `localStorage` por Mesa. Nunca voltar automaticamente para Convite após salvar, atualizar Combate/Conteúdo ou redesenhar cartões.
+- Auditar os 11 destinos definidos em `SECOES_PAINEL`, inclusive formulários, ações assíncronas e F5. Preservar IDs, eventos, validações e a ordem oficial.
+- Os resumos do Mestre e as fichas de participantes do Combate usam rótulos textuais. Não introduzir ícones junto de PV, SA, BI, Defesa, Iniciativa, perícias ou condições.
+- Personagens no Combate devem usar a mesma apresentação de cartão/etiquetas textuais das Criaturas, sem expor dados completos da Ficha.
+- Na barra inferior da Ficha, os símbolos são definidos uma única vez pelo CSS em `::before`; o HTML contém apenas o rótulo textual. Não inserir outro span de ícone.
+- No cabeçalho da Mesa em celular, a ordem visual é: Instalar App/Voltar; Aparência em largura total; nome da Mesa e informações. Não sobrepor seletor e título.
+- Antes de alterar o fluxo de Combate ou os cartões de Personagem, consultar `docs/PROPOSTA-CARDS-FICHAS-COMBATE.md`. A proposta de cards expansíveis é futura e ainda não deve ser implementada sem decisão expressa do dono.

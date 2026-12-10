@@ -181,10 +181,10 @@ function criarBarraSuperior() {
 
 function criarBarraInferior() {
   const secoes = [
-    { id: 'identificacao', label: 'Identificação', icone: '▤' },
-    { id: 'atributos', label: 'Atributos', icone: '◈' },
-    { id: 'combate', label: 'Combate', icone: '◎' },
-    { id: 'inventario', label: 'Inventário', icone: '▦' },
+    { id: 'identificacao', label: 'Identificação' },
+    { id: 'atributos', label: 'Atributos' },
+    { id: 'combate', label: 'Combate' },
+    { id: 'inventario', label: 'Inventário' },
   ];
   return h('div', { id: 'ficha-barra-inferior', class: 'barra-inferior' },
     secoes.map((s) =>
@@ -193,8 +193,7 @@ function criarBarraInferior() {
         class: 'atalho' + (secaoAtual === s.id ? ' ativo' : ''),
         id: 'atalho-' + s.id,
         onclick: () => irParaSecao(s.id),
-      }, h('span', { class: 'atalho-icone', 'aria-hidden': 'true' }, s.icone),
-         h('span', { class: 'atalho-texto' }, s.label))));
+      }, h('span', { class: 'atalho-texto' }, s.label))));
 }
 
 // O atalho destacado acompanha a seção que está na tela enquanto a pessoa rola a Ficha.

@@ -382,7 +382,7 @@ function desenharCombateMestre(){
   const raiz=$('bloco-combate-mestre');if(!raiz||!combateMestre)return;
   const lista=$('combate-lista');lista.replaceChildren();
   for(const p of combateMestre.participantes){
-    const li=document.createElement('li');li.className='combate-participante'+(p.id===combateMestre.turnoAtual?' turno-atual':'')+(p.entradaTardia?' entrada-tardia':'');
+    const li=document.createElement('li');li.className='combate-participante '+(p.tipo==='personagem'?'personagem':'criatura')+(p.id===combateMestre.turnoAtual?' turno-atual':'')+(p.entradaTardia?' entrada-tardia':'');
     const identidade=document.createElement('div');identidade.className='combate-identidade';
     const nome=document.createElement('strong');nome.textContent=p.nome;
     const fichaDoPersonagem=p.tipo==='personagem'&&p.fichaId?(resumoFichasMestre||[]).find(f=>f.id===p.fichaId):null;
@@ -403,12 +403,15 @@ function desenharCombateMestre(){
     if(p.tipo==='personagem'&&p.fichaId){
       const fichaVinculada=(resumoFichasMestre||[]).find(f=>f.id===p.fichaId);
       if(fichaVinculada){
-        const recursosFicha=document.createElement('p');recursosFicha.className='dica';
-        recursosFicha.textContent='Ficha · PV '+fichaVinculada.pv.atual+'/'+fichaVinculada.pv.maximo+
-          ' · SA '+fichaVinculada.sa.atual+'/'+fichaVinculada.sa.maximo+
-          ' · BI '+fichaVinculada.bi.atual+'/'+fichaVinculada.bi.maximo+
-          ' · Defesa '+fichaVinculada.defesa;
-        li.append(recursosFicha);
+        const recursosFicha=document.createElement('div');recursosFicha.className='criatura-ficha combate-ficha-personagem';
+        const resumoFicha=document.createElement('div');resumoFicha.className='cr-resumo';
+        for(const [rotulo,valor] of [['PV',fichaVinculada.pv.atual+'/'+fichaVinculada.pv.maximo],['SA',fichaVinculada.sa.atual+'/'+fichaVinculada.sa.maximo],['BI',fichaVinculada.bi.atual+'/'+fichaVinculada.bi.maximo],['Defesa',String(fichaVinculada.defesa)]]){
+          const chip=document.createElement('span');chip.className='cr-chip';
+          const nome=document.createElement('small');nome.textContent=rotulo;
+          const numero=document.createElement('b');numero.textContent=valor;
+          chip.append(nome,numero);resumoFicha.append(chip);
+        }
+        recursosFicha.append(resumoFicha);li.append(recursosFicha);
       }
     }
     if(p.tipo==='criatura'&&p.pvMaximo!==undefined){
@@ -647,13 +650,9 @@ function montarResumoFichasMestre() {
   painel.hidden = !ficha;
   painel.replaceChildren();
   if (!ficha) { if (personagemAbertoMestre) personagemAbertoMestre = null; return; }
-  const iconesResumo = { PV:'♥', SA:'ϟ', BI:'⌬', Defesa:'⬡', Iniciativa:'◴', Percepção:'◉', Fortitude:'💪', Reflexos:'↗', Vontade:'✦' };
   const linha = (rotulo, valor) => {
     const d = document.createElement('div'); d.className = 'resumo-indicador';
-    const r = document.createElement('span'); r.className = 'resumo-rotulo';
-    const icone = document.createElement('span'); icone.className = 'resumo-icone';
-    icone.setAttribute('aria-hidden', 'true'); icone.textContent = iconesResumo[rotulo] || '•';
-    const nome = document.createElement('span'); nome.textContent = rotulo; r.append(icone, nome);
+    const r = document.createElement('span'); r.className = 'resumo-rotulo'; r.textContent = rotulo;
     const v = document.createElement('strong'); v.textContent = valor; d.append(r, v); return d;
   };
   const passivos = ficha.periciasPassivas || {};
@@ -668,17 +667,14 @@ function montarResumoFichasMestre() {
   const cond = document.createElement('div'); cond.className = 'resumo-condicoes';
   const rotuloCond = document.createElement('strong'); rotuloCond.className = 'resumo-condicoes-titulo'; rotuloCond.textContent = 'Condições';
   const listaCond = document.createElement('div'); listaCond.className = 'resumo-condicoes-lista';
-  const iconesCondicaoResumo = { 'Cego':'◉̸', 'Corrosão':'☣', 'Desacordado':'☾', 'Desorientado':'🧭', 'Enfraquecido':'▰̸', 'Exposto':'⚠', 'Imobilizado':'⛓', 'Incapacitado':'⊘', 'Intoxicado':'⚗', 'Queimadura':'♨', 'Surdo':'◖̸', 'Surpreendido':'ϟ', 'Vulnerável':'⌖' };
   const condicoesAtivas = Array.isArray(ficha.condicoes) ? ficha.condicoes : [];
   if (!condicoesAtivas.length) {
     const vazio = document.createElement('span'); vazio.className = 'resumo-condicao-vazia'; vazio.textContent = 'Nenhuma'; listaCond.append(vazio);
   } else {
     for (const nome of condicoesAtivas) {
       const item = document.createElement('span'); item.className = 'resumo-condicao';
-      const simbolo = document.createElement('span'); simbolo.className = 'resumo-condicao-icone';
-      simbolo.setAttribute('aria-hidden', 'true'); simbolo.textContent = iconesCondicaoResumo[nome] || '•';
-      const texto = document.createElement('span'); texto.textContent = nome;
-      item.title = nome; item.append(simbolo, texto); listaCond.append(item);
+      item.textContent = nome;
+      item.title = nome; listaCond.append(item);
     }
   }
   const notaCond = document.createElement('span'); notaCond.className = 'resumo-condicoes-nota'; notaCond.textContent = 'Somente leitura.';

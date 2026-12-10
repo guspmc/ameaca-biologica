@@ -187,7 +187,7 @@
     letter-spacing: 0;
   }
   #ficha-barra-inferior #atalho-identificacao::before { content: "♙"; }
-  #ficha-barra-inferior #atalho-atributos::before { content: "▤"; }
+  #ficha-barra-inferior #atalho-atributos::before { content: "◈"; }
   #ficha-barra-inferior #atalho-combate::before { content: "⚔"; }
   #ficha-barra-inferior #atalho-inventario::before { content: "▣"; }
 
@@ -206,7 +206,7 @@
 @media (min-width: 700px) {
   #ficha-barra-inferior .atalho::before { margin-right: 6px; }
   #ficha-barra-inferior #atalho-identificacao::before { content: "♙"; }
-  #ficha-barra-inferior #atalho-atributos::before { content: "▤"; }
+  #ficha-barra-inferior #atalho-atributos::before { content: "◈"; }
   #ficha-barra-inferior #atalho-combate::before { content: "⚔"; }
   #ficha-barra-inferior #atalho-inventario::before { content: "▣"; }
 }
@@ -287,4 +287,13 @@
 :root[data-tema-global="amoled"][data-area] body {
   background-color:#000;
   background-image:none;
+}
+
+
+/* Mesa no celular: ações no topo, Aparência em faixa própria e identificação abaixo. */
+@media (max-width: 699px) {
+  #tela-mesa > .topo { display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; gap:8px; }
+  #tela-mesa > .topo > .topo-acoes { order:0; grid-column:1; grid-row:1; justify-content:flex-end; width:100%; }
+  #tela-mesa > .topo > .tm-aparencia { order:1; grid-column:1; grid-row:2; width:100%; box-sizing:border-box; margin:0; }
+  #tela-mesa > .topo > div:not(.topo-acoes) { order:2; grid-column:1; grid-row:3; min-width:0; }
 }

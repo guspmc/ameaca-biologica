@@ -55,3 +55,18 @@
 :root[data-area="mestre"] .cr-resumo .cr-chip[data-periculosidade="chefe"]{border-left-color:var(--perigo)}
 :root[data-area="mestre"] .cr-resumo .cr-chip[data-periculosidade="perseguidor"]{border:1px dashed var(--perigo);border-left:3px solid var(--perigo);background:var(--perigo-fundo)}
 @media(max-width:430px){:root[data-area="mestre"] .resumo-grade-mestre{grid-template-columns:repeat(3,minmax(0,1fr))}:root[data-area="mestre"] .resumo-condicoes{align-items:flex-start}}
+
+
+/* Combate: Personagens e Criaturas usam a mesma linguagem de cartão e etiquetas textuais. */
+:root[data-area="mestre"] .combate-participante {
+  margin:9px 0; padding:12px; border:1px solid var(--borda); border-left:3px solid var(--acento);
+  border-radius:11px; background:var(--painel); box-shadow:0 3px 12px var(--sombra);
+}
+:root[data-area="mestre"] .combate-participante.turno-atual {
+  border-color:var(--acento); background:var(--painel-2); box-shadow:inset 3px 0 0 var(--acento),0 3px 12px var(--sombra);
+}
+:root[data-area="mestre"] .combate-ficha-personagem { grid-column:1 / -1; padding-top:2px; }
+:root[data-area="mestre"] .combate-ficha-personagem .cr-resumo { gap:6px; }
+:root[data-area="mestre"] .combate-ficha-personagem .cr-chip { flex:0 1 auto; }
+:root[data-area="mestre"] .resumo-icone,
+:root[data-area="mestre"] .resumo-condicao-icone { display:none !important; }

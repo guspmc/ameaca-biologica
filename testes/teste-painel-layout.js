@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const layout = fs.readFileSync(path.join(__dirname, '../app/js/painel-layout.js'), 'utf8');
 const mestre = fs.readFileSync(path.join(__dirname, '../app/js/painel-mestre.js'), 'utf8');
+const ficha = fs.readFileSync(path.join(__dirname, '../app/js/ficha.js'), 'utf8');
 
 assert.match(layout, /convite\.querySelector\('\.painel-pagina-cabecalho \.secao-selo'\)/,
   'O selo deve ser buscado no cabeçalho real da página de Convite.');
@@ -20,3 +21,20 @@ assert.match(mestre, /renderizarMesaBase\(\);if\(estado\.tela==='mesa'&&estado\.
   'O Painel deve organizar as páginas explicitamente após renderizar uma Mesa do Mestre.');
 
 console.log('Inicialização e navegação do Painel do Mestre: OK');
+
+
+// Auditoria de roteamento: todos os destinos oficiais precisam ter chave estável e
+// o estado ativo deve sobreviver a redesenhos do conteúdo da Mesa.
+const secoes = ['convite','config','fichas','nivel','bau','perseguidor','combate','itens','conteudo','backup','limpeza'];
+for (const chave of secoes) {
+  assert.match(layout, new RegExp("chave: ['\\\"]" + chave + "['\\\"]"), 'Destino ausente: ' + chave);
+}
+assert.match(layout, /raiz\.dataset\.painelAtivo\s*=\s*chave/, 'A página ativa deve ficar registrada no elemento raiz.');
+assert.match(layout, /presentes\.some\(\(d\)\s*=>\s*d\.chave\s*===\s*paginaNoPainel\)/, 'Redesenhos devem priorizar a página ativa preservada no elemento raiz.');
+assert.match(layout, /localStorage\.getItem\(chavePaginaPainel\(\)\)/, 'A página ativa também deve sobreviver a F5.');
+for (const id of ['bau','perseguidor','backup','limpeza','combate','conteudo']) {
+  assert.match(layout, new RegExp("el\\.id === '" + (id==='bau'?'cartao-bau-mestre':id==='perseguidor'?'cartao-perseguidor-mestre':id==='backup'?'cartao-backup-mesa':id==='limpeza'?'cartao-limpeza-mesa':id==='combate'?'bloco-combate-mestre':'bloco-conteudo-mestre') + "'"), 'Cartão sem roteamento: ' + id);
+}
+const barraFicha = ficha.slice(ficha.indexOf('function criarBarraInferior()'), ficha.indexOf('// O atalho destacado'));
+assert.doesNotMatch(barraFicha, /atalho-icone|icone:/, 'A barra da Ficha não deve duplicar os ícones definidos no CSS.');
+assert.match(barraFicha, /atalho-texto/, 'Os rótulos da barra da Ficha devem permanecer.');
