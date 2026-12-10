@@ -127,3 +127,9 @@ A branch `visual/temas` também contém uma versão anterior de `temas.js`, `tem
 - O `MutationObserver` de `temas.js` deve reagir apenas a alterações estruturais/visibilidade relevantes das telas. Ignorar mutações geradas pelo próprio seletor e pela faixa de condições, para impedir ciclos de observação.
 - Ao alterar CSS/JS em cache, incrementar a versão do Service Worker (`app/sw.js`). A versão consolidada passa a `ab-lab-v43`.
 - Preservar as mudanças de Ficha do Jogador provenientes de `visual/temas`, incluindo layout responsivo e barra PV/SA/BI; não substituir `app/js/ficha.js` pela versão de `main` sem comparação.
+
+
+### Correção obrigatória — inicialização do Painel do Mestre
+- O selo de pedidos pendentes pertence a `.painel-pagina-cabecalho .secao-selo`; nunca procurar `summary .secao-selo`. Uma consulta nula seguida de acesso a `.hidden` interrompe `organizarPainelMestre()`, impedindo a criação da navegação inferior e deixando as páginas ocultas.
+- Manter a chamada explícita a `organizarPainelMestre()` logo após `renderizarMesaBase()` no wrapper de `renderizarMesa`, quando o papel for Mestre. O MutationObserver é complementar, não o único gatilho da montagem inicial.
+- O teste `testes/teste-painel-layout.js` cobre essa regressão e deve permanecer integrado ao `npm test`.

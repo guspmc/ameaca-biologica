@@ -548,7 +548,7 @@ function montarPainelCombateMestre(){
   }
   if(combateMestre)desenharCombateMestre();
 }
-globalThis.renderizarMesa=function(){const ativo=document.activeElement,raiz=$('conteudo-mesa');if(ativo&&raiz&&raiz.contains(ativo)&&['INPUT','TEXTAREA','SELECT'].includes(ativo.tagName)){estado.redesenharMesa=true;return;}renderizarMesaBase();if(estado.tela==='mesa'&&estado.mesaAtual?.papel==='mestre'){montarResumoFichasMestre();montarPainelCombateMestre();}}
+globalThis.renderizarMesa=function(){const ativo=document.activeElement,raiz=$('conteudo-mesa');if(ativo&&raiz&&raiz.contains(ativo)&&['INPUT','TEXTAREA','SELECT'].includes(ativo.tagName)){estado.redesenharMesa=true;return;}renderizarMesaBase();if(estado.tela==='mesa'&&estado.mesaAtual?.papel==='mestre'){if(typeof organizarPainelMestre==='function')organizarPainelMestre();montarResumoFichasMestre();montarPainelCombateMestre();}}
 const fontesEventosFicha = new WeakSet();
 function observarEventosFicha() {
   const fonte = estado.fonte;

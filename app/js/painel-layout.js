@@ -120,8 +120,11 @@ function organizarPainelMestre() {
     const convite = raiz.querySelector(':scope > section.painel-pagina[data-painel="convite"]');
     if (convite) {
       const n = convite.querySelector('[data-sub="sub:0:pedidos"] li')?.parentElement.children.length || 0;
-      const selo = convite.querySelector('summary .secao-selo');
-      selo.hidden = !n; selo.textContent = n ? n + (n === 1 ? ' pedido' : ' pedidos') : '';
+      const selo = convite.querySelector('.painel-pagina-cabecalho .secao-selo');
+      if (selo) {
+        selo.hidden = !n;
+        selo.textContent = n ? n + (n === 1 ? ' pedido' : ' pedidos') : '';
+      }
     }
     montarBarraInferiorPainel();
   } finally {

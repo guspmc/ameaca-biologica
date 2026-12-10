@@ -360,3 +360,12 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Removidas as marcas RPD/Umbrella aproximadas, seus SVGs e referências no CSS/Service Worker. O ícone próprio do aplicativo permanece inalterado.
 - Removida a marca d'água Umbrella do tema editorial do Mestre, pois dependia do SVG não fidedigno.
 - Cache atualizado para `ab-lab-v43`. Testes estáticos e CI serão registrados após a consolidação; teste visual no Edge continua pendente.
+
+
+## Correção da inicialização do Painel do Mestre (dezembro/2026)
+- Corrigida a busca do selo de pedidos: o código consultava `summary .secao-selo`, mas o selo é criado diretamente no cabeçalho `.painel-pagina-cabecalho`. A referência nula lançava exceção antes de montar a navegação inferior e deixava todas as páginas ocultas.
+- A atualização do selo agora é protegida por verificação de existência.
+- A organização das páginas é chamada explicitamente após a renderização da Mesa do Mestre, sem depender exclusivamente do MutationObserver.
+- Adicionado teste de regressão ao `npm test` para impedir o retorno do seletor incorreto e garantir a chamada explícita da organização.
+- A correção é de apresentação/navegação; não altera regras, dados, permissões nem APIs.
+- Teste visual no Edge e em dispositivos continua pendente após a execução da CI.
