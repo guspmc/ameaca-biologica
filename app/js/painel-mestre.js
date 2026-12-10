@@ -413,14 +413,8 @@ function desenharCombateMestre(){
       const fichaVinculada=(resumoFichasMestre||[]).find(f=>f.id===p.fichaId);
       if(fichaVinculada){
         const recursosFicha=document.createElement('div');recursosFicha.className='combate-ficha-personagem';
-        const resumoFicha=document.createElement('div');resumoFicha.className='ficha-mestre-grade';
-        for(const [rotulo,valor] of [['PV',fichaVinculada.pv.atual+'/'+fichaVinculada.pv.maximo],['SA',fichaVinculada.sa.atual+'/'+fichaVinculada.sa.maximo],['BI',fichaVinculada.bi.atual+'/'+fichaVinculada.bi.maximo],['Defesa',String(fichaVinculada.defesa)]]){
-          const chip=document.createElement('div');chip.className='ficha-mestre-indicador';
-          const nome=document.createElement('span');nome.textContent=rotulo;
-          const numero=document.createElement('strong');numero.textContent=valor;
-          chip.append(nome,numero);resumoFicha.append(chip);
-        }
-        recursosFicha.append(resumoFicha);conteudoCard.append(recursosFicha);
+        preencherResumoOperacionalFicha(recursosFicha,fichaVinculada);
+        conteudoCard.append(recursosFicha);
       }
     }
     if(p.tipo==='criatura'&&p.pvMaximo!==undefined){

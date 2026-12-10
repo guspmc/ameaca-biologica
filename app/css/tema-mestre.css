@@ -117,7 +117,7 @@
 /* Mesmo componente expansível em Fichas e Combate, com destaque do turno ativo. */
 :root[data-area="mestre"] .combate-participante{display:block;padding:0;border:0;background:transparent;box-shadow:none}
 :root[data-area="mestre"] .combate-card-compartilhado{width:100%}
-:root[data-area="mestre"] .combate-card-compartilhado[open]{border-color:var(--destaque);box-shadow:0 0 0 2px color-mix(in srgb,var(--destaque) 18%,transparent),0 5px 16px var(--sombra)}
+:root[data-area="mestre"] .combate-card-compartilhado[open]{border-color:var(--borda);box-shadow:0 0 0 2px color-mix(in srgb,var(--destaque) 18%,transparent),0 5px 16px var(--sombra)}
 :root[data-area="mestre"] .combate-card-compartilhado.turno-atual .ficha-mestre-cabecalho{background:var(--painel-2)}
 :root[data-area="mestre"] .combate-card-compartilhado .ficha-mestre-corpo{display:grid;gap:10px}
 :root[data-area="mestre"] .combate-card-compartilhado .combate-identidade{display:none}
