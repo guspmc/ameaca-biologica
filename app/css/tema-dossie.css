@@ -719,3 +719,136 @@ progress::-moz-progress-bar { background: var(--acento); }
   #secao-combate .acoes-ataque { grid-template-columns: minmax(0, 1fr); }
   #secao-combate .acoes-ataque .botao.primario { grid-column: auto; }
 }
+
+
+/* Ficha do Jogador · cartões de estado e reanimação
+   Mantém os controles em seus pontos originais; apenas aproxima a linguagem visual do protótipo. */
+.editor-ficha .resumo-ficha {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: var(--painel);
+}
+.editor-ficha .resumo-ficha > h3 {
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--borda);
+  font-size: .76rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.editor-ficha .resumo-ficha .resumo-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.editor-ficha .resumo-ficha .resumo-cel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  background: var(--fundo);
+}
+.editor-ficha .resumo-ficha .resumo-rot {
+  color: var(--suave);
+  font-size: .64rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.editor-ficha .resumo-ficha .resumo-valor {
+  font-size: 1.08rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.editor-ficha .resumo-ficha .resumo-subtitulo {
+  margin: 2px 0 0;
+  color: var(--suave);
+  font-size: .68rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.editor-ficha .resumo-ficha .resumo-pericias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.editor-ficha #secao-reanimacao {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--perigo);
+  border-radius: 14px;
+  background: var(--perigo-fundo);
+}
+.editor-ficha #secao-reanimacao > h3 {
+  margin: 0;
+  font-size: .78rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.editor-ficha #secao-reanimacao > p { margin: 0; }
+.editor-ficha #secao-reanimacao .rea-contagem,
+.editor-ficha #secao-reanimacao .rea-registro {
+  padding: 10px;
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  background: var(--painel);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.editor-ficha #secao-reanimacao .rea-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.editor-ficha #secao-reanimacao .rea-slot {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  background: var(--painel);
+  text-align: center;
+}
+.editor-ficha #secao-reanimacao .rea-ord,
+.editor-ficha #secao-reanimacao .rea-res {
+  color: var(--suave);
+  font-size: .65rem;
+}
+.editor-ficha #secao-reanimacao .rea-valor {
+  font-size: 1.15rem;
+  font-family: var(--mono);
+}
+.editor-ficha #secao-reanimacao .rea-slot.sucesso { border-color: var(--sucesso, var(--acento)); }
+.editor-ficha #secao-reanimacao .rea-slot.falha { border-color: var(--perigo); }
+.editor-ficha #secao-reanimacao .rea-slot.vez { box-shadow: inset 0 0 0 1px var(--acento); }
+.editor-ficha #secao-reanimacao .rea-ajuda { line-height: 1.4; }
+.editor-ficha #secao-reanimacao .rea-botoes,
+.editor-ficha #secao-reanimacao .rea-extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.editor-ficha #secao-reanimacao .rea-botoes .botao,
+.editor-ficha #secao-reanimacao .rea-extras .botao { flex: 1 1 9rem; min-height: 44px; }
+@media (min-width: 700px) {
+  .editor-ficha .resumo-ficha .resumo-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 360px) {
+  .editor-ficha .resumo-ficha,
+  .editor-ficha #secao-reanimacao { padding: 11px; }
+  .editor-ficha #secao-reanimacao .rea-slots { gap: 3px; }
+  .editor-ficha #secao-reanimacao .rea-slot { padding: 7px 2px; }
+  .editor-ficha #secao-reanimacao .rea-res { font-size: .58rem; }
+}
