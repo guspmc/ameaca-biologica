@@ -340,3 +340,8 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Auditoria estática: sintaxe válida nos 20 scripts carregados por `index.html) e nos 17 scripts de teste; manifesto e bestiário JSON válidos; 29 recursos do pré-cache presentes; 24 criaturas e apenas as cinco categorias oficiais de Periculosidade.
 - Todas as dez paletas do Mestre foram conferidas: contraste mínimo de texto principal 14,17:1, secundário 5,85:1 e texto de botão primário 4,98:1. A regra AMOLED universal foi verificada no fim da cascata.
 - A execução de `npm test` será conferida no resultado do workflow disparado por este commit. A validação visual em navegador, desktop, smartphone, instalação PWA e Offline/Local continua sendo uma etapa distinta.
+
+
+## Ajuste fino da categoria oficial no bestiário — rodada 72
+- O campo Ameaça apresenta a categoria junto à pontuação (por exemplo, `Comum (1)` e `Perigosa (2)`). O classificador agora reconhece o prefixo exato da categoria oficial e tolera o sufixo de pontos, sem usar a Função ou o nome da Criatura.
+- Cache do Service Worker atualizado para `ab-lab-v42`.

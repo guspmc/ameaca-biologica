@@ -181,7 +181,11 @@
       if (!primeiro) return;
       // A categoria vem do valor estruturado do chip "Ameaça", não do texto geral nem da Função.
       const valor = primeiro.querySelector('b')?.textContent?.trim();
-      const grau = categoriasOficiais.find((item) => item.toLocaleLowerCase('pt-BR') === String(valor || '').toLocaleLowerCase('pt-BR'));
+      const textoCategoria = String(valor || '').toLocaleLowerCase('pt-BR');
+      const grau = categoriasOficiais.find((item) => {
+        const categoria = item.toLocaleLowerCase('pt-BR');
+        return textoCategoria === categoria || textoCategoria.startsWith(categoria + ' (');
+      });
       if (!grau) { delete primeiro.dataset.periculosidade; return; }
       primeiro.dataset.periculosidade = grau.toLowerCase();
       primeiro.title = 'Periculosidade: ' + grau;
