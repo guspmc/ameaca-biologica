@@ -158,3 +158,16 @@
   :root[data-area="mestre"] .painel-lateral-lista{display:grid;gap:3px}
   :root[data-area="mestre"] .painel-lateral-grupo{gap:14px}
 }
+
+
+/* Abas horizontais e painéis internos no estilo do protótipo. */
+:root[data-area="mestre"] .menu-conteudo-mestre{display:flex;gap:6px;max-width:100%;overflow-x:auto;margin:0 0 14px;padding:5px;border:1px solid var(--borda);border-radius:10px;background:var(--painel-2);scrollbar-width:thin}
+:root[data-area="mestre"] .menu-conteudo-mestre [role="tab"]{flex:0 0 auto;min-height:38px;padding:8px 12px;border:1px solid transparent;border-radius:7px;color:var(--suave);background:transparent;font:750 .72rem/1.2 system-ui,sans-serif;white-space:nowrap}
+:root[data-area="mestre"] .menu-conteudo-mestre [role="tab"][aria-selected="true"]{border-color:var(--acento-fundo);color:var(--acento-escuro);background:var(--acento-fundo);box-shadow:0 2px 0 var(--sombra)}
+:root[data-area="mestre"] .menu-conteudo-mestre [role="tab"]:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+:root[data-area="mestre"] .subpainel-mestre{min-width:0;padding:14px;border:1px solid var(--borda);border-radius:11px;background:var(--painel);box-shadow:0 3px 12px var(--sombra)}
+:root[data-area="mestre"] .subpainel-mestre > h3{margin-top:0;padding-bottom:9px;border-bottom:1px solid var(--borda);font-size:1rem}
+:root[data-area="mestre"] .painel-combate{padding:15px;border-left:3px solid var(--acento);border-radius:12px}
+:root[data-area="mestre"] .combate-resumo{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:10px 12px;border:1px solid var(--borda);border-radius:8px;background:var(--painel-2)}
+:root[data-area="mestre"] .combate-lista{display:grid;gap:10px;margin:12px 0;padding:0;list-style:none}
+@media(min-width:900px){:root[data-area="mestre"] .menu-conteudo-mestre{position:sticky;top:8px;z-index:5}}

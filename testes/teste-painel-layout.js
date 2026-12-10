@@ -96,3 +96,8 @@ assert.match(layout, /titulo:'ENCONTROS'/,
   'A navegação lateral deve agrupar os destinos de Encontros como no protótipo.');
 assert.match(layout, /titulo:'ARQUIVOS'/,
   'A navegação lateral deve separar a área de Arquivos como no protótipo.');
+
+assert.match(temaMestre, /\.menu-conteudo-mestre \[role="tab"\]\[aria-selected="true"\]/,
+  'As abas contextuais devem destacar a seleção atual como no protótipo.');
+assert.match(temaMestre, /\.subpainel-mestre\{min-width:0;padding:14px/,
+  'Os painéis internos devem usar superfícies de cartão coerentes com o protótipo.');

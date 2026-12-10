@@ -28,3 +28,5 @@ A implementação usa o mesmo construtor de cartão expansível nas páginas Fic
 - Os dois menus compartilham os mesmos destinos, estado ativo e persistência por Mesa.
 
 - Sidebar desktop organizada nos grupos Mesa, Encontros, Arquivos e Administração, preservando a ordem dos 11 destinos definidos para o Painel.
+
+- Abas horizontais do Painel de conteúdo receberam o tratamento de navegação contextual do protótipo; seus painéis internos e a área de Combate receberam superfícies editoriais consistentes.
