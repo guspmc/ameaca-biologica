@@ -578,7 +578,7 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - `app/js/temas.js`: seleção e persistência local de temas por contexto, exclusivamente apresentação.
 - `app/icons/rpd.svg` e `app/icons/umbrella.svg`: emblemas locais.
 - `app/index.html`: inclusão dos recursos visuais.
-- `app/sw.js`: cache dos recursos visuais; versão atual `ab-lab-v70`.
+- `app/sw.js`: cache dos recursos visuais; versão atual `ab-lab-v71`.
 - `RELATORIO-VISUAL.md`: decisões, auditorias estáticas, limites e pendências.
 
 ### Limites obrigatórios durante a integração
@@ -659,7 +659,7 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Comparação: `visual/temas` está 119 commits à frente e 1 atrás. A única alteração de `main` desde a base comum é documental (`RELATORIO-VISUAL.md`); não há alteração funcional nova da `main` que precise ser incorporada nesta fase.
 - Não houve merge, rebase, cherry-pick, sincronização, PR ou atualização de `main`. A branch permanece isolada.
 - Arquivos de execução alterados pela branch: `app/css/tema-dossie.css`, `app/css/tema-identidades.css`, `app/index.html`, `app/js/temas.js`, `app/js/ficha.js`, `app/sw.js` e os dois SVGs locais. Nenhum módulo de regras, servidor, persistência, combate ou Painel do Mestre foi alterado.
-- Versão atual do cache: `ab-lab-v70`. Os recursos visuais CSS/JS/SVG permanecem listados no pré-cache do Service Worker.
+- Versão atual do cache: `ab-lab-v71`. Os recursos visuais CSS/JS/SVG permanecem listados no pré-cache do Service Worker.
 - Revisão estática consolidada: `ficha.js`, `temas.js` e `sw.js` com sintaxe JavaScript válida; folhas CSS com chaves balanceadas; cabeçalho, paleta e ícones da navegação presentes; contraste dos tokens principais verificado. Isso não comprova renderização, comportamento de foco/toque, atualização do cache nem uso offline.
 - Suíte `npm test` ainda não executada nesta branch. O workflow atual não inclui `visual/temas` nos gatilhos, e não foi alterado para evitar ampliar o escopo visual. A validação de navegador/dispositivo/PWA/offline fica para a etapa final combinada.
 
@@ -690,3 +690,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Ajustado o cabeçalho editorial para refletir imediatamente a digitação do nome da personagem na seção Identificação, sem exigir redesenho da Ficha.
 - A atualização altera somente o texto do elemento de apresentação; o campo original, seu ID, evento `oninput`, salvamento automático e dados da personagem permanecem inalterados.
 - Cache atualizado para `ab-lab-v71`. Sintaxe JavaScript conferida estaticamente; sincronização visual em execução será conferida no navegador ao final.
+
+
+## Preflight consolidado da Ficha — rodada 66
+- Estado consultado em `visual/temas` antes desta atualização documental: branch divergente, 125 commits à frente e 1 atrás de `main`. O único commit exclusivo de `main` desde a base comum altera apenas `RELATORIO-VISUAL.md`.
+- Nenhuma sincronização, merge, rebase, cherry-pick, PR ou alteração em `main` foi realizada.
+- Verificações estáticas finais desta rodada: sintaxe JS válida em `ficha.js`, `temas.js` e `sw.js`; CSS com chaves balanceadas (374/374 e 86/86); 28 recursos do pré-cache encontrados no repositório; cabeçalho, sincronização de nome, paleta clara, grades e ícones da navegação presentes.
+- Versão atual do Service Worker: `ab-lab-v71`.
+- A implementação visual da Ficha está pronta para a etapa de validação visual/funcional do responsável. Não foram executados navegador, dispositivo, instalação PWA, teste offline ou suíte `npm test` nesta branch; esses resultados não são presumidos.
