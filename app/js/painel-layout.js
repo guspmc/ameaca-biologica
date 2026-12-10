@@ -208,3 +208,33 @@ if (typeof MutationObserver !== 'undefined') {
   });
   document.addEventListener('DOMContentLoaded', () => { const r = $('conteudo-mesa'); if (r) observadorPainel.observe(r, { childList: true }); });
 }
+
+
+// Última camada do ciclo de renderização: os módulos de Combate e Conteúdo
+// acrescentam cartões depois do render base. Organize somente quando todos terminarem.
+const renderizarMesaComLayoutOriginal = window.renderizarMesa;
+window.renderizarMesa = function (...args) {
+  const raiz = $('conteudo-mesa');
+  const mesaId = String(estado.mesaId || '');
+  const paginaAntes = raiz?.dataset.painelMesaId === mesaId ? raiz.dataset.painelAtivo : '';
+  const resultado = renderizarMesaComLayoutOriginal.apply(this, args);
+  if (estado.tela === 'mesa' && estado.mesaAtual?.papel === 'mestre') {
+    if (paginaAntes && SECOES_PAINEL.some((d) => d.chave === paginaAntes)) {
+      raiz.dataset.painelMesaId = mesaId;
+      raiz.dataset.painelAtivo = paginaAntes;
+      guardarPaginaPainel(paginaAntes);
+    }
+    organizarPainelMestre();
+  }
+  return resultado;
+};
+
+globalThis.restaurarPaginaPainelMestre = function (mesaId = estado.mesaId) {
+  const raiz = $('conteudo-mesa');
+  if (!raiz || estado.tela !== 'mesa' || estado.mesaAtual?.papel !== 'mestre' || String(estado.mesaId || '') !== String(mesaId || '')) return;
+  const pagina = raiz.dataset.painelMesaId === String(mesaId || '') ? raiz.dataset.painelAtivo : '';
+  const salva = (() => { try { return localStorage.getItem(CHAVE_PAGINA_PAINEL + String(mesaId || '')); } catch { return ''; } })();
+  const chave = SECOES_PAINEL.some((d) => d.chave === pagina) ? pagina : (SECOES_PAINEL.some((d) => d.chave === salva) ? salva : 'convite');
+  organizarPainelMestre();
+  exibirPaginaPainel(chave, false);
+};

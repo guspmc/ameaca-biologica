@@ -9,6 +9,7 @@ const path = require('path');
 const layout = fs.readFileSync(path.join(__dirname, '../app/js/painel-layout.js'), 'utf8');
 const mestre = fs.readFileSync(path.join(__dirname, '../app/js/painel-mestre.js'), 'utf8');
 const ficha = fs.readFileSync(path.join(__dirname, '../app/js/ficha.js'), 'utf8');
+const conteudo = fs.readFileSync(path.join(__dirname, '../app/js/painel-mestre-conteudo.js'), 'utf8');
 
 assert.match(layout, /convite\.querySelector\('\.painel-pagina-cabecalho \.secao-selo'\)/,
   'O selo deve ser buscado no cabeçalho real da página de Convite.');
@@ -39,3 +40,15 @@ for (const id of ['bau','perseguidor','backup','limpeza','combate','conteudo']) 
 const barraFicha = ficha.slice(ficha.indexOf('function criarBarraInferior()'), ficha.indexOf('// O atalho destacado'));
 assert.doesNotMatch(barraFicha, /atalho-icone|icone:/, 'A barra da Ficha não deve duplicar os ícones definidos no CSS.');
 assert.match(barraFicha, /atalho-texto/, 'Os rótulos da barra da Ficha devem permanecer.');
+
+
+// A renderização final precisa ocorrer depois dos wrappers de Combate e Conteúdo,
+// e os salvamentos dessas duas áreas devem restaurar a página ativa.
+assert.match(layout, /const renderizarMesaComLayoutOriginal = window\.renderizarMesa;[\s\S]*?organizarPainelMestre\(\);[\s\S]*?return resultado;/,
+  'A organização deve ser a última etapa do ciclo completo de renderização.');
+assert.match(layout, /globalThis\.restaurarPaginaPainelMestre = function/,
+  'Deve existir restauração explícita da página ativa após atualizações assíncronas.');
+assert.match(mestre, /desenharCombateMestre\(\);\s*globalThis\.restaurarPaginaPainelMestre\?\.\(mesaIdDaOperacao\)/,
+  'Salvar Combate deve manter a página ativa.');
+assert.match(conteudo, /desenharConteudoMestre\(\);\s*globalThis\.restaurarPaginaPainelMestre\?\.\(mesaIdDaOperacao\)/,
+  'Salvar Conteúdo deve manter a página ativa.');

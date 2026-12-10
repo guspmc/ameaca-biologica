@@ -170,6 +170,7 @@ async function salvarCombateMestre() {
     salvandoCombate=false;
     if(mesaAtual===mesaIdDaOperacao){
       desenharCombateMestre();
+      globalThis.restaurarPaginaPainelMestre?.(mesaIdDaOperacao);
       if(erro)mensagem($('aviso-mesa'),eStatusOffline(erro)?'Sem conexão com o servidor. Alterações guardadas neste aparelho e aguardam sincronização.':erro.message,eStatusOffline(erro)?'aviso':'erro');
     }
     if(salvarOutraMesa)salvarCombateMestre();
