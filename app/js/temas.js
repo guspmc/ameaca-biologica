@@ -150,22 +150,15 @@
     const existente = document.getElementById('tm-aparencia');
     if (existente && existente.dataset.area === area && alvo.contains(existente)) {
       existente.querySelector('select').value = tmLer(tmChaves.global) === 'amoled' ? 'amoled' : (tmLer(tmChaves[area]) || tmPadrao(area));
-      if (area === 'mestre') {
-        const botoes = [...alvo.querySelectorAll(':scope > button')];
-        const encerrar = botoes.find((b) => /encerrar\s+mesa/i.test(b.textContent)) || botoes.at(-1);
-        if (encerrar && existente.nextElementSibling !== encerrar) alvo.insertBefore(existente, encerrar);
-      }
+      if (area === 'mestre' && existente.parentElement !== alvo) alvo.append(existente);
       return;
     }
     if (existente) existente.remove();
     const seletor = tmSeletor(area);
     seletor.id = 'tm-aparencia';
     seletor.dataset.area = area;
-    if (area === 'mestre') {
-      const botoes = [...alvo.querySelectorAll(':scope > button')];
-      const encerrar = botoes.find((b) => /encerrar\s+mesa/i.test(b.textContent)) || botoes.at(-1);
-      if (encerrar) alvo.insertBefore(seletor, encerrar); else alvo.append(seletor);
-    } else alvo.prepend(seletor);
+    if (area === 'mestre') alvo.append(seletor);
+    else alvo.prepend(seletor);
   }
 
   const tmIconesCondicao = {'Cego':'◉̸','Corrosão':'☣','Desacordado':'☾','Desorientado':'🧭','Enfraquecido':'▰̸','Exposto':'⚠','Imobilizado':'⛓','Incapacitado':'⊘','Intoxicado':'⚗','Queimadura':'♨','Surdo':'◖̸','Surpreendido':'ϟ','Vulnerável':'⌖'};
