@@ -566,9 +566,9 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 
 ### Estado do trabalho
 - Branch de trabalho: `visual/temas`.
-- Commit de referência desta entrega documental: `247c6203e0a964b09f63ba98a7ee4a043b7c0eb6` (`docs: preparar guia de integração da ficha`).
+- Commit de referência desta entrega documental: `ff906803cdaecfd848afca0a223054960621dc8e` (`style: consolidar cabecalho e tema editorial da ficha`).
 - Base `main` consultada em 2026-12-09: `ab5d8ef045821d94520697362ee65e51d3afc517`.
-- A comparação atual indica 112 commits à frente e 1 atrás, com histórico divergente. Não interpretar a diferença como autorização para sincronizar.
+- A comparação atual indica 118 commits à frente e 1 atrás, com histórico divergente. Não interpretar a diferença como autorização para sincronizar.
 - Por decisão do responsável pelo projeto, `main` está pausada até a conclusão da Ficha do Jogador. Manter o trabalho isolado nesta branch.
 - Não executar merge, rebase, cherry-pick, sincronização, PR ou atualização de `main` sem autorização expressa.
 
@@ -578,7 +578,7 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - `app/js/temas.js`: seleção e persistência local de temas por contexto, exclusivamente apresentação.
 - `app/icons/rpd.svg` e `app/icons/umbrella.svg`: emblemas locais.
 - `app/index.html`: inclusão dos recursos visuais.
-- `app/sw.js`: cache dos recursos visuais; versão atual `ab-lab-v64`.
+- `app/sw.js`: cache dos recursos visuais; versão atual `ab-lab-v68`.
 - `RELATORIO-VISUAL.md`: decisões, auditorias estáticas, limites e pendências.
 
 ### Limites obrigatórios durante a integração
@@ -652,3 +652,13 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - O tom secundário herdado do protótipo (`#746d61`) ficava em 4,16:1 sobre o fundo de papel, abaixo do alvo AA de 4,5:1 para texto normal. Ajustado para `#6d665c`, que resulta em 4,60:1 no papel e 5,08:1 no painel.
 - Texto principal, vermelho de destaque e texto dos botões primários permanecem com contraste superior a 6:1 nas combinações verificadas. As paletas escuras não foram alteradas.
 - Alterados `app/css/tema-identidades.css`, `app/sw.js` (cache `ab-lab-v68`) e este relatório. É uma correção restrita à acessibilidade cromática da paleta Arquivo do Jogador.
+
+
+## Auditoria de retomada e estado consolidado — rodada 61
+- Branch `visual/temas`: `ff906803cdaecfd848afca0a223054960621dc8e`. `main`: `ab5d8ef045821d94520697362ee65e51d3afc517`.
+- Comparação: `visual/temas` está 118 commits à frente e 1 atrás. A única alteração de `main` desde a base comum é documental (`RELATORIO-VISUAL.md`); não há alteração funcional nova da `main` que precise ser incorporada nesta fase.
+- Não houve merge, rebase, cherry-pick, sincronização, PR ou atualização de `main`. A branch permanece isolada.
+- Arquivos de execução alterados pela branch: `app/css/tema-dossie.css`, `app/css/tema-identidades.css`, `app/index.html`, `app/js/temas.js`, `app/js/ficha.js`, `app/sw.js` e os dois SVGs locais. Nenhum módulo de regras, servidor, persistência, combate ou Painel do Mestre foi alterado.
+- Versão atual do cache: `ab-lab-v68`. Os recursos visuais CSS/JS/SVG permanecem listados no pré-cache do Service Worker.
+- Revisão estática consolidada: `ficha.js`, `temas.js` e `sw.js` com sintaxe JavaScript válida; folhas CSS com chaves balanceadas; cabeçalho, paleta e ícones da navegação presentes; contraste dos tokens principais verificado. Isso não comprova renderização, comportamento de foco/toque, atualização do cache nem uso offline.
+- Suíte `npm test` ainda não executada nesta branch. O workflow atual não inclui `visual/temas` nos gatilhos, e não foi alterado para evitar ampliar o escopo visual. A validação de navegador/dispositivo/PWA/offline fica para a etapa final combinada.
