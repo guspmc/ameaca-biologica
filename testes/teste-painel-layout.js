@@ -69,6 +69,7 @@ assert.match(temaMestre, /\.combate-participante \.tm-condicao-icone \{ display:
 
 
 const cssMestre = fs.readFileSync(path.join(__dirname, '../app/css/tema-mestre.css'), 'utf8');
+const temaMestre = cssMestre;
 assert.match(mestre, /className = 'personagens-fichas-lista'/,
   'As Fichas do Mestre devem ser apresentadas em uma lista própria de cards.');
 
@@ -82,3 +83,13 @@ assert.match(mestre, /preencherResumoOperacionalFicha\(corpo,ficha\)/,
   'O resumo operacional autorizado deve ser compartilhado entre as páginas.');
 assert.match(mestre, /fichaDoPersonagem\.pv\?\.atual/,
   'O PV da Personagem deve continuar vindo do resumo somente leitura.');
+
+
+assert.match(layout, /id = 'painel-barra-lateral'/,
+  'O Painel do Mestre deve ter navegação lateral no desktop, conforme o protótipo.');
+assert.match(layout, /#painel-lateral-links \.atalho/,
+  'A navegação lateral deve compartilhar os destinos oficiais do Painel.');
+assert.match(layout, /document\.querySelectorAll\('#painel-barra-inferior \.atalho, #painel-lateral-links \.atalho'\)/,
+  'A página ativa deve ser sincronizada entre navegação lateral e inferior.');
+assert.match(temaMestre, /grid-template-columns:224px minmax\(0,1fr\)/,
+  'No desktop, o Painel deve adotar a composição com sidebar do protótipo.');

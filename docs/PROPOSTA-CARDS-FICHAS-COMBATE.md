@@ -20,3 +20,9 @@
 
 ## Integração
 A implementação usa o mesmo construtor de cartão expansível nas páginas Fichas e Combate. Em Combate, somente o participante do turno atual abre automaticamente quando o encontro está ativo; os demais permanecem recolhidos. O controle de PV de Criatura continua dentro do cartão e o resumo de Personagem permanece somente leitura.
+
+
+## Navegação responsiva
+- Desktop: sidebar persistente à esquerda, marca compacta e destinos em lista vertical, como no protótipo.
+- Smartphone: mantém a navegação inferior persistente e rolável; a sidebar fica oculta.
+- Os dois menus compartilham os mesmos destinos, estado ativo e persistência por Mesa.

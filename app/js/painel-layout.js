@@ -76,14 +76,14 @@ function organizarPainelMestre() {
   const eMestre = estado.tela === 'mesa' && estado.mesaAtual?.papel === 'mestre';
   if (!raiz) return;
   if (!eMestre) {
-    $('painel-barra-inferior')?.remove(); raiz.classList.remove('painel-mestre', 'com-barra-perseguicao');
+    $('painel-barra-inferior')?.remove(); $('painel-barra-lateral')?.remove(); $('tela-mesa')?.classList.remove('painel-mestre-layout'); raiz.classList.remove('painel-mestre', 'com-barra-perseguicao');
     $('barra-perseguicao')?.remove(); // a barra de Perseguição é só do Mestre
     return;
   }
   organizandoPainel = true;
   observadorPainel?.disconnect();
   try {
-    raiz.classList.add('painel-mestre');
+    raiz.classList.add('painel-mestre'); $('tela-mesa')?.classList.add('painel-mestre-layout');
     const soltos = [...raiz.children].filter((el) => !el.classList.contains('painel-pagina'));
     const itens = soltos.map((el) => ({ el, chave: chaveDoCartaoPainel(el) }));
     itens.sort((a, b) => (a.chave?.startsWith('sub:') ? 1 : 0) - (b.chave?.startsWith('sub:') ? 1 : 0));
@@ -159,6 +159,38 @@ function montarBarraInferiorPainel() {
       return b;
     }));
   }
+
+  // Navegação lateral no desktop, como no protótipo; no celular permanece a barra inferior.
+  let lateral = $('painel-barra-lateral');
+  if (!lateral) {
+    lateral = document.createElement('aside');
+    lateral.id = 'painel-barra-lateral';
+    lateral.className = 'painel-lateral';
+    lateral.setAttribute('aria-label', 'Navegação principal do Painel do Mestre');
+    const marca = document.createElement('div'); marca.className = 'painel-lateral-marca';
+    const sigla = document.createElement('strong'); sigla.textContent = 'AB';
+    const marcaTexto = document.createElement('span');
+    const nome = document.createElement('strong'); nome.textContent = 'AMEAÇA BIOLÓGICA';
+    const subtitulo = document.createElement('small'); subtitulo.textContent = 'PAINEL DO MESTRE';
+    marcaTexto.append(nome, subtitulo); marca.append(sigla, marcaTexto);
+    const grupo = document.createElement('div'); grupo.className = 'painel-lateral-grupo';
+    const rotulo = document.createElement('span'); rotulo.textContent = 'NAVEGAÇÃO / MESTRE';
+    const nav = document.createElement('nav'); nav.id = 'painel-lateral-links';
+    grupo.append(rotulo, nav); lateral.append(marca, grupo);
+    $('tela-mesa').insertBefore(lateral, raiz);
+  }
+  const links = $('painel-lateral-links');
+  if (links && (links.children.length !== presentes.length || presentes.some((d,i)=>links.children[i]?.dataset.pagina!==d.chave))) {
+    links.replaceChildren(...presentes.map((d)=>{
+      const bt=document.createElement('button');bt.type='button';bt.className='atalho';
+      bt.dataset.pagina=d.chave;bt.id='atalho-lateral-'+d.chave;
+      const titulo=document.createElement('span');titulo.textContent=d.titulo;
+      const seta=document.createElement('span');seta.className='painel-lateral-seta';seta.textContent='›';
+      bt.append(titulo,seta);bt.setAttribute('aria-label',d.titulo);bt.addEventListener('click',()=>abrirSecaoPainel(d.chave));
+      return bt;
+    }));
+  }
+
   // O estado no próprio nó sobrevive a redesenhos do conteúdo da Mesa (inclusive após salvar Combate/Conteúdo).
   const paginaNoPainel = raiz.dataset.painelMesaId === String(estado.mesaId || '') ? raiz.dataset.painelAtivo : '';
   try { paginaPainelAtiva = presentes.some((d) => d.chave === paginaNoPainel) ? paginaNoPainel : (localStorage.getItem(chavePaginaPainel()) || 'convite'); }
@@ -177,12 +209,12 @@ function exibirPaginaPainel(chave, rolar = true) {
     pagina.setAttribute('aria-hidden', String(!ativa));
   });
   const barra = $('painel-barra-inferior');
-  barra?.querySelectorAll('.atalho').forEach((b) => {
+  document.querySelectorAll('#painel-barra-inferior .atalho, #painel-lateral-links .atalho').forEach((b) => {
     const ativa = b.dataset.pagina === chave;
     b.classList.toggle('ativo', ativa);
     if (ativa) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
-    if (ativa) {
+    if (ativa && b.closest('#painel-barra-inferior')) {
       const alvo = b.offsetLeft - (barra.clientWidth - b.offsetWidth) / 2;
       barra.scrollTo({ left: Math.max(0, alvo), behavior: 'smooth' });
     }
