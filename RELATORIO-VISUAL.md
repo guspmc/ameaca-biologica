@@ -297,7 +297,8 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Alteração estática; conferência visual em navegador e dispositivos permanece reservada à bateria final.
 
 
-## Integração do seletor com o layout do Painel do Mestre — rodada 29- Comparado o código de temas com a implementação atual de `painel-mestre.js` e `painel-layout.js` na `main`.
+## Integração do seletor com o layout do Painel do Mestre — rodada 29
+- Comparado o código de temas com a implementação atual de `painel-mestre.js` e `painel-layout.js` na `main`.
 - Identificado que `#barra-personagens-mestre` é inserida como irmã de `#conteudo-mesa`, antes do contêiner, e não como descendente dele.
 - Corrigido o destino do seletor: quando a barra de personagens do Mestre existir, o seletor é inserido nela. Assim, permanece fora da raiz cujos filhos são reorganizados por `organizarPainelMestre()`.
 - A correção evita que o seletor seja interpretado como cartão desconhecido pelo organizador e evita ciclos de reorganização causados por um filho persistente fora da lista de seções.
@@ -565,9 +566,9 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 
 ### Estado do trabalho
 - Branch de trabalho: `visual/temas`.
-- Commit de referência desta entrega documental: `cdb2025981fe9f8526b837003238b890cf04ce98` (`docs: registrar auditoria integrada da ficha`).
-- Base `main) consultada em 2026-12-10: `ab5d8ef045821d94520697362ee65e51d3afc517`.
-- A comparação no momento desta revisão indica 111 commits à frente e 1 atrás, com histórico divergente. Não interpretar a diferença como autorização para sincronizar.
+- Commit de referência desta entrega documental: `247c6203e0a964b09f63ba98a7ee4a043b7c0eb6` (`docs: preparar guia de integração da ficha`).
+- Base `main` consultada em 2026-12-09: `ab5d8ef045821d94520697362ee65e51d3afc517`.
+- A comparação atual indica 112 commits à frente e 1 atrás, com histórico divergente. Não interpretar a diferença como autorização para sincronizar.
 - Por decisão do responsável pelo projeto, `main` está pausada até a conclusão da Ficha do Jogador. Manter o trabalho isolado nesta branch.
 - Não executar merge, rebase, cherry-pick, sincronização, PR ou atualização de `main` sem autorização expressa.
 
@@ -602,3 +603,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 4. Integrar somente após autorização explícita, resolvendo conflitos sem descartar mudanças funcionais.
 5. Receber o protótipo próprio do Painel do Mestre e iniciar essa fase separadamente.
 
+
+
+## Atualização de preflight — 2026-12-09
+- Conferência ao retomar o trabalho: `visual/temas` em `247c6203e0a964b09f63ba98a7ee4a043b7c0eb6`; `main` permanece em `ab5d8ef045821d94520697362ee65e51d3afc517`.
+- Comparação confirmada: branch divergente, 112 commits à frente e 1 atrás. Nenhuma sincronização, merge, rebase ou cherry-pick executado.
+- Confirmada a versão do Service Worker `ab-lab-v64` e a inclusão dos recursos `tema-dossie.css`, `tema-identidades.css`, `temas.js`, `rpd.svg` e `umbrella.svg` na lista de cache.
+- Confirmada em `app/index.html` a inclusão das duas folhas de estilo e do script `temas.js`.
+- Esta conferência é estática. Não substitui renderização no navegador, testes de interação, dispositivos reais ou validação PWA/offline.
