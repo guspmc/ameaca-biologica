@@ -32,3 +32,24 @@ A implementação usa o mesmo construtor de cartão expansível nas páginas Fic
 - Abas horizontais do Painel de conteúdo receberam o tratamento de navegação contextual do protótipo; seus painéis internos e a área de Combate receberam superfícies editoriais consistentes.
 
 - Cabeçalho do Mestre com comportamento persistente no desktop e cartões com acento lateral editorial, mantendo a identidade visual ainda configurável por tema.
+
+
+## Mapeamento de fidelidade ao protótipo congelado
+
+| Elemento do protótipo | Aplicação real |
+|---|---|
+| Navegação lateral por áreas | Sidebar desktop em grupos Mesa, Encontros, Arquivos e Administração. |
+| Navegação flutuante inferior | Barra inferior persistente no smartphone, com os mesmos destinos e estado ativo da sidebar. |
+| Cabeçalho do Terminal | Cabeçalho da Mesa com ações reais, persistente no desktop. |
+| Páginas independentes | As 11 seções definidas para o Painel continuam sendo páginas próprias. |
+| Cartões com resumo e expansão | Cards compartilhados de Personagens e Criaturas, com conteúdo operacional real. |
+| Destaque do turno atual | Card do participante ativo abre e recebe destaque visual durante o combate. |
+| Abas horizontais | Abas reais do Painel de Conteúdo recebem tratamento visual contextual. |
+| Superfícies editoriais | Bordas, acento lateral, raios, sombras discretas e hierarquia de títulos aplicados aos cartões e painéis. |
+
+## Limites intencionais
+- O protótipo contém dados demonstrativos e ações simuladas. Não copiar esses dados nem substituir fluxos reais por simulações.
+- Não reorganizar as 11 seções nem mover funcionalidades entre elas sem decisão explícita do dono do projeto.
+- Não introduzir dados de Missões, Encontros ou Arquivos que a aplicação real ainda não possua.
+- A identidade visual definitiva permanece pendente; cores e temas devem continuar configuráveis.
+- A validação visual em navegador, desktop, smartphone, instalação PWA e modo offline será feita em testes humanos somente quando a implementação atingir 100%.
