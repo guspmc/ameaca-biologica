@@ -60,7 +60,7 @@ const criaturaUi = fs.readFileSync(path.join(__dirname, '../app/js/criatura-ui.j
 const temaMestre = fs.readFileSync(path.join(__dirname, '../app/css/tema-mestre.css'), 'utf8');
 assert.match(criaturaUi, /class: 'criatura-ficha combate-ficha-detalhes'/,
   'A mini-ficha da Criatura deve usar o cartão compartilhado de Combate.');
-assert.match(mestre, /class:'combate-card-compartilhado/,
+assert.match(mestre, /classe:'combate-card-compartilhado/,
   'Personagens e Criaturas devem usar o mesmo cartão expansível no Combate.');
 assert.match(temaMestre, /\.combate-participante \.combate-ficha-detalhes[\s\S]*?background:var\(--painel-2\)/,
   'Personagens e Criaturas devem receber a mesma superfície visual no Combate.');
