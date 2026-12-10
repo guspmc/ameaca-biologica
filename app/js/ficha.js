@@ -604,11 +604,11 @@ function secaoAtributos(d) {
   return h('div', { id: 'secao-atributos', class: 'secao' },
     recolher('atributos', `Atributos (${somaAtual}/${totalPermitido})`, travarAtiva(h('div', {},
       h('p', { class: 'dica' }, `Máximo ${maxPorAtributo} por Atributo neste Nível`),
-      ...LIVRO.ATRIBUTOS.map(atributoEl))), abertoAtr),
+      h('div', { class: 'atributos-grade' }, ...LIVRO.ATRIBUTOS.map(atributoEl)))), abertoAtr),
 
     recolher('pericias', `Perícias (${pontosGastos}/${pontosTotal} pontos)`, travarAtiva(h('div', {},
       (emEdicaoLivre() || emEvolucao()) && classeAtual ? h('p', { class: 'dica' }, 'Perícias riscadas ficam fora da lista da sua Classe e não podem receber pontos.') : null,
-      ...PERICIAS_ALFA.map(periciaEl))), abertoPer),
+      h('div', { class: 'pericias-grade' }, ...PERICIAS_ALFA.map(periciaEl)))), abertoPer),
 
     // Rolador logo abaixo das Perícias (só no Modo Automático)
     modoAuto() && calc ? recolher('rolador', 'Rolador de Perícias', painelRolagem(calc.pericias), false) : null,

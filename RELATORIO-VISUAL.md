@@ -669,3 +669,10 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Os blocos continuam sendo elementos recolhíveis; a preferência manual permanece guardada em `detalhesAbertos` durante a sessão/redesenhos. Em evolução de Nível, continuam respeitando quais benefícios daquele Nível estão disponíveis.
 - Não foram removidos controles nem alterados IDs, dados, regras, cálculos, permissões ou callbacks. A mudança limita-se ao estado inicial de apresentação dos blocos.
 - Cache atualizado para `ab-lab-v69`. Validação estática de sintaxe e conferência das expressões de abertura; densidade/rolagem real fica para a inspeção final em navegador.
+
+
+## Grade de Atributos e Perícias — rodada 63
+- A seção Atributos passa a organizar os quatro atributos em cartões numa grade de duas colunas, com valor e controles de incremento/decremento preservados.
+- As Perícias passam a usar cartões compactos em duas colunas, mantendo nome, modificador, três opções de grau e estados desabilitados/treinamento gratuito. Em telas muito estreitas, a grade retorna a uma coluna para não comprimir os controles.
+- Foram adicionados apenas wrappers de apresentação (`atributos-grade` e `pericias-grade`). Nenhum ID, `name` de radio, callback, cálculo, dado ou regra foi modificado.
+- Cache atualizado para `ab-lab-v70`. Sintaxe JS e estrutura CSS verificadas estaticamente; legibilidade e toque real continuam na validação final.

@@ -1145,3 +1145,68 @@ progress::-moz-progress-bar { background: var(--acento); }
   .editor-ficha .ficha-identidade-edicao { font-size: .56rem; }
   .editor-ficha .ficha-identidade-selo { min-width: 54px; min-height: 43px; font-size: .52rem; }
 }
+
+
+/* Atributos em cartões e Perícias em grade, mantendo controles originais. */
+.editor-ficha #secao-atributos .atributos-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.editor-ficha #secao-atributos .atributos-grade .atributo-linha {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  min-height: 100%;
+  padding: 10px;
+  border-radius: 3px;
+  background: var(--painel-2);
+  box-shadow: inset 0 -3px 0 var(--acento-fundo);
+}
+.editor-ficha #secao-atributos .atributos-grade .atributo-linha .stepper {
+  justify-content: space-between;
+}
+.editor-ficha #secao-atributos .atributos-grade .atributo-linha .atributo-dica {
+  font-size: .62rem;
+}
+.editor-ficha #secao-atributos .pericias-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 8px;
+}
+.editor-ficha #secao-atributos .pericias-grade .pericia-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--borda);
+  border-radius: 3px;
+  background: var(--painel);
+}
+.editor-ficha #secao-atributos .pericias-grade .per-nome {
+  font-size: .75rem;
+  overflow-wrap: anywhere;
+}
+.editor-ficha #secao-atributos .pericias-grade .per-val {
+  min-width: 1.8rem;
+  font-size: .78rem;
+}
+.editor-ficha #secao-atributos .pericias-grade .grau-opcoes {
+  grid-column: 1 / -1;
+  gap: 3px;
+}
+.editor-ficha #secao-atributos .pericias-grade .grau-label {
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 2px;
+  font-size: .62rem;
+}
+@media (min-width: 700px) {
+  .editor-ficha #secao-atributos .pericias-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 390px) {
+  .editor-ficha #secao-atributos .pericias-grade { grid-template-columns: minmax(0, 1fr); }
+}
