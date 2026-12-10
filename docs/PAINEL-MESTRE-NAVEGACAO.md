@@ -87,7 +87,3 @@ A ordem e os nomes curtos existentes em `SECOES_PAINEL` devem ser preservados. N
 
 ## Regra de preservação visual
 A navegação existente não deve ser redesenhada. O Painel mantém o cabeçalho superior e a barra inferior persistentes; não deve existir barra lateral. Alterações de fidelidade ao protótipo devem se limitar à organização do conteúdo dentro da página.
-
-
-## Regra de preservação visual
-A navegação existente não deve ser redesenhada. O Painel mantém o cabeçalho superior e a barra inferior persistentes; não deve existir barra lateral. Alterações de fidelidade ao protótipo devem se limitar à organização do conteúdo dentro da página.

@@ -21,11 +21,6 @@ assert.doesNotMatch(layout, /querySelector\('summary \.secao-selo'\)/,
 assert.match(mestre, /renderizarMesaBase\(\);if\(estado\.tela==='mesa'&&estado\.mesaAtual\?\.papel==='mestre'\)\{if\(typeof organizarPainelMestre==='function'\)organizarPainelMestre\(\);/,
   'O Painel deve organizar as páginas explicitamente após renderizar uma Mesa do Mestre.');
 
-assert.match(temaMestre, /\.combate-lista\{grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,390px\),1fr\)\)/,
-  'Os cards de Combate devem aproveitar a largura em colunas responsivas.');
-assert.match(temaMestre, /\.personagens-fichas-lista\{grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,340px\),1fr\)\)/,
-  'Os cards de Fichas devem aproveitar a largura em colunas responsivas.');
-
 console.log('Inicialização e navegação do Painel do Mestre: OK');
 
 
@@ -63,6 +58,12 @@ assert.match(conteudo, /desenharConteudoMestre\(\);\s*globalThis\.restaurarPagin
 // pictogramas decorativos não substituem os rótulos textuais dos dados.
 const criaturaUi = fs.readFileSync(path.join(__dirname, '../app/js/criatura-ui.js'), 'utf8');
 const temaMestre = fs.readFileSync(path.join(__dirname, '../app/css/tema-mestre.css'), 'utf8');
+
+assert.match(temaMestre, /\.combate-lista\{grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,390px\),1fr\)\)/,
+  'Os cards de Combate devem aproveitar a largura em colunas responsivas.');
+assert.match(temaMestre, /\.personagens-fichas-lista\{grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,340px\),1fr\)\)/,
+  'Os cards de Fichas devem aproveitar a largura em colunas responsivas.');
+
 assert.match(criaturaUi, /class: 'criatura-ficha combate-ficha-detalhes'/,
   'A mini-ficha da Criatura deve usar o cartão compartilhado de Combate.');
 assert.match(mestre, /classe:'combate-card-compartilhado/,
