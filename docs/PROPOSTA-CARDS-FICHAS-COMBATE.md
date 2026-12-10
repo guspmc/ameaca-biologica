@@ -26,3 +26,5 @@ A implementação usa o mesmo construtor de cartão expansível nas páginas Fic
 - Desktop: sidebar persistente à esquerda, marca compacta e destinos em lista vertical, como no protótipo.
 - Smartphone: mantém a navegação inferior persistente e rolável; a sidebar fica oculta.
 - Os dois menus compartilham os mesmos destinos, estado ativo e persistência por Mesa.
+
+- Sidebar desktop organizada nos grupos Mesa, Encontros, Arquivos e Administração, preservando a ordem dos 11 destinos definidos para o Painel.

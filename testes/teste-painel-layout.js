@@ -91,3 +91,8 @@ assert.match(layout, /document\.querySelectorAll\('#painel-barra-inferior \.atal
   'A página ativa deve ser sincronizada entre navegação lateral e inferior.');
 assert.match(temaMestre, /grid-template-columns:224px minmax\(0,1fr\)/,
   'No desktop, o Painel deve adotar a composição com sidebar do protótipo.');
+
+assert.match(layout, /titulo:'ENCONTROS'/,
+  'A navegação lateral deve agrupar os destinos de Encontros como no protótipo.');
+assert.match(layout, /titulo:'ARQUIVOS'/,
+  'A navegação lateral deve separar a área de Arquivos como no protótipo.');
