@@ -566,7 +566,7 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 
 ### Estado do trabalho
 - Branch de trabalho: `visual/temas`.
-- Commit de referência desta entrega documental: `ff906803cdaecfd848afca0a223054960621dc8e` (`style: consolidar cabecalho e tema editorial da ficha`).
+- Commit de referência desta entrega documental: `38775b53ac1451b827dd4ef0886f816661cac40f` (`docs: consolidar estado atual da ficha`).
 - Base `main` consultada em 2026-12-09: `ab5d8ef045821d94520697362ee65e51d3afc517`.
 - A comparação atual indica 118 commits à frente e 1 atrás, com histórico divergente. Não interpretar a diferença como autorização para sincronizar.
 - Por decisão do responsável pelo projeto, `main` está pausada até a conclusão da Ficha do Jogador. Manter o trabalho isolado nesta branch.
@@ -655,8 +655,8 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 
 
 ## Auditoria de retomada e estado consolidado — rodada 61
-- Branch `visual/temas`: `ff906803cdaecfd848afca0a223054960621dc8e`. `main`: `ab5d8ef045821d94520697362ee65e51d3afc517`.
-- Comparação: `visual/temas` está 118 commits à frente e 1 atrás. A única alteração de `main` desde a base comum é documental (`RELATORIO-VISUAL.md`); não há alteração funcional nova da `main` que precise ser incorporada nesta fase.
+- Branch `visual/temas`: `38775b53ac1451b827dd4ef0886f816661cac40f`. `main`: `ab5d8ef045821d94520697362ee65e51d3afc517`.
+- Comparação: `visual/temas` está 119 commits à frente e 1 atrás. A única alteração de `main` desde a base comum é documental (`RELATORIO-VISUAL.md`); não há alteração funcional nova da `main` que precise ser incorporada nesta fase.
 - Não houve merge, rebase, cherry-pick, sincronização, PR ou atualização de `main`. A branch permanece isolada.
 - Arquivos de execução alterados pela branch: `app/css/tema-dossie.css`, `app/css/tema-identidades.css`, `app/index.html`, `app/js/temas.js`, `app/js/ficha.js`, `app/sw.js` e os dois SVGs locais. Nenhum módulo de regras, servidor, persistência, combate ou Painel do Mestre foi alterado.
 - Versão atual do cache: `ab-lab-v68`. Os recursos visuais CSS/JS/SVG permanecem listados no pré-cache do Service Worker.
