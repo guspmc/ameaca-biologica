@@ -21,6 +21,11 @@ assert.doesNotMatch(layout, /querySelector\('summary \.secao-selo'\)/,
 assert.match(mestre, /renderizarMesaBase\(\);if\(estado\.tela==='mesa'&&estado\.mesaAtual\?\.papel==='mestre'\)\{if\(typeof organizarPainelMestre==='function'\)organizarPainelMestre\(\);/,
   'O Painel deve organizar as páginas explicitamente após renderizar uma Mesa do Mestre.');
 
+assert.match(temaMestre, /\.combate-lista\{grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,390px\),1fr\)\)/,
+  'Os cards de Combate devem aproveitar a largura em colunas responsivas.');
+assert.match(temaMestre, /\.personagens-fichas-lista\{grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,340px\),1fr\)\)/,
+  'Os cards de Fichas devem aproveitar a largura em colunas responsivas.');
+
 console.log('Inicialização e navegação do Painel do Mestre: OK');
 
 

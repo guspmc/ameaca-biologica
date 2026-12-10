@@ -110,7 +110,7 @@
 :root[data-area="mestre"] .ficha-mestre-indicador strong{color:var(--texto);font-size:.82rem;font-variant-numeric:tabular-nums}
 :root[data-area="mestre"] .ficha-mestre-condicoes{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;padding-top:9px;border-top:1px solid var(--borda);font-size:.75rem}
 :root[data-area="mestre"] .ficha-mestre-condicoes strong{color:var(--suave)}
-@media(min-width:760px){:root[data-area="mestre"] .personagens-fichas-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:760px){:root[data-area="mestre"] .personagens-fichas-lista{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}}
 @media(max-width:430px){:root[data-area="mestre"] .ficha-mestre-cabecalho{flex-wrap:wrap}:root[data-area="mestre"] .ficha-mestre-recursos{order:3;flex:1 1 100%}:root[data-area="mestre"] .ficha-mestre-seta{margin-left:auto}:root[data-area="mestre"] .ficha-mestre-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
@@ -161,3 +161,18 @@
 :root[data-area="mestre"] .combate-participante .cr-resumo .cr-chip:nth-child(4) small{font-size:.7rem}
 :root[data-area="mestre"] .combate-participante .cr-resumo .cr-chip:nth-child(4) small::before{content:none!important;display:none!important}
 :root[data-area="mestre"] .combate-participante .cr-chip[data-periculosidade]::before{content:none!important;display:none!important}
+
+
+/* Aproveitamento do miolo: fichas e participantes em colunas responsivas, sem tocar na navegação. */
+@media(min-width:760px){
+  :root[data-area="mestre"] .combate-lista{grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));align-items:start}
+  :root[data-area="mestre"] .combate-participante{min-width:0}
+  :root[data-area="mestre"] .combate-card-compartilhado .ficha-mestre-corpo{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  :root[data-area="mestre"] .combate-card-compartilhado .combate-ficha-personagem,
+  :root[data-area="mestre"] .combate-card-compartilhado .criatura-ficha,
+  :root[data-area="mestre"] .combate-card-compartilhado .combate-condicoes{grid-column:1/-1}
+}
+@media(max-width:759px){
+  :root[data-area="mestre"] .combate-lista{grid-template-columns:minmax(0,1fr)}
+  :root[data-area="mestre"] .combate-card-compartilhado .ficha-mestre-corpo{grid-template-columns:minmax(0,1fr)}
+}
