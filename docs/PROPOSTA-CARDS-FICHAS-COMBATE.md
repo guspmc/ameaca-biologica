@@ -1,6 +1,6 @@
 # Cards expansíveis — implementação aprovada
 
-**Status: em implementação na branch `jill/painel-mestre-layout`.** A referência visual é o arquivo congelado `Ameaca_Biologica_Painel_Mestre_Prototipo_v02_CONGELADO.html`.
+**Status: implementação visual concluída; aguardando testes humanos na branch `jill/painel-mestre-layout`.** A referência visual é o arquivo congelado `Ameaca_Biologica_Painel_Mestre_Prototipo_v02_CONGELADO.html`.
 
 ## Regras visuais e funcionais
 - Fichas de Personagem: cards expansíveis na seção Fichas, com identificação, Jogador, PV, SA, BI, Defesa, Iniciativa, Percepção, Fortitude, Reflexos, Vontade e Condições.
@@ -53,3 +53,17 @@ A implementação usa o mesmo construtor de cartão expansível nas páginas Fic
 - Não introduzir dados de Missões, Encontros ou Arquivos que a aplicação real ainda não possua.
 - A identidade visual definitiva permanece pendente; cores e temas devem continuar configuráveis.
 - A validação visual em navegador, desktop, smartphone, instalação PWA e modo offline será feita em testes humanos somente quando a implementação atingir 100%.
+
+
+## Critério de conclusão desta etapa
+- [x] Navegação desktop lateral e navegação inferior responsiva.
+- [x] Cards expansíveis compartilhados entre Fichas e Combate.
+- [x] Destaque e expansão automática do turno atual.
+- [x] Resumo operacional de Personagens sem acesso à Ficha completa.
+- [x] PV de Criatura editável e PV de Personagem somente leitura.
+- [x] Abas e painéis contextuais com estilo alinhado ao protótipo.
+- [x] Documentação atualizada para integração com Claude.
+- [x] Testes automatizados do projeto aprovados no CI.
+- [ ] Testes humanos em navegador, desktop, smartphone, instalação PWA e modo offline.
+
+A etapa de implementação visual está em 100% para o escopo definido acima. Isso não significa que a validação humana ou a integração com a branch principal estejam concluídas.
