@@ -297,8 +297,7 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Alteração estática; conferência visual em navegador e dispositivos permanece reservada à bateria final.
 
 
-## Integração do seletor com o layout do Painel do Mestre — rodada 29
-- Comparado o código de temas com a implementação atual de `painel-mestre.js` e `painel-layout.js` na `main`.
+## Integração do seletor com o layout do Painel do Mestre — rodada 29- Comparado o código de temas com a implementação atual de `painel-mestre.js` e `painel-layout.js` na `main`.
 - Identificado que `#barra-personagens-mestre` é inserida como irmã de `#conteudo-mesa`, antes do contêiner, e não como descendente dele.
 - Corrigido o destino do seletor: quando a barra de personagens do Mestre existir, o seletor é inserido nela. Assim, permanece fora da raiz cujos filhos são reorganizados por `organizarPainelMestre()`.
 - A correção evita que o seletor seja interpretado como cartão desconhecido pelo organizador e evita ciclos de reorganização causados por um filho persistente fora da lista de seções.
@@ -561,3 +560,45 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Não foram identificadas novas correções CSS seguras que justificassem alterar o layout sem inspeção visual em navegador. Portanto, esta rodada registra auditoria e não introduz mudanças especulativas.
 - Escopo preservado: Ficha do Jogador apenas. Nenhum código de regra, cálculo, persistência, permissão, fluxo de Mesa ou Painel do Mestre foi alterado.
 - Pendências para a etapa final: inspeção visual real em navegador desktop e smartphone; teste de larguras estreitas e largas; interação dos controles e validação PWA/offline. Essas verificações não foram executadas nesta rodada.
+
+## Guia de integração para Claude — estado da Ficha do Jogador
+
+### Estado do trabalho
+- Branch de trabalho: `visual/temas`.
+- Commit de referência desta entrega documental: `cdb2025981fe9f8526b837003238b890cf04ce98` (`docs: registrar auditoria integrada da ficha`).
+- Base `main) consultada em 2026-12-10: `ab5d8ef045821d94520697362ee65e51d3afc517`.
+- A comparação no momento desta revisão indica 111 commits à frente e 1 atrás, com histórico divergente. Não interpretar a diferença como autorização para sincronizar.
+- Por decisão do responsável pelo projeto, `main` está pausada até a conclusão da Ficha do Jogador. Manter o trabalho isolado nesta branch.
+- Não executar merge, rebase, cherry-pick, sincronização, PR ou atualização de `main` sem autorização expressa.
+
+### Escopo entregue nesta branch
+- `app/css/tema-dossie.css`: tokens semânticos, estilo-base, componentes, estados, responsividade e refinamentos visuais da Ficha.
+- `app/css/tema-identidades.css`: paletas temáticas e sobreposição Preto AMOLED.
+- `app/js/temas.js`: seleção e persistência local de temas por contexto, exclusivamente apresentação.
+- `app/icons/rpd.svg` e `app/icons/umbrella.svg`: emblemas locais.
+- `app/index.html`: inclusão dos recursos visuais.
+- `app/sw.js`: cache dos recursos visuais; versão atual `ab-lab-v64`.
+- `RELATORIO-VISUAL.md`: decisões, auditorias estáticas, limites e pendências.
+
+### Limites obrigatórios durante a integração
+- A entrega desta branch não deve substituir arquivos inteiros da `main` às cegas. Resolver conflitos por trecho, preservando alterações funcionais que eventualmente existam na base de integração.
+- Revisar com atenção especial `app/index.html` (ordem de carregamento), `app/sw.js` (lista e versão de cache) e os seletores CSS que dependem de classes/estrutura do DOM.
+- Não copiar nem reescrever módulos de regras, ficha, combate, persistência, permissões ou servidor para integrar o visual.
+- A reformulação estrutural desta fase é somente da Ficha do Jogador. Não alterar o Painel do Mestre nesta etapa. O responsável enviará o protótipo visual próprio do Painel depois que a Ficha estiver concluída.
+- A existência de temas do Mestre nesta branch decorre de decisões visuais anteriores; não é autorização para ampliar agora a reformulação estrutural do Painel.
+- Preservar todos os IDs, nomes, atributos `data-*`, classes funcionais, eventos, campos e contratos DOM consumidos pelos módulos atuais. Qualquer alteração de marcação deve ser estritamente visual e validada contra os módulos que a consomem.
+
+### Validação e critérios de conclusão
+- As rodadas 54–56 são auditorias estáticas de CSS e DOM gerado; não equivalem a inspeção visual renderizada.
+- Não afirmar que a Ficha está visualmente aprovada, que a PWA está validada ou que o modo offline funciona com base apenas nestas auditorias.
+- Permanecem pendentes: inspeção real em navegador desktop e smartphone; larguras estreitas e largas; navegação inferior e barras persistentes; seletor e persistência de temas; controles de combate (modos, recarga, munição, manobras, condições); Reanimação Manual/Automática; teclado/foco; instalação e atualização PWA; abertura e uso sem rede; retorno da conexão.
+- A bateria final deve ser executada sobre a versão integrada, porque a integração pode alterar ordem de CSS/JS, DOM e cache.
+- Não há CI aprovado para `visual/temas` registrado neste relatório. O sucesso de workflow anteriormente observado em `main` não deve ser atribuído a esta branch.
+
+### Próximo passo recomendado
+1. Concluir a inspeção visual e funcional da Ficha do Jogador.
+2. Corrigir somente problemas reproduzidos e documentar cada alteração.
+3. Entregar o relatório e a branch ao responsável para revisão.
+4. Integrar somente após autorização explícita, resolvendo conflitos sem descartar mudanças funcionais.
+5. Receber o protótipo próprio do Painel do Mestre e iniciar essa fase separadamente.
+
