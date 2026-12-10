@@ -233,7 +233,7 @@ globalThis.restaurarPaginaPainelMestre = function (mesaId = estado.mesaId) {
   const raiz = $('conteudo-mesa');
   if (!raiz || estado.tela !== 'mesa' || estado.mesaAtual?.papel !== 'mestre' || String(estado.mesaId || '') !== String(mesaId || '')) return;
   const pagina = raiz.dataset.painelMesaId === String(mesaId || '') ? raiz.dataset.painelAtivo : '';
-  const salva = (() => { try { return localStorage.getItem(CHAVE_PAGINA_PAINEL + String(mesaId || '')); } catch { return ''; } })();
+  const salva = (() => { try { return localStorage.getItem(chavePaginaPainel()); } catch { return ''; } })();
   const chave = SECOES_PAINEL.some((d) => d.chave === pagina) ? pagina : (SECOES_PAINEL.some((d) => d.chave === salva) ? salva : 'convite');
   organizarPainelMestre();
   exibirPaginaPainel(chave, false);
