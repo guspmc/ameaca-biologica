@@ -1067,3 +1067,81 @@ progress::-moz-progress-bar { background: var(--acento); }
 @media (max-width: 360px) {
   .barra-inferior .atalho-texto { font-size: .56rem; }
 }
+
+
+/* Ficha do Jogador · cabeçalho editorial inspirado no protótipo congelado.
+   Conteúdo derivado dos dados já exibidos; não cria estado nem altera campos. */
+.editor-ficha .ficha-identidade {
+  margin: 8px 0 14px;
+  padding: 10px 0 15px;
+  border-bottom: 1px solid var(--borda);
+  min-width: 0;
+}
+.editor-ficha .ficha-identidade-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 0 9px;
+  border-bottom: 1px solid var(--borda);
+}
+.editor-ficha .ficha-identidade-marca {
+  color: var(--texto);
+  font: 800 .72rem/1 ui-serif, Georgia, serif;
+  letter-spacing: .06em;
+}
+.editor-ficha .ficha-identidade-edicao {
+  color: var(--suave);
+  font: 700 .62rem/1.3 var(--mono);
+  letter-spacing: .04em;
+  text-align: right;
+}
+.editor-ficha .ficha-identidade-corpo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 13px;
+}
+.editor-ficha .ficha-identidade-capitulo {
+  margin: 0 0 5px;
+  color: var(--acento);
+  font: 800 .6rem/1.3 var(--mono);
+  letter-spacing: .12em;
+}
+.editor-ficha .ficha-identidade-nome {
+  margin: 0;
+  color: var(--texto);
+  font: 800 clamp(1.55rem, 4vw, 2.05rem)/1 ui-serif, Georgia, serif;
+  letter-spacing: -.035em;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.editor-ficha .ficha-identidade-meta {
+  margin: 7px 0 0;
+  color: var(--suave);
+  font: 700 .62rem/1.5 var(--mono);
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.editor-ficha .ficha-identidade-selo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 62px;
+  min-height: 48px;
+  padding: 5px;
+  border: 2px solid var(--acento);
+  color: var(--acento);
+  font: 800 .58rem/1.05 var(--mono);
+  letter-spacing: .07em;
+  text-align: center;
+  white-space: pre-line;
+  transform: rotate(-5deg);
+  opacity: .88;
+}
+@media (max-width: 360px) {
+  .editor-ficha .ficha-identidade-edicao { font-size: .56rem; }
+  .editor-ficha .ficha-identidade-selo { min-width: 54px; min-height: 43px; font-size: .52rem; }
+}

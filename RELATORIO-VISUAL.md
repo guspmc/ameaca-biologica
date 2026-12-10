@@ -645,3 +645,10 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Estilo responsivo ajustado para manter alvos de toque e rótulos legíveis em larguras estreitas. Nenhuma navegação ou lógica de rolagem foi alterada.
 - Alterados `app/js/ficha.js`, `app/css/tema-dossie.css`, `app/sw.js` (cache `ab-lab-v67`) e este relatório. Escopo exclusivo da Ficha do Jogador.
 - Verificação estática: sintaxe JS, balanceamento de chaves CSS, preservação dos IDs e presença dos rótulos. Renderização e toque serão validados na bateria final.
+
+
+## Contraste da paleta Arquivo do Jogador — rodada 60
+- Calculadas as razões de contraste WCAG dos tokens de texto da paleta clara contra as superfícies de papel e painel.
+- O tom secundário herdado do protótipo (`#746d61`) ficava em 4,16:1 sobre o fundo de papel, abaixo do alvo AA de 4,5:1 para texto normal. Ajustado para `#6d665c`, que resulta em 4,60:1 no papel e 5,08:1 no painel.
+- Texto principal, vermelho de destaque e texto dos botões primários permanecem com contraste superior a 6:1 nas combinações verificadas. As paletas escuras não foram alteradas.
+- Alterados `app/css/tema-identidades.css`, `app/sw.js` (cache `ab-lab-v68`) e este relatório. É uma correção restrita à acessibilidade cromática da paleta Arquivo do Jogador.

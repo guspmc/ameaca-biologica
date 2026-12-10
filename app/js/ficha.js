@@ -939,6 +939,8 @@ function renderizarEditor() {
   }
 
   const estadoLabel = { rascunho: 'Rascunho', pendente: 'Aguardando aprovação', ativa: 'Ficha Ativa', offline: 'Ficha Offline' };
+  const origemIdentidade = REGRAS.origemPorId(d.origem);
+  const classeIdentidade = REGRAS.classePorId(d.classe);
   const bloqueado = fichaAtual.estado === 'pendente';
 
   const interruptorModo = h('div', { class: 'modo-ficha', role: 'group', 'aria-label': 'Modo da Ficha' },
@@ -961,6 +963,18 @@ function renderizarEditor() {
         h('span', { class: 'etiqueta' }, estadoLabel[fichaAtual.estado] || fichaAtual.estado),
         interruptorModo),
 
+      h('div', { class: 'ficha-identidade' },
+        h('div', { class: 'ficha-identidade-linha' },
+          h('span', { class: 'ficha-identidade-marca' }, 'AMEAÇA BIOLÓGICA'),
+          h('span', { class: 'ficha-identidade-edicao' }, 'ARQUIVO DO JOGADOR · V1.0')),
+        h('div', { class: 'ficha-identidade-corpo' },
+          h('div', {},
+            h('p', { class: 'ficha-identidade-capitulo' }, 'REGISTRO DE PERSONAGEM'),
+            h('h1', { class: 'ficha-identidade-nome' }, d.nome || 'Personagem sem nome'),
+            h('p', { class: 'ficha-identidade-meta' },
+              [classeIdentidade && classeIdentidade.nome, 'NÍVEL ' + d.nivel, origemIdentidade && origemIdentidade.nome].filter(Boolean).join(' · '))),
+          h('span', { class: 'ficha-identidade-selo', 'aria-hidden': 'true' }, 'DADOS\nRESTRITOS')),
+      ),
       h('div', { class: 'acoes-ficha' }, ...botoesEstado),
       // Aviso padrão de efeitos do Mestre e de Morte registrada (reanimacao-ui.js).
       avisoEfeitosDaFicha(d),

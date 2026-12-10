@@ -109,7 +109,20 @@
 }
 /* Dossiês usam as cores da folha tema-dossie.css; apenas diferenciam o contexto. */
 :root[data-area="mestre"][data-tema="dossie-mestre"],
-:root[data-area="jogador"][data-tema="dossie-jogador"] { --acento:#e86a5b; }
+:root[data-area="jogador"][data-tema="dossie-jogador"] {
+  color-scheme: light;
+  --fundo:#eee7d7; --painel:#f8f2e5; --painel-2:#e5dac5; --borda:#b7aa92;
+  --texto:#252725; --suave:#6d665c; --acento:#8f2e36; --acento-fundo:#8f2e36; --acento-escuro:#fff7e8;
+  --aviso:#805b18; --erro:#a52b32; --ok:#39784a; --campo:#fff9ec;
+  --barra-verde:#39784a; --barra-amarela:#94711b; --barra-laranja:#b85b24; --barra-vermelha:#a51f2b; --barra-texto:#fff;
+  --perigo:#a52b32; --perigo-fundo:#f1dfe0; --categoria-protecao:#547b9b; --categoria-consumivel:#39784a;
+  --categoria-expansao:#98742f; --categoria-municao:#98742f; --sombra:rgba(44,32,24,.14);
+  --trilho-progresso:#d8cebc; --seletor-hover:rgba(143,46,54,.07);
+}
+:root[data-area="jogador"][data-tema="dossie-jogador"] body {
+  background-color:var(--fundo);
+  background-image:repeating-linear-gradient(0deg,rgba(80,65,45,.025) 0 1px,transparent 0 30px);
+}
 :root[data-area] input, :root[data-area] select, :root[data-area] textarea { background-color:var(--campo); }
 :root[data-area] .botao.primario { background:var(--acento-fundo); border-color:var(--acento-fundo); color:var(--acento-escuro); }
 :root[data-area] .botao.primario:hover { filter:brightness(1.12); }
