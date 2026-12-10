@@ -619,3 +619,13 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - O `package.json` define `npm test` com 17 suítes automatizadas. O workflow `.github/workflows/testes.yml` só dispara em `push` para `main` ou `jill/painel-do-mestre`, e em PR direcionado a `main`; portanto, não houve execução automática para `visual/temas`.
 - A execução local da suíte completa não foi possível neste ambiente: o clone do repositório falhou por indisponibilidade de resolução de `github.com`. Não registrar os testes de regressão como aprovados.
 - Resultado desta rodada: verificações estáticas limitadas aprovadas; testes automatizados, inspeção visual em navegador, testes de interação e PWA/offline continuam pendentes.
+
+
+## Cabeçalho editorial da Ficha — rodada 57
+- Consultado novamente o protótipo congelado `Ameaca_Biologica_Ficha_Mobile_Prototipo_v02_CONGELADO.html` na Biblioteca e cruzado com a estrutura real do editor na branch.
+- Adicionado ao topo da Ficha um cabeçalho editorial responsivo com marca, identificação da personagem, classe, nível, origem e selo visual de acesso restrito. Os textos são derivados dos dados já presentes na Ficha; não foi criado estado paralelo.
+- Alteração de marcação restrita a um bloco de apresentação em `app/js/ficha.js`. Nenhum ID, nome de campo, atributo de dados, listener, ação, cálculo, regra, permissão, persistência ou fluxo existente foi alterado.
+- Estilo responsivo adicionado ao final de `app/css/tema-dossie.css`, usando tokens das paletas atuais e fontes locais do sistema. Sem imagens externas, fontes remotas ou dependências novas.
+- Cache do Service Worker atualizado de `ab-lab-v64` para `ab-lab-v65`.
+- Escopo mantido exclusivamente na Ficha do Jogador; Painel do Mestre não foi alterado.
+- Verificações previstas nesta rodada: sintaxe JavaScript, balanceamento de chaves CSS, conferência dos seletores/classes e revisão do diff. Renderização, navegação, interação e PWA/offline continuam reservadas à bateria final com o responsável pelo projeto.
