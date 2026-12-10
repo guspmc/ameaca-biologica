@@ -68,3 +68,11 @@ A ordem e os nomes curtos existentes em `SECOES_PAINEL` devem ser preservados. N
 - Temas alternativos: RE0, RE1, RE2/3 Remake, RE4 Remake, RE5, RE6, RE7, Village (RE8), Requiem (RE9) e Preto AMOLED universal.
 - O seletor Aparência fica dentro do cabeçalho da página ativa e acompanha a navegação.
 - Preferências visuais são locais e separadas por área. Consulte `docs/IDENTIDADE-VISUAL-MESTRE.md`.
+
+
+## Consolidação visual e prevenção de travamento (dezembro/2026)
+- As entregas de `visual/temas` e `jill/painel-mestre-layout` passam a ser mantidas na branch `jill/painel-mestre-layout`; não duplicar o sistema de temas nem sobrescrever `temas.js` sem revisar o observador.
+- O seletor de aparência não deve criar ou atualizar logos RPD/Umbrella. Os emblemas SVG aproximados foram removidos por não serem reproduções oficiais.
+- O `MutationObserver` de `temas.js` deve reagir apenas a alterações estruturais/visibilidade relevantes das telas. Ignorar mutações geradas pelo próprio seletor e pela faixa de condições, para impedir ciclos de observação.
+- Ao alterar CSS/JS em cache, incrementar a versão do Service Worker (`app/sw.js`). A versão consolidada passa a `ab-lab-v43`.
+- Preservar as mudanças de Ficha do Jogador provenientes de `visual/temas`, incluindo layout responsivo e barra PV/SA/BI; não substituir `app/js/ficha.js` pela versão de `main` sem comparação.

@@ -55,3 +55,11 @@ A arquitetura de temas veio da branch `visual/temas`, mas o seletor foi adaptado
 
 ### Preto AMOLED
 Preto AMOLED é uma sobreposição universal e deve prevalecer sobre a paleta selecionada em qualquer área (Laboratório, Mestre ou Jogador). A regra CSS fica depois das paletas específicas e tem especificidade suficiente para substituir todos os tokens de cor; também remove a textura de fundo para manter o preto absoluto.
+
+
+## Consolidação visual e prevenção de travamento (dezembro/2026)
+- As entregas de `visual/temas` e `jill/painel-mestre-layout` passam a ser mantidas na branch `jill/painel-mestre-layout`; não duplicar o sistema de temas nem sobrescrever `temas.js` sem revisar o observador.
+- O seletor de aparência não deve criar ou atualizar logos RPD/Umbrella. Os emblemas SVG aproximados foram removidos por não serem reproduções oficiais.
+- O `MutationObserver` de `temas.js` deve reagir apenas a alterações estruturais/visibilidade relevantes das telas. Ignorar mutações geradas pelo próprio seletor e pela faixa de condições, para impedir ciclos de observação.
+- Ao alterar CSS/JS em cache, incrementar a versão do Service Worker (`app/sw.js`). A versão consolidada passa a `ab-lab-v43`.
+- Preservar as mudanças de Ficha do Jogador provenientes de `visual/temas`, incluindo layout responsivo e barra PV/SA/BI; não substituir `app/js/ficha.js` pela versão de `main` sem comparação.

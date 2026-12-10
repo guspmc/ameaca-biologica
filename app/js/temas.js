@@ -57,8 +57,6 @@
     select.id = 'tm-aparencia-select';
     rotulo.htmlFor = select.id;
     select.setAttribute('aria-label', 'Escolher tema visual');
-    const emblema = area === 'lab' ? document.createElement('img') : null;
-    if (emblema) { emblema.className = 'tm-aparencia-marca'; emblema.alt = ''; emblema.setAttribute('aria-hidden', 'true'); }
     const grupo = document.createElement('optgroup');
     grupo.label = area === 'lab' ? 'Laboratório' : area === 'mestre' ? 'Painel do Mestre' : 'Ficha do Jogador';
     for (const item of tmDefinicoes[area]) {
@@ -82,22 +80,9 @@
         tmGravar(tmChaves[area], select.value);
       }
       tmAplicar(area);
-      tmAtualizarMarca();
     });
-    raiz.append(...(emblema ? [emblema, rotulo, select] : [rotulo, select]));
+    raiz.append(rotulo, select);
     return raiz;
-  }
-  function tmAtualizarMarca() {
-    const marca = document.querySelector('#tela-login .marca');
-    if (!marca) return;
-    const tema = tmLer(tmChaves.lab) || 'rpd';
-    const amoled = tmLer(tmChaves.global) === 'amoled';
-    const tipo = tema === 'umbrella' ? 'umbrella' : 'rpd';
-    marca.dataset.marca = amoled ? 'none' : tipo;
-    const imagem = marca.querySelector('img');
-    if (imagem) { imagem.setAttribute('src', 'icons/' + tipo + '.svg'); imagem.hidden = amoled; }
-    const emblema = document.querySelector('#tm-aparencia[data-area="lab"] .tm-aparencia-marca');
-    if (emblema) { emblema.src = 'icons/' + tipo + '.svg'; emblema.hidden = amoled; }
   }
   function tmAreaAtual() {
     const mesa = document.getElementById('tela-mesa');
@@ -144,7 +129,6 @@
   function tmRenderizarSeletor() {
     const area = tmAreaAtual();
     tmAplicar(area);
-    tmAtualizarMarca();
     const alvo = tmAlvoSeletor(area);
     if (!alvo) return;
     const existente = document.getElementById('tm-aparencia');
@@ -196,7 +180,26 @@
     tmAplicar('lab');
     tmRenderizarSeletor();
     tmAtualizarIconesMesa();
-    const observador = new MutationObserver(() => { tmRenderizarSeletor(); tmAtualizarIconesMesa(); });
+    const observador = new MutationObserver((registros) => {
+      const relevantes = registros.some((registro) => {
+        const alvo = registro.target;
+        if (registro.type === 'attributes') {
+          return ['tela-login','tela-lab','tela-criar','tela-mesa','conteudo-mesa'].includes(alvo.id)
+            || alvo.matches?.('.painel-pagina, .painel-mestre, .editor-ficha');
+        }
+        if (registro.type === 'childList') {
+          if (alvo.closest?.('#tm-aparencia, .tm-condicoes-ativas')) return false;
+          const alterados = [...registro.addedNodes, ...registro.removedNodes];
+          if (alterados.length && alterados.every((no) => no.nodeType === 1
+            && (no.id === 'tm-aparencia' || no.classList?.contains('tm-condicoes-ativas')))) return false;
+          return ['app','tela-login','tela-lab','tela-criar','tela-mesa','conteudo-mesa'].includes(alvo.id);
+        }
+        return false;
+      });
+      if (!relevantes) return;
+      tmRenderizarSeletor();
+      tmAtualizarIconesMesa();
+    });
     const app = document.getElementById('app');
     if (app) observador.observe(app, { childList:true, subtree:true, attributes:true, attributeFilter:['hidden','class'] });
   }

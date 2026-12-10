@@ -149,8 +149,6 @@
   transform:translateY(2px); box-shadow:0 1px 0 var(--sombra),inset 0 2px 4px rgba(0,0,0,.22);
 }
 :root[data-area] :focus-visible { outline:2px solid var(--acento); outline-offset:2px; }
-:root[data-area] .marca[data-marca="rpd"] img { content:url("../icons/rpd.svg"); }
-:root[data-area] .marca[data-marca="umbrella"] img { content:url("../icons/umbrella.svg"); }
 @media (prefers-reduced-motion:reduce) {
   :root[data-area] .botao, :root[data-area] .bc-botao, :root[data-area] .personagem-chip { transition:none; }
   :root[data-area] .botao:active, :root[data-area] .bc-botao:active, :root[data-area] .personagem-chip:active { transform:none; }
@@ -234,15 +232,6 @@
   background-color:var(--fundo);
   background-image:repeating-linear-gradient(0deg,rgba(80,65,45,.025) 0 1px,transparent 1px 30px);
 }
-:root[data-area="mestre"][data-tema="dossie-mestre"] #app {
-  position:relative; isolation:isolate;
-}
-:root[data-area="mestre"][data-tema="dossie-mestre"] #app::before {
-  content:""; position:fixed; z-index:-1; pointer-events:none;
-  width:min(68vw,680px); aspect-ratio:1; right:-14vw; top:18vh;
-  background:url("../icons/umbrella.svg") center/contain no-repeat;
-  opacity:.055; filter:grayscale(1) sepia(.2);
-}
 :root[data-area="mestre"][data-tema="dossie-mestre"] .cartao,
 :root[data-area="mestre"][data-tema="dossie-mestre"] .secao,
 :root[data-area="mestre"][data-tema="dossie-mestre"] .cartao-ataque,
@@ -278,7 +267,6 @@
   --categoria-expansao:#d8b76b; --categoria-municao:#d8b76b; --sombra:rgba(0,0,0,.85);
 }
 :root[data-area="mestre"][data-tema="dossie-mestre"][data-tema-global="amoled"] body { background:#000; background-image:none; }
-:root[data-area="mestre"][data-tema="dossie-mestre"][data-tema-global="amoled"] #app::before { display:none; }
 :root[data-area="mestre"][data-tema="dossie-mestre"][data-tema-global="amoled"] .cartao,
 :root[data-area="mestre"][data-tema="dossie-mestre"][data-tema-global="amoled"] .secao,
 :root[data-area="mestre"][data-tema="dossie-mestre"][data-tema-global="amoled"] .cartao-ataque,

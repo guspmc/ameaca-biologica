@@ -352,3 +352,11 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - A execução anterior, imediatamente após habilitar o gatilho da branch, também concluiu com sucesso.
 - A branch está isolada, sem commits atrás de `main`; nenhuma alteração foi feita em `main` ou em `visual/temas`.
 - A implementação e a bateria automatizada estão concluídas. A avaliação visual manual em navegador desktop/smartphone, instalação PWA, navegação real e modo Offline/Local permanece como validação de aceitação do responsável pelo projeto.
+
+
+## Consolidação das branches e correções solicitadas
+- Integradas as mudanças da Ficha do Jogador de `visual/temas` à branch unificada `jill/painel-mestre-layout`.
+- Corrigido o observador de mutações do seletor de aparência: agora ignora alterações provocadas pelos próprios elementos visuais e só reage às mudanças de tela relevantes.
+- Removidas as marcas RPD/Umbrella aproximadas, seus SVGs e referências no CSS/Service Worker. O ícone próprio do aplicativo permanece inalterado.
+- Removida a marca d'água Umbrella do tema editorial do Mestre, pois dependia do SVG não fidedigno.
+- Cache atualizado para `ab-lab-v43`. Testes estáticos e CI serão registrados após a consolidação; teste visual no Edge continua pendente.
