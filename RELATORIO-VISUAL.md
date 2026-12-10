@@ -540,3 +540,13 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Arquivos de execução alterados nesta rodada: somente `app/css/tema-dossie.css`. Nenhuma alteração em JavaScript, regras, dados, servidor, combate ou persistência.
 - Verificação estática: CSS recuperado do GitHub e contagem de chaves balanceada (345/345). A branch visual permanece divergente de `main` (108 commits à frente, 1 atrás na conferência desta rodada); nenhuma sincronização, merge, rebase ou cherry-pick foi realizada.
 - Limitação: não houve renderização em navegador, teste de interação, inspeção em smartphone, tablet/desktop ou validação PWA/offline. A bateria visual e funcional permanece pendente e deverá ocorrer antes da integração final.
+
+
+## Auditoria de seletores e responsividade da Ficha — rodada 55
+- Conferidos os seletores da reformulação estrutural diretamente contra o DOM criado por `ficha.js`, `arsenal-ui.js` e `reanimacao-ui.js`.
+- Confirmados no código os componentes de Identificação (`.campos-identificacao`), Atributos (`.atributo-linha`, `.stepper`), Perícias (`.pericia-linha`, `.grau-opcoes`), Habilidades (`.hab-label`, `.grupo-habilidades`), Inventário (`.equipamento-inicial`, `#fi-anotacoes`), ataques, manobras, condições e Reanimação. Os seletores correspondem a elementos reais.
+- Encontrada uma regra desktop redundante na Identificação: criava duas colunas, mas forçava todos os filhos a ocupar a largura inteira. Removida a falsa grade de duas colunas; rótulos e controles permanecem empilhados e associados, inclusive quando campos condicionais aparecem. A seção de Perícias mantém o arranjo em três colunas em telas largas.
+- Conferido o destaque `.botao.primario` em `.acoes-ataque`: corresponde ao primeiro modo de ataque gerado pelo módulo, não a um botão de alternância de modo. Mantido.
+- Nenhum JavaScript, regra, dado, ID, evento, permissão ou fluxo foi alterado. Alteração restrita a CSS, relatório e versão do cache.
+- Cache do Service Worker incrementado para `ab-lab-v64`.
+- Validação estática por inspeção do DOM gerado e CSS. Não houve renderização em navegador nem teste em dispositivos; a bateria final continua pendente.

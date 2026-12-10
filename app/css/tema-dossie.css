@@ -1031,17 +1031,8 @@ progress::-moz-progress-bar { background: var(--acento); }
   resize: vertical;
 }
 @media (min-width: 700px) {
-  .editor-ficha #secao-identificacao .campos-identificacao {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 12px;
-  }
-  .editor-ficha #secao-identificacao .campos-identificacao > label,
-  .editor-ficha #secao-identificacao .campos-identificacao > input,
-  .editor-ficha #secao-identificacao .campos-identificacao > select,
-  .editor-ficha #secao-identificacao .campos-identificacao > textarea,
-  .editor-ficha #secao-identificacao .campos-identificacao > div {
-    grid-column: 1 / -1;
-  }
+  /* Mantém os campos de Identificação em uma coluna: cada rótulo permanece
+     imediatamente associado ao seu controle, inclusive nos campos condicionais. */
   .editor-ficha #secao-atributos .pericia-linha {
     grid-template-columns: minmax(0, 1fr) auto minmax(9rem, .9fr);
   }
