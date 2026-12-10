@@ -68,8 +68,6 @@ assert.match(temaMestre, /\.combate-participante \.tm-condicao-icone \{ display:
   'Ícones decorativos não devem aparecer nos cartões de Combate.');
 
 
-const cssMestre = fs.readFileSync(path.join(__dirname, '../app/css/tema-mestre.css'), 'utf8');
-const temaMestre = cssMestre;
 assert.match(mestre, /className = 'personagens-fichas-lista'/,
   'As Fichas do Mestre devem ser apresentadas em uma lista própria de cards.');
 
