@@ -83,3 +83,7 @@ A ordem e os nomes curtos existentes em `SECOES_PAINEL` devem ser preservados. N
 - Ao reconstruir a barra após um redesenho, priorizar uma chave válida em `dataset.painelAtivo` somente se `dataset.painelMesaId` corresponder à Mesa atual; usar o armazenamento local como recuperação em F5. Só usar Convite quando não existir escolha válida para aquela Mesa.
 - Depois de qualquer ação assíncrona ou submit, permanecer na página de origem. Isso vale para Combate, Conteúdo e os demais destinos.
 - Testar os 11 destinos, ações de salvar/adicionar/editar/excluir, navegação de ida e volta e F5 em cada destino.
+
+
+## Regra de preservação visual
+A navegação existente não deve ser redesenhada. O Painel mantém o cabeçalho superior e a barra inferior persistentes; não deve existir barra lateral. Alterações de fidelidade ao protótipo devem se limitar à organização do conteúdo dentro da página.

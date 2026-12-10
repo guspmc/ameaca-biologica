@@ -56,7 +56,7 @@ A implementação usa o mesmo construtor de cartão expansível nas páginas Fic
 
 
 ## Critério de conclusão desta etapa
-- [x] Navegação desktop lateral e navegação inferior responsiva.
+- [x] Navegação original preservada: cabeçalho superior e barra inferior persistentes, sem barra lateral.
 - [x] Cards expansíveis compartilhados entre Fichas e Combate.
 - [x] Destaque e expansão automática do turno atual.
 - [x] Resumo operacional de Personagens sem acesso à Ficha completa.
@@ -67,3 +67,7 @@ A implementação usa o mesmo construtor de cartão expansível nas páginas Fic
 - [ ] Testes humanos em navegador, desktop, smartphone, instalação PWA e modo offline.
 
 A etapa de implementação visual está em 100% para o escopo definido acima. Isso não significa que a validação humana ou a integração com a branch principal estejam concluídas.
+
+
+## Correção de escopo (10/12/2026)
+A navegação lateral foi removida. A adaptação visual deve atuar somente no miolo das páginas; preservar cabeçalho superior, barra inferior e fluxo de navegação já existente. Em Combate, usar rótulos textuais, sem pictogramas decorativos.

@@ -143,11 +143,21 @@
 
 
 /* Cabeçalho e cartões editoriais inspirados no Terminal do protótipo. */
-@media(min-width:700px){
-  #tela-mesa:not([hidden]) > .topo{position:sticky;top:0;z-index:25;align-items:center;min-height:72px;padding:12px 2px;border-bottom:1px solid var(--borda);background:var(--fundo)}
-  #tela-mesa:not([hidden]) > .topo h1{margin:0;color:var(--texto);font-size:1.25rem;letter-spacing:-.03em}
-  #tela-mesa:not([hidden]) > .topo .subtitulo{margin:4px 0 0;color:var(--suave);font-size:.72rem}
-}
 :root[data-area="mestre"] .ficha-mestre-card{border-left:3px solid var(--acento)}
 :root[data-area="mestre"] .ficha-mestre-card[open] .ficha-mestre-cabecalho{border-bottom:1px solid var(--borda);background:var(--painel-2)}
 :root[data-area="mestre"] .ficha-mestre-cabecalho:focus-visible{outline:2px solid var(--acento);outline-offset:-3px}
+
+/* Barras persistentes do Mestre: cabeçalho superior e navegação inferior. */
+#tela-mesa:not([hidden]) > .topo{position:sticky;top:0;z-index:45;align-items:center;min-height:64px;padding:10px 2px;border-bottom:1px solid var(--borda);background:var(--fundo)}
+#tela-mesa:not([hidden]) > .topo h1{margin:0;color:var(--texto);font-size:1.2rem;letter-spacing:-.03em}
+#tela-mesa:not([hidden]) > .topo .subtitulo{margin:4px 0 0;color:var(--suave);font-size:.72rem}
+
+/* Combate usa rótulos textuais; os pictogramas do tema geral não se aplicam aqui. */
+:root[data-area="mestre"] .combate-participante .resumo-grade-mestre > div > span.dica{font-size:.72rem;line-height:1.2}
+:root[data-area="mestre"] .combate-participante .resumo-grade-mestre > div > span.dica::before{content:none!important;display:none!important}
+:root[data-area="mestre"] .combate-participante .cr-testes .cr-teste small{font-size:.72rem}
+:root[data-area="mestre"] .combate-participante .cr-testes .cr-teste small::before{content:none!important;display:none!important}
+:root[data-area="mestre"] .combate-participante .cr-pv > strong::before{content:none!important;display:none!important}
+:root[data-area="mestre"] .combate-participante .cr-resumo .cr-chip:nth-child(4) small{font-size:.7rem}
+:root[data-area="mestre"] .combate-participante .cr-resumo .cr-chip:nth-child(4) small::before{content:none!important;display:none!important}
+:root[data-area="mestre"] .combate-participante .cr-chip[data-periculosidade]::before{content:none!important;display:none!important}

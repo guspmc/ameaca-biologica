@@ -85,8 +85,8 @@ assert.match(mestre, /fichaDoPersonagem\.pv\?\.atual/,
 
 assert.doesNotMatch(layout, /painel-barra-lateral|painel-lateral-links/, 'O Painel não deve introduzir navegação lateral.');
 assert.match(layout, /id = 'painel-barra-inferior'/, 'A navegação inferior persistente deve permanecer.');
-assert.doesNotMatch(temaMestre, /#painel-barra-inferior\\{display:none/, 'A barra inferior não deve ser ocultada no desktop.');
-assert.match(temaMestre, /#tela-mesa:not\(\[hidden\]\) > \.topo\{position:sticky/, 'O cabeçalho superior deve permanecer visível no desktop.');
+assert.doesNotMatch(temaMestre, /#painel-barra-inferior\s*\{[^}]*display\s*:\s*none/, 'A barra inferior não deve ser ocultada no desktop.');
+assert.match(temaMestre, /#tela-mesa:not\(\[hidden\]\) > \.topo\{position:sticky/, 'O cabeçalho superior deve permanecer visível.');
 
 assert.match(temaMestre, /\.menu-conteudo-mestre \[role="tab"\]\[aria-selected="true"\]/,
   'As abas contextuais devem destacar a seleção atual como no protótipo.');
@@ -95,5 +95,7 @@ assert.match(temaMestre, /\.subpainel-mestre\{min-width:0;padding:14px/,
 
 assert.match(temaMestre, /\.ficha-mestre-card\{border-left:3px solid var\(--acento\)\}/,
   'Os cards devem manter o detalhe editorial do protótipo.');
-assert.match(temaMestre, /\.topo\{position:sticky;top:0/,
-  'O cabeçalho do Painel deve permanecer visível no desktop.');
+assert.match(temaMestre, /\.combate-participante \.cr-testes \.cr-teste small::before\{content:none!important/,
+  'Os pictogramas dos testes de Criaturas devem ser removidos em Combate.');
+assert.match(temaMestre, /\.combate-participante \.resumo-grade-mestre > div > span\.dica::before\{content:none!important/,
+  'Os pictogramas dos indicadores de Personagens devem ser removidos em Combate.');
