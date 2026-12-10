@@ -647,7 +647,15 @@ function montarResumoFichasMestre() {
   painel.hidden = !ficha;
   painel.replaceChildren();
   if (!ficha) { if (personagemAbertoMestre) personagemAbertoMestre = null; return; }
-  const linha = (rotulo, valor) => { const d = document.createElement('div'); const r = document.createElement('span'); r.className = 'dica'; r.textContent = rotulo; const v = document.createElement('strong'); v.textContent = valor; d.append(r, v); return d; };
+  const iconesResumo = { PV:'♥', SA:'ϟ', BI:'⌬', Defesa:'⬡', Iniciativa:'◴', Percepção:'◉', Fortitude:'💪', Reflexos:'↗', Vontade:'✦' };
+  const linha = (rotulo, valor) => {
+    const d = document.createElement('div'); d.className = 'resumo-indicador';
+    const r = document.createElement('span'); r.className = 'resumo-rotulo';
+    const icone = document.createElement('span'); icone.className = 'resumo-icone';
+    icone.setAttribute('aria-hidden', 'true'); icone.textContent = iconesResumo[rotulo] || '•';
+    const nome = document.createElement('span'); nome.textContent = rotulo; r.append(icone, nome);
+    const v = document.createElement('strong'); v.textContent = valor; d.append(r, v); return d;
+  };
   const passivos = ficha.periciasPassivas || {};
   const grade = document.createElement('div'); grade.className = "resumo-grade-mestre";
   grade.append(
@@ -657,8 +665,24 @@ function montarResumoFichasMestre() {
     linha('Reflexos', String(passivos.reflexos ?? '—')), linha('Vontade', String(passivos.vontade ?? '—')));
   const titulo = document.createElement('p'); titulo.className = 'resumo-titulo';
   const tn = document.createElement('strong'); tn.textContent = ficha.personagem; titulo.append(tn, ' · Jogador: ' + ficha.jogador);
-  const cond = document.createElement('p'); cond.className = 'dica';
-  cond.textContent = 'Condições — ' + (Array.isArray(ficha.condicoes) && ficha.condicoes.length ? ficha.condicoes.join(', ') : 'Nenhuma') + ' · Somente leitura.';
+  const cond = document.createElement('div'); cond.className = 'resumo-condicoes';
+  const rotuloCond = document.createElement('strong'); rotuloCond.className = 'resumo-condicoes-titulo'; rotuloCond.textContent = 'Condições';
+  const listaCond = document.createElement('div'); listaCond.className = 'resumo-condicoes-lista';
+  const iconesCondicaoResumo = { 'Cego':'◉̸', 'Corrosão':'☣', 'Desacordado':'☾', 'Desorientado':'🧭', 'Enfraquecido':'▰̸', 'Exposto':'⚠', 'Imobilizado':'⛓', 'Incapacitado':'⊘', 'Intoxicado':'⚗', 'Queimadura':'♨', 'Surdo':'◖̸', 'Surpreendido':'ϟ', 'Vulnerável':'⌖' };
+  const condicoesAtivas = Array.isArray(ficha.condicoes) ? ficha.condicoes : [];
+  if (!condicoesAtivas.length) {
+    const vazio = document.createElement('span'); vazio.className = 'resumo-condicao-vazia'; vazio.textContent = 'Nenhuma'; listaCond.append(vazio);
+  } else {
+    for (const nome of condicoesAtivas) {
+      const item = document.createElement('span'); item.className = 'resumo-condicao';
+      const simbolo = document.createElement('span'); simbolo.className = 'resumo-condicao-icone';
+      simbolo.setAttribute('aria-hidden', 'true'); simbolo.textContent = iconesCondicaoResumo[nome] || '•';
+      const texto = document.createElement('span'); texto.textContent = nome;
+      item.title = nome; item.append(simbolo, texto); listaCond.append(item);
+    }
+  }
+  const notaCond = document.createElement('span'); notaCond.className = 'resumo-condicoes-nota'; notaCond.textContent = 'Somente leitura.';
+  cond.append(rotuloCond, listaCond, notaCond);
   painel.append(titulo, grade, cond);
   // Morte registrada na Ficha: o Mestre pode desfazer (corrige qualquer erro, sem precisar ver o resto da Ficha).
   if (ficha.morte) {

@@ -175,7 +175,17 @@
     if(!faixa.childElementCount)faixa.remove();
   }
   function tmClassificarPericulosidade() {
-    document.querySelectorAll('.cr-resumo').forEach(resumo=>{const primeiro=resumo.querySelector('.cr-chip');if(!primeiro)return;const texto=primeiro.textContent||'';const grau=['Perseguidor','Chefe','Elite','Perigosa','Comum'].find(x=>texto.includes(x));if(grau && primeiro.dataset.periculosidade!==grau.toLowerCase()){primeiro.dataset.periculosidade=grau.toLowerCase();primeiro.title='Periculosidade: '+grau;}});
+    const categoriasOficiais = ['Comum', 'Perigosa', 'Elite', 'Chefe', 'Perseguidor'];
+    document.querySelectorAll('.cr-resumo').forEach((resumo) => {
+      const primeiro = resumo.querySelector('.cr-chip');
+      if (!primeiro) return;
+      // A categoria vem do valor estruturado do chip "Ameaça", não do texto geral nem da Função.
+      const valor = primeiro.querySelector('b')?.textContent?.trim();
+      const grau = categoriasOficiais.find((item) => item.toLocaleLowerCase('pt-BR') === String(valor || '').toLocaleLowerCase('pt-BR'));
+      if (!grau) { delete primeiro.dataset.periculosidade; return; }
+      primeiro.dataset.periculosidade = grau.toLowerCase();
+      primeiro.title = 'Periculosidade: ' + grau;
+    });
   }
   function tmAtualizarIconesMesa(){tmAtualizarCondicoesFicha();tmClassificarPericulosidade();}
   function tmIniciar() {

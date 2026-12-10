@@ -318,3 +318,12 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Comparação desta rodada: as alterações de identidade não modificaram os módulos funcionais do Painel, as Fichas, as regras, os dados ou o servidor.
 - A integração futura com `visual/temas` tem instrução explícita para resolver os arquivos compartilhados por diff, preservando tanto as alterações da Ficha quanto as do Painel.
 - Esta é auditoria estática. Renderização visual, interação real, foco/toque, instalação PWA e funcionamento offline permanecem pendentes da validação final no navegador/dispositivos.
+
+
+## Refinamento do resumo operacional e das ameaças — rodada 69
+- O resumo de Personagens do Painel do Mestre agora apresenta ícones junto aos valores de PV, SA, BI, Defesa, Iniciativa e perícias passivas, com hierarquia compacta e números tabulares.
+- Condições ativas no resumo passam a ser etiquetas com símbolo e nome, preservando o modo somente leitura.
+- A classificação visual das Criaturas lê o valor estruturado do campo Ameaça e reconhece apenas as categorias oficiais: Comum, Perigosa, Elite, Chefe e Perseguidor. A distinção visual é aplicada por categoria, sem inferir pela Função ou pelo nome.
+- A auditoria não alterou dados, regras, cálculos, permissões ou conteúdo da projeção autorizada do Mestre.
+- Cache do Service Worker atualizado para `ab-lab-v40`.
+- Validação de execução em navegador/dispositivo continua reservada à bateria final; esta rodada será submetida a verificações estáticas de sintaxe, seletores, integridade de arquivos e contraste.

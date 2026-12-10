@@ -35,3 +35,23 @@
 @media(max-width:699px){:root[data-area="mestre"] .painel-pagina-cabecalho{align-items:stretch;flex-direction:column}:root[data-area="mestre"] .painel-pagina-cabecalho .tm-aparencia{flex:1 1 auto;width:100%}:root[data-area="mestre"] #painel-barra-inferior{overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}:root[data-area="mestre"] #painel-barra-inferior .atalho{flex:0 0 48px;min-width:48px;padding:8px 6px;font-size:0}:root[data-area="mestre"] #painel-barra-inferior .atalho::before{font:1.15rem/1 system-ui,sans-serif;letter-spacing:0}:root[data-area="mestre"] #atalho-painel-convite::before{content:"✉"}:root[data-area="mestre"] #atalho-painel-config::before{content:"⚙"}:root[data-area="mestre"] #atalho-painel-fichas::before{content:"▤"}:root[data-area="mestre"] #atalho-painel-nivel::before{content:"↑"}:root[data-area="mestre"] #atalho-painel-bau::before{content:"▣"}:root[data-area="mestre"] #atalho-painel-perseguidor::before{content:"◉"}:root[data-area="mestre"] #atalho-painel-combate::before{content:"⚔"}:root[data-area="mestre"] #atalho-painel-itens::before{content:"◈"}:root[data-area="mestre"] #atalho-painel-conteudo::before{content:"▧"}:root[data-area="mestre"] #atalho-painel-backup::before{content:"⤓"}:root[data-area="mestre"] #atalho-painel-limpeza::before{content:"⌫"}}
 @media(min-width:700px){:root[data-area="mestre"] #painel-barra-inferior{justify-content:center;overflow-x:auto}}
 @media(prefers-reduced-motion:reduce){:root[data-area="mestre"] .painel-pagina{animation:none}}
+
+
+/* Resumo operacional: leitura rápida por ícones, sem expor campos adicionais da Ficha. */
+:root[data-area="mestre"] .resumo-grade-mestre .resumo-indicador{gap:5px;min-width:0;padding:7px 8px}
+:root[data-area="mestre"] .resumo-rotulo{display:flex;align-items:center;gap:5px;color:var(--suave);font-size:.68rem;line-height:1.2}
+:root[data-area="mestre"] .resumo-icone{display:inline-flex;align-items:center;justify-content:center;flex:0 0 18px;width:18px;height:18px;border:1px solid var(--borda);border-radius:5px;color:var(--acento);font-size:.82rem;font-weight:800}
+:root[data-area="mestre"] .resumo-indicador > strong{font-size:1.02rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+:root[data-area="mestre"] .resumo-condicoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid var(--borda)}
+:root[data-area="mestre"] .resumo-condicoes-titulo{font:800 .68rem/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--suave)}
+:root[data-area="mestre"] .resumo-condicoes-lista{display:flex;align-items:center;gap:5px;flex:1 1 220px;flex-wrap:wrap}
+:root[data-area="mestre"] .resumo-condicao{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border:1px solid var(--borda);border-radius:6px;background:var(--painel-2);color:var(--texto);font-size:.75rem}
+:root[data-area="mestre"] .resumo-condicao-icone{color:var(--perigo);font-weight:800}
+:root[data-area="mestre"] .resumo-condicao-vazia,:root[data-area="mestre"] .resumo-condicoes-nota{color:var(--suave);font-size:.72rem}
+:root[data-area="mestre"] .cr-resumo .cr-chip[data-periculosidade]{border-left-width:3px;font-weight:700}
+:root[data-area="mestre"] .cr-resumo .cr-chip[data-periculosidade="comum"]{border-left-color:var(--suave)}
+:root[data-area="mestre"] .cr-resumo .cr-chip[data-periculosidade="perigosa"]{border-left-color:var(--aviso)}
+:root[data-area="mestre"] .cr-resumo .cr-chip[data-periculosidade="elite"]{border-left-color:var(--categoria-expansao)}
+:root[data-area="mestre"] .cr-resumo .cr-chip[data-periculosidade="chefe"]{border-left-color:var(--perigo)}
+:root[data-area="mestre"] .cr-resumo .cr-chip[data-periculosidade="perseguidor"]{border:1px dashed var(--perigo);border-left:3px solid var(--perigo);background:var(--perigo-fundo)}
+@media(max-width:430px){:root[data-area="mestre"] .resumo-grade-mestre{grid-template-columns:repeat(3,minmax(0,1fr))}:root[data-area="mestre"] .resumo-condicoes{align-items:flex-start}}

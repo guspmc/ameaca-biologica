@@ -115,3 +115,7 @@ A identidade visual usa o sistema de temas por área. O padrão é **Arquivo do 
 
 ### Integração com a branch visual/temas
 A branch `visual/temas` também contém uma versão anterior de `temas.js`, `tema-identidades.css`, `index.html` e `sw.js`. Na integração, não substitua esses arquivos em bloco: resolva os diffs preservando as paletas, os temas por área e o posicionamento do seletor do Mestre dentro do cabeçalho da página ativa. Preserve também os refinamentos exclusivos da Ficha que estiverem em `visual/temas`. Não sobrescreva `ficha.js` ou CSS da Ficha com a versão desta branch.
+
+
+- No resumo operacional das Personagens, preservar ícones associados a PV, SA, BI, Defesa, Iniciativa e Fortitude; condições devem permanecer etiquetas compactas somente leitura.
+- A mini-ficha de Criatura deve destacar exclusivamente as categorias oficiais de Periculosidade do Arquivo do Mestre (Comum, Perigosa, Elite, Chefe e Perseguidor), obtidas do campo Ameaça do bestiário. Não classificar pela Função nem por categorias genéricas.

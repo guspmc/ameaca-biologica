@@ -44,3 +44,10 @@ Nas paletas Mestre, o texto principal sobre o fundo fica entre 14,17:1 e 15,57:1
 
 ## Integração entre branches
 A arquitetura de temas veio da branch `visual/temas`, mas o seletor foi adaptado aqui para acompanhar a página ativa do Mestre. Na integração, combinar os arquivos compartilhados por diff; não substituir `temas.js`, `tema-identidades.css`, `index.html` ou `sw.js por inteiro. Preservar as alterações específicas da Ficha na branch `visual/temas` e as alterações específicas do Painel nesta branch.
+
+
+## Elementos de leitura rápida do Painel
+- O resumo operacional das Personagens usa ícones junto aos valores de PV, SA, BI e Defesa; também identifica Iniciativa, Fortitude e demais perícias passivas.
+- Condições ativas são apresentadas como etiquetas compactas com símbolo e nome, sempre em modo somente leitura.
+- Criaturas recebem distinção visual pela categoria oficial de Periculosidade do Arquivo do Mestre: Comum, Perigosa, Elite, Chefe ou Perseguidor. A classificação usa o valor do campo Ameaça do bestiário, não a Função ou o nome da criatura.
+- A apresentação não acrescenta dados à projeção autorizada nem amplia o acesso do Mestre às Fichas completas.
