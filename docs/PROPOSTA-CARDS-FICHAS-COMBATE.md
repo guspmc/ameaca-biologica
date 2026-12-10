@@ -19,4 +19,4 @@
 - A aplicação real preserva suas 11 seções e os fluxos reais de dados; não reproduz botões simulados nem dados fictícios do protótipo.
 
 ## Integração
-O primeiro passo implementa os cards de Fichas. A próxima etapa padroniza o card de Combate e sincroniza a expansão com o turno atual, sem persistir preferência visual como dado de jogo.
+A implementação usa o mesmo construtor de cartão expansível nas páginas Fichas e Combate. Em Combate, somente o participante do turno atual abre automaticamente quando o encontro está ativo; os demais permanecem recolhidos. O controle de PV de Criatura continua dentro do cartão e o resumo de Personagem permanece somente leitura.

@@ -112,3 +112,18 @@
 :root[data-area="mestre"] .ficha-mestre-condicoes strong{color:var(--suave)}
 @media(min-width:760px){:root[data-area="mestre"] .personagens-fichas-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){:root[data-area="mestre"] .ficha-mestre-cabecalho{flex-wrap:wrap}:root[data-area="mestre"] .ficha-mestre-recursos{order:3;flex:1 1 100%}:root[data-area="mestre"] .ficha-mestre-seta{margin-left:auto}:root[data-area="mestre"] .ficha-mestre-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Mesmo componente expansível em Fichas e Combate, com destaque do turno ativo. */
+:root[data-area="mestre"] .combate-participante{display:block;padding:0;border:0;background:transparent;box-shadow:none}
+:root[data-area="mestre"] .combate-card-compartilhado{width:100%}
+:root[data-area="mestre"] .combate-card-compartilhado[open]{border-color:var(--destaque);box-shadow:0 0 0 2px color-mix(in srgb,var(--destaque) 18%,transparent),0 5px 16px var(--sombra)}
+:root[data-area="mestre"] .combate-card-compartilhado.turno-atual .ficha-mestre-cabecalho{background:var(--painel-2)}
+:root[data-area="mestre"] .combate-card-compartilhado .ficha-mestre-corpo{display:grid;gap:10px}
+:root[data-area="mestre"] .combate-card-compartilhado .combate-identidade{display:none}
+:root[data-area="mestre"] .combate-card-compartilhado .combate-iniciativa{max-width:110px}
+:root[data-area="mestre"] .combate-card-compartilhado .combate-ficha-personagem{margin-top:4px}
+:root[data-area="mestre"] .combate-card-compartilhado .criatura-ficha{margin-top:4px}
+:root[data-area="mestre"] .combate-card-compartilhado .cr-pv{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+:root[data-area="mestre"] .combate-card-compartilhado .cr-pv strong{min-width:65px}
+:root[data-area="mestre"] .combate-card-compartilhado .cr-teste{font-size:.76rem}

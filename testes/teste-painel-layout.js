@@ -71,3 +71,14 @@ assert.match(temaMestre, /\.combate-participante \.tm-condicao-icone \{ display:
 const cssMestre = fs.readFileSync(path.join(__dirname, '../app/css/tema-mestre.css'), 'utf8');
 assert.match(mestre, /className = 'personagens-fichas-lista'/,
   'As Fichas do Mestre devem ser apresentadas em uma lista própria de cards.');
+
+assert.match(mestre, /function criarCartaoMestreExpansivel/,
+  'Fichas e Combate devem usar o mesmo construtor de cartão expansível.');
+assert.match(mestre, /aberto:Boolean\(combateMestre\.combateAtivo&&p\.id===combateMestre\.turnoAtual\)/,
+  'Somente o card do turno atual deve abrir automaticamente durante o combate.');
+assert.match(mestre, /conteudoCard\.append\(crControlePv\(p\)\)/,
+  'O controle de PV editável da Criatura deve permanecer dentro do card de Combate.');
+assert.match(mestre, /preencherResumoOperacionalFicha\(corpo,ficha\)/,
+  'O resumo operacional autorizado deve ser compartilhado entre as páginas.');
+assert.match(mestre, /fichaDoPersonagem\.pv\?\.atual/,
+  'O PV da Personagem deve continuar vindo do resumo somente leitura.');
