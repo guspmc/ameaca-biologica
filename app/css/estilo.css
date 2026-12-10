@@ -394,17 +394,14 @@ input[type="checkbox"], input[type="radio"] { width: auto; }
 
 /* ---------- v0.15: Painel do Mestre ---------- */
 .painel-mestre { padding-bottom: 84px; }
-.secao-painel { border: 1px solid var(--borda); border-radius: 10px; background: var(--painel); margin: 0 0 10px; scroll-margin-top: 150px; }
-.secao-painel > summary { display: flex; align-items: center; gap: 8px; padding: 12px 14px; cursor: pointer; font-weight: 700; list-style: none; }
-.secao-painel > summary::-webkit-details-marker { display: none; }
-.secao-painel > summary > span:first-child { flex: 1; min-width: 0; }
-.secao-painel > summary::after { content: "▸"; color: var(--suave); }
-.secao-painel[open] > summary::after { content: "▾"; }
-.secao-painel[open] > summary { border-bottom: 1px solid var(--borda); }
-.secao-selo { padding: 1px 8px; border: 1px solid var(--acento); border-radius: 10px; color: var(--acento); font-size: .75rem; font-weight: 700; }
-.secao-corpo { padding: 10px 12px 12px; }
+.painel-pagina { min-width: 0; margin: 0 0 12px; }
+.painel-pagina[hidden] { display: none !important; }
+.painel-pagina-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; padding: 4px 2px 12px; border-bottom: 1px solid var(--borda); }
+.painel-pagina-cabecalho h2 { margin: 0; min-width: 0; }
+.secao-selo { padding: 1px 8px; border: 1px solid var(--acento); border-radius: 10px; color: var(--acento); font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.secao-corpo { min-width: 0; }
 .secao-corpo > .cartao:not(.sub-cartao) { border: 0; padding: 0; margin: 0; background: transparent; }
-.secao-corpo > .cartao:not(.sub-cartao) > h2:first-child { display: none; }
+.secao-corpo > .cartao-principal > h2:first-child { display: none; }
 .secao-corpo > .sub-cartao { margin: 12px 0 0; }
 .secao-corpo .painel-conteudo, .secao-corpo .painel-combate { margin-top: 0; }
 
