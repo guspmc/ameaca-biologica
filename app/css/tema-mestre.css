@@ -84,3 +84,31 @@
 :root[data-area="mestre"] .combate-participante .resumo-icone,
 :root[data-area="mestre"] .combate-participante .resumo-condicao-icone,
 :root[data-area="mestre"] .combate-participante .tm-condicao-icone { display:none !important; }
+
+
+/* Cards expansíveis de Personagens: padrão editorial inspirado no protótipo congelado. */
+:root[data-area="mestre"] .barra-personagens{display:block;margin:0 0 14px;padding:0;border:0;background:transparent}
+:root[data-area="mestre"] .barra-personagens > .barra-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+:root[data-area="mestre"] .resumo-fichas-titulo{font-size:.95rem;font-weight:850;color:var(--texto)}
+:root[data-area="mestre"] .personagens-fichas-lista{display:grid;grid-template-columns:1fr;gap:9px}
+:root[data-area="mestre"] .ficha-mestre-card{min-width:0;overflow:hidden;border:1px solid var(--borda);border-radius:11px;background:var(--painel);box-shadow:0 3px 12px var(--sombra)}
+:root[data-area="mestre"] .ficha-mestre-cabecalho{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;cursor:pointer;list-style:none}
+:root[data-area="mestre"] .ficha-mestre-cabecalho::-webkit-details-marker{display:none}
+:root[data-area="mestre"] .ficha-mestre-identificacao{display:flex;flex:1 1 150px;flex-direction:column;gap:3px;min-width:0}
+:root[data-area="mestre"] .ficha-mestre-identificacao strong{overflow:hidden;color:var(--texto);font-size:.9rem;text-overflow:ellipsis}
+:root[data-area="mestre"] .ficha-mestre-identificacao small{color:var(--suave);font-size:.72rem}
+:root[data-area="mestre"] .ficha-mestre-recursos{display:flex;flex:0 1 auto;gap:5px}
+:root[data-area="mestre"] .ficha-mestre-recurso{display:grid;min-width:48px;gap:2px;padding:5px 7px;border:1px solid var(--borda);border-radius:7px;background:var(--painel-2);text-align:center}
+:root[data-area="mestre"] .ficha-mestre-recurso small{color:var(--suave);font:800 .62rem/1.1 var(--mono)}
+:root[data-area="mestre"] .ficha-mestre-recurso strong{color:var(--texto);font-size:.76rem;font-variant-numeric:tabular-nums}
+:root[data-area="mestre"] .ficha-mestre-seta{color:var(--suave);transition:transform .18s}
+:root[data-area="mestre"] .ficha-mestre-card[open] .ficha-mestre-seta{transform:rotate(180deg)}
+:root[data-area="mestre"] .ficha-mestre-corpo{padding:0 12px 12px}
+:root[data-area="mestre"] .ficha-mestre-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+:root[data-area="mestre"] .ficha-mestre-indicador{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;padding:8px;border:1px solid var(--borda);border-radius:7px;background:var(--painel-2);font-size:.72rem}
+:root[data-area="mestre"] .ficha-mestre-indicador span{color:var(--suave)}
+:root[data-area="mestre"] .ficha-mestre-indicador strong{color:var(--texto);font-size:.82rem;font-variant-numeric:tabular-nums}
+:root[data-area="mestre"] .ficha-mestre-condicoes{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;padding-top:9px;border-top:1px solid var(--borda);font-size:.75rem}
+:root[data-area="mestre"] .ficha-mestre-condicoes strong{color:var(--suave)}
+@media(min-width:760px){:root[data-area="mestre"] .personagens-fichas-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){:root[data-area="mestre"] .ficha-mestre-cabecalho{flex-wrap:wrap}:root[data-area="mestre"] .ficha-mestre-recursos{order:3;flex:1 1 100%}:root[data-area="mestre"] .ficha-mestre-seta{margin-left:auto}:root[data-area="mestre"] .ficha-mestre-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}

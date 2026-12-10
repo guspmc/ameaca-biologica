@@ -66,3 +66,8 @@ assert.match(temaMestre, /\.combate-participante \.combate-ficha-detalhes[\s\S]*
   'Personagens e Criaturas devem receber a mesma superfície visual no Combate.');
 assert.match(temaMestre, /\.combate-participante \.tm-condicao-icone \{ display:none !important; \}/,
   'Ícones decorativos não devem aparecer nos cartões de Combate.');
+
+
+const cssMestre = fs.readFileSync(path.join(__dirname, '../app/css/tema-mestre.css'), 'utf8');
+assert.match(mestre, /className = 'personagens-fichas-lista'/,
+  'As Fichas do Mestre devem ser apresentadas em uma lista própria de cards.');

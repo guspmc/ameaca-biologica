@@ -1,32 +1,22 @@
-# Proposta futura — cards expansíveis de Personagens e Combate
+# Cards expansíveis — implementação aprovada
 
-**Status: registrada para decisão; não implementar nesta rodada.**
+**Status: em implementação na branch `jill/painel-mestre-layout`.** A referência visual é o arquivo congelado `Ameaca_Biologica_Painel_Mestre_Prototipo_v02_CONGELADO.html`.
 
-## Objetivo visual
-Adotar cards que expandem e recolhem na seção **Fichas de Personagem** do Painel do Mestre, incluindo todas as Fichas Ativas aprovadas da Mesa. O card recolhido apresenta identificação e resumo operacional; expandido revela os demais campos que a projeção autorizada do Mestre já permite mostrar. O Mestre continua sem acesso à Ficha completa do Jogador.
+## Regras visuais e funcionais
+- Fichas de Personagem: cards expansíveis na seção Fichas, com identificação, Jogador, PV, SA, BI, Defesa, Iniciativa, Percepção, Fortitude, Reflexos, Vontade e Condições.
+- Combate: reutilizar a mesma linguagem visual e os mesmos dados comuns; card do turno atual expandido e destacado, demais recolhidos por padrão. Expansão manual não altera iniciativa.
+- Personagens: PV/SA/BI e demais dados são somente leitura e vêm exclusivamente da projeção operacional autorizada pelo servidor. Nunca buscar ou expor a Ficha completa.
+- Criaturas: card equivalente, com seus dados de ficha, Ataques e Traços; PV permanece editável pelos controles existentes.
+- Não alterar cálculos, regras, persistência, ordem de iniciativa, efeitos, duração de condições ou permissões.
 
-## Comportamento desejado em Combate
-- Reutilizar a linguagem visual dos cards da seção Fichas.
-- Participantes fora do turno permanecem recolhidos por padrão.
-- Ao acionar **Próximo turno**, o card do participante que passa a agir se expande e recebe destaque inequívoco; o card do turno anterior recolhe.
-- O Mestre pode expandir/recolher manualmente qualquer participante sem alterar a ordem de iniciativa.
-- A apresentação não pode mudar regras, cálculos, duração de condições, iniciativa, PV, SA, BI ou persistência atual do combate.
-- Para Personagens, mostrar somente a projeção operacional já autorizada pelo servidor; nunca buscar ou expor campos completos da Ficha.
-- Para Criaturas, preservar a mini-ficha e os controles já existentes.
+## Referência de layout do protótipo
+- Cabeçalho fixo com identidade do projeto e ações compactas.
+- Hierarquia editorial, títulos e metadados discretos.
+- Cards brancos/temáticos com borda, raio moderado e sombra suave.
+- Cards expansíveis com resumo útil no cabeçalho e conteúdo organizado no corpo.
+- Duas colunas no desktop e uma coluna no celular quando o conteúdo permitir.
+- Navegação principal adaptada ao dispositivo, abas horizontais e modais para ações contextuais.
+- A aplicação real preserva suas 11 seções e os fluxos reais de dados; não reproduz botões simulados nem dados fictícios do protótipo.
 
-## Cuidados de arquitetura
-- Separar o estado visual expandido/recolhido do estado persistido do combate. A preferência de expansão não deve ser gravada como dado de jogo.
-- Não acoplar expansão automática ao simples redesenho de tela; ela deve responder à mudança real de `turnoAtual` após a ação **Próximo turno**.
-- Considerar o caso de empate, início de combate, novo combate, remoção de participante, entrada tardia, Perseguidor e atualização de dados por outra sessão.
-- A seção Fichas deve continuar respeitando a fronteira de privacidade: apenas resumo permitido, inclusive depois da aprovação.
-- Avaliar acessibilidade com `aria-expanded`, foco e controles de toque.
-
-## Sequência sugerida
-1. Definir quais campos do resumo aprovado podem aparecer no card recolhido e expandido, sem ultrapassar a projeção autorizada.
-2. Implementar cards expansíveis em Fichas.
-3. Reutilizar o componente visual em Combate.
-4. Integrar expansão automática ao participante do turno atual.
-5. Criar testes para todas as transições de turno e estados de combate.
-6. Testar desktop, smartphone, Offline/Local e sincronização entre sessões.
-
-**Decisão pendente:** a proposta não altera a estrutura funcional atual até autorização explícita do responsável pelo projeto.
+## Integração
+O primeiro passo implementa os cards de Fichas. A próxima etapa padroniza o card de Combate e sincroniza a expansão com o turno atual, sem persistir preferência visual como dado de jogo.

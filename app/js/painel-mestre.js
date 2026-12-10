@@ -602,99 +602,103 @@ function definirModoPainel(modo) {
 }
 function montarResumoFichasMestre() {
   const eMestre = estado.mesaAtual?.papel === 'mestre' && estado.tela === 'mesa';
+  const paginaFichas = $('conteudo-mesa')?.querySelector(':scope > section.painel-pagina[data-painel="fichas"] .secao-corpo');
   let barra = $('barra-personagens-mestre');
-  if (!eMestre) { barra?.remove(); return; }
+  if (!eMestre || !paginaFichas) { if (!eMestre) barra?.remove(); return; }
   if (!barra) {
     barra = document.createElement('section');
     barra.id = 'barra-personagens-mestre';
     barra.className = 'barra-personagens';
-    barra.setAttribute('aria-label', 'Personagens da Mesa');
-    const fila = document.createElement('div'); fila.id = 'personagens-fila'; fila.className = 'personagens-fila';
-    const painel = document.createElement('div'); painel.id = 'personagem-resumo'; painel.className = 'personagem-resumo'; painel.hidden = true;
-    // Manual/Auto: mesmos critérios da Ficha (Manual esconde os roladores; Auto mostra). O ajuste é o mesmo da Ficha.
-    const modo = document.createElement('div'); modo.id = 'modo-painel'; modo.className = 'modo-painel'; modo.setAttribute('role', 'group'); modo.setAttribute('aria-label', 'Modo de rolagem');
-    for (const [id, valor, rotulo, dica] of [['modo-painel-manual', 'manual', 'Manual', 'Manual: você e os Jogadores rolam os dados na mesa; o Painel só registra os valores.'],
-      ['modo-painel-auto', 'automatico', 'Auto', 'Auto: o Painel rola os dados das criaturas e do sorteio de encontros.']]) {
-      const bt = document.createElement('button'); bt.type = 'button'; bt.id = id; bt.className = 'botao pequeno'; bt.textContent = rotulo; bt.title = dica;
-      bt.addEventListener('click', () => definirModoPainel(valor)); modo.append(bt);
+    barra.setAttribute('aria-label', 'Resumo das Fichas Ativas da Mesa');
+    const topo = document.createElement('div'); topo.className = 'barra-linha';
+    const modo = document.createElement('div'); modo.id = 'modo-painel'; modo.className = 'modo-painel';
+    modo.setAttribute('role', 'group'); modo.setAttribute('aria-label', 'Modo de rolagem');
+    for (const [id, valor, rotulo, dica] of [
+      ['modo-painel-manual', 'manual', 'Manual', 'Manual: você e os Jogadores rolam os dados na mesa; o Painel só registra os valores.'],
+      ['modo-painel-auto', 'automatico', 'Auto', 'Auto: o Painel rola os dados das criaturas e do sorteio de encontros.']
+    ]) {
+      const bt = document.createElement('button'); bt.type = 'button'; bt.id = id; bt.className = 'botao pequeno';
+      bt.textContent = rotulo; bt.title = dica; bt.addEventListener('click', () => definirModoPainel(valor)); modo.append(bt);
     }
-    const linha = document.createElement('div'); linha.className = 'barra-linha'; linha.append(fila, modo);
-    barra.append(linha, painel);
-    $('conteudo-mesa').before(barra);
-  }
+    const titulo = document.createElement('strong'); titulo.className = 'resumo-fichas-titulo'; titulo.textContent = 'Personagens da Mesa';
+    topo.append(titulo, modo);
+    const fila = document.createElement('div'); fila.id = 'personagens-fila'; fila.className = 'personagens-fichas-lista';
+    barra.append(topo, fila);
+    paginaFichas.append(barra);
+  } else if (barra.parentElement !== paginaFichas) paginaFichas.append(barra);
   for (const [id, valor] of [['modo-painel-manual', 'manual'], ['modo-painel-auto', 'automatico']]) {
     const bt = $(id); const on = (valor === 'automatico') === modoAuto();
-    bt.classList.toggle('ativo', on); bt.setAttribute('aria-pressed', String(on));
+    if (bt) { bt.classList.toggle('ativo', on); bt.setAttribute('aria-pressed', String(on)); }
   }
   const fila = $('personagens-fila');
+  if (!fila) return;
   const rolagem = fila.scrollLeft;
   fila.replaceChildren();
   if (!resumoFichasMestre.length) {
-    const vazio = document.createElement('span'); vazio.className = 'dica'; vazio.textContent = 'Personagens da Mesa: nenhuma Ficha Ativa aprovada ainda.';
-    fila.append(vazio);
+    const vazio = document.createElement('p'); vazio.className = 'dica';
+    vazio.textContent = 'Nenhuma Ficha Ativa aprovada nesta Mesa ainda.';
+    fila.append(vazio); return;
   }
   for (const ficha of resumoFichasMestre) {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'personagem-chip' + (personagemAbertoMestre === ficha.id ? ' ativo' : '');
-    chip.setAttribute('aria-expanded', String(personagemAbertoMestre === ficha.id));
-    const n = document.createElement('strong'); n.textContent = ficha.personagem;
-    const j = document.createElement('span'); j.textContent = ficha.jogador;
-    chip.append(n, j);
-    if (ficha.morte) { const m = document.createElement('em'); m.className = 'chip-morte'; m.textContent = ficha.morte.definitiva ? '† Morte definitiva' : ficha.morte.total > 1 ? '† Morte ×' + ficha.morte.total : '† Morte'; chip.append(m); }
-    chip.addEventListener('click', () => { personagemAbertoMestre = personagemAbertoMestre === ficha.id ? null : ficha.id; montarResumoFichasMestre(); });
-    fila.append(chip);
+    const card = document.createElement('details'); card.className = 'ficha-mestre-card';
+    card.open = false;
+    const cabecalho = document.createElement('summary'); cabecalho.className = 'ficha-mestre-cabecalho';
+    const identificacao = document.createElement('span'); identificacao.className = 'ficha-mestre-identificacao';
+    const nome = document.createElement('strong'); nome.textContent = ficha.personagem;
+    const jogador = document.createElement('small'); jogador.textContent = 'Jogador: ' + ficha.jogador;
+    identificacao.append(nome, jogador);
+    const resumo = document.createElement('span'); resumo.className = 'ficha-mestre-recursos';
+    for (const [rotulo, valor] of [
+      ['PV', ficha.pv.atual + '/' + ficha.pv.maximo],
+      ['SA', ficha.sa.atual + '/' + ficha.sa.maximo],
+      ['BI', ficha.bi.atual + '/' + ficha.bi.maximo]
+    ]) {
+      const item = document.createElement('span'); item.className = 'ficha-mestre-recurso';
+      const label = document.createElement('small'); label.textContent = rotulo;
+      const val = document.createElement('strong'); val.textContent = valor;
+      item.append(label, val); resumo.append(item);
+    }
+    const seta = document.createElement('span'); seta.className = 'ficha-mestre-seta'; seta.textContent = '⌄';
+    cabecalho.append(identificacao, resumo, seta); card.append(cabecalho);
+    const corpo = document.createElement('div'); corpo.className = 'ficha-mestre-corpo';
+    const grade = document.createElement('div'); grade.className = 'ficha-mestre-grade';
+    const passivos = ficha.periciasPassivas || {};
+    const indicadores = [
+      ['PV', ficha.pv.atual + '/' + ficha.pv.maximo], ['SA', ficha.sa.atual + '/' + ficha.sa.maximo],
+      ['BI', ficha.bi.atual + '/' + ficha.bi.maximo], ['Defesa', String(ficha.defesa)],
+      ['Iniciativa', String(ficha.iniciativa)], ['Percepção', String(passivos.percepcao ?? '—')],
+      ['Fortitude', String(passivos.fortitude ?? '—')], ['Reflexos', String(passivos.reflexos ?? '—')],
+      ['Vontade', String(passivos.vontade ?? '—')]
+    ];
+    for (const [rotulo, valor] of indicadores) {
+      const item = document.createElement('div'); item.className = 'ficha-mestre-indicador';
+      const label = document.createElement('span'); label.textContent = rotulo;
+      const val = document.createElement('strong'); val.textContent = valor;
+      item.append(label, val); grade.append(item);
+    }
+    const cond = document.createElement('div'); cond.className = 'ficha-mestre-condicoes';
+    const tituloCond = document.createElement('strong'); tituloCond.textContent = 'Condições';
+    const listaCond = document.createElement('span');
+    const condicoes = Array.isArray(ficha.condicoes) ? ficha.condicoes : [];
+    listaCond.textContent = condicoes.length ? condicoes.join(', ') : 'Nenhuma';
+    cond.append(tituloCond, listaCond); corpo.append(grade, cond);
+    if (ficha.morte) {
+      const aviso = document.createElement('p'); aviso.className = 'dica';
+      aviso.textContent = (ficha.morte.definitiva ? 'MORTE DEFINITIVA. ' : '')
+        + (ficha.morte.total > 1 ? ficha.morte.total + ' Mortes somadas; reverter recupera tudo de uma vez. ' : '')
+        + (ficha.morte.nivel1 ? 'Morte registrada: −2 em Testes de Atributo, Perícia e Ataque até subir de Nível.' : 'Morte registrada: a personagem perdeu 1 Nível.');
+      const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'botao pequeno';
+      bt.textContent = 'Reverter Morte';
+      bt.addEventListener('click', async () => {
+        if (!confirm('Reverter a Morte de ' + ficha.personagem + '? O Nível e os benefícios perdidos voltam.')) return;
+        bt.disabled = true;
+        try { await apiFichas('/fichas/' + encodeURIComponent(ficha.id) + '/reverter-morte', 'POST', { modo: 'mestre' }); await carregarResumoFichasMestre(); }
+        catch (e) { mensagem($('aviso-mesa'), e.message || 'Não foi possível reverter a Morte.', 'erro'); bt.disabled = false; }
+      });
+      corpo.append(aviso, bt);
+    }
+    card.append(corpo);
+    fila.append(card);
   }
   fila.scrollLeft = rolagem;
-  const painel = $('personagem-resumo');
-  const ficha = resumoFichasMestre.find(f => f.id === personagemAbertoMestre);
-  painel.hidden = !ficha;
-  painel.replaceChildren();
-  if (!ficha) { if (personagemAbertoMestre) personagemAbertoMestre = null; return; }
-  const linha = (rotulo, valor) => {
-    const d = document.createElement('div'); d.className = 'resumo-indicador';
-    const r = document.createElement('span'); r.className = 'resumo-rotulo'; r.textContent = rotulo;
-    const v = document.createElement('strong'); v.textContent = valor; d.append(r, v); return d;
-  };
-  const passivos = ficha.periciasPassivas || {};
-  const grade = document.createElement('div'); grade.className = "resumo-grade-mestre";
-  grade.append(
-    linha('PV', ficha.pv.atual + '/' + ficha.pv.maximo), linha('SA', ficha.sa.atual + '/' + ficha.sa.maximo), linha('BI', ficha.bi.atual + '/' + ficha.bi.maximo),
-    linha('Defesa', String(ficha.defesa)), linha('Iniciativa', String(ficha.iniciativa)),
-    linha('Percepção', String(passivos.percepcao ?? '—')), linha('Fortitude', String(passivos.fortitude ?? '—')),
-    linha('Reflexos', String(passivos.reflexos ?? '—')), linha('Vontade', String(passivos.vontade ?? '—')));
-  const titulo = document.createElement('p'); titulo.className = 'resumo-titulo';
-  const tn = document.createElement('strong'); tn.textContent = ficha.personagem; titulo.append(tn, ' · Jogador: ' + ficha.jogador);
-  const cond = document.createElement('div'); cond.className = 'resumo-condicoes';
-  const rotuloCond = document.createElement('strong'); rotuloCond.className = 'resumo-condicoes-titulo'; rotuloCond.textContent = 'Condições';
-  const listaCond = document.createElement('div'); listaCond.className = 'resumo-condicoes-lista';
-  const condicoesAtivas = Array.isArray(ficha.condicoes) ? ficha.condicoes : [];
-  if (!condicoesAtivas.length) {
-    const vazio = document.createElement('span'); vazio.className = 'resumo-condicao-vazia'; vazio.textContent = 'Nenhuma'; listaCond.append(vazio);
-  } else {
-    for (const nome of condicoesAtivas) {
-      const item = document.createElement('span'); item.className = 'resumo-condicao';
-      item.textContent = nome;
-      item.title = nome; listaCond.append(item);
-    }
-  }
-  const notaCond = document.createElement('span'); notaCond.className = 'resumo-condicoes-nota'; notaCond.textContent = 'Somente leitura.';
-  cond.append(rotuloCond, listaCond, notaCond);
-  painel.append(titulo, grade, cond);
-  // Morte registrada na Ficha: o Mestre pode desfazer (corrige qualquer erro, sem precisar ver o resto da Ficha).
-  if (ficha.morte) {
-    const aviso = document.createElement('p'); aviso.className = 'dica';
-    aviso.textContent = (ficha.morte.definitiva ? 'MORTE DEFINITIVA (segunda Morte seguida no Nível 1). ' : '')
-      + (ficha.morte.total > 1 ? ficha.morte.total + ' Mortes somadas; reverter recupera tudo de uma vez. ' : '')
-      + (ficha.morte.nivel1 ? 'Morte registrada: −2 em Testes de Atributo, Perícia e Ataque até subir de Nível.' : 'Morte registrada: a personagem perdeu 1 Nível.');
-    const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'btn-reverter-morte-mestre'; bt.className = 'botao pequeno';
-    bt.textContent = 'Reverter Morte';
-    bt.addEventListener('click', async () => {
-      if (!confirm('Reverter a Morte de ' + ficha.personagem + '? O Nível e os benefícios perdidos voltam.')) return;
-      bt.disabled = true;
-      try { await apiFichas('/fichas/' + encodeURIComponent(ficha.id) + '/reverter-morte', 'POST', { modo: 'mestre' }); await carregarResumoFichasMestre(); }
-      catch (e) { mensagem($('aviso-mesa'), e.message || 'Não foi possível reverter a Morte.', 'erro'); bt.disabled = false; }
-    });
-    painel.append(aviso, bt);
-  }
 }
