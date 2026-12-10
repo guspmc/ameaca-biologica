@@ -136,7 +136,7 @@ A branch `visual/temas` também contém uma versão anterior de `temas.js`, `tem
 
 
 ### Auditoria e correções visuais — dezembro/2026
-- Ao reorganizar/redesenhar o Painel do Mestre, preservar a página ativa em `#conteudo-mesa.dataset.painelAtivo` e em `localStorage` por Mesa. Nunca voltar automaticamente para Convite após salvar, atualizar Combate/Conteúdo ou redesenhar cartões.
+- Ao reorganizar/redesenhar o Painel do Mestre, preservar a página ativa em `#conteudo-mesa.dataset.painelAtivo`, vinculada ao `dataset.painelMesaId`, e em `localStorage` por Mesa. Nunca reaproveitar a página de outra Mesa nem voltar automaticamente para Convite após salvar, atualizar Combate/Conteúdo ou redesenhar cartões.
 - Auditar os 11 destinos definidos em `SECOES_PAINEL`, inclusive formulários, ações assíncronas e F5. Preservar IDs, eventos, validações e a ordem oficial.
 - Os resumos do Mestre e as fichas de participantes do Combate usam rótulos textuais. Não introduzir ícones junto de PV, SA, BI, Defesa, Iniciativa, perícias ou condições.
 - Personagens no Combate devem usar a mesma apresentação de cartão/etiquetas textuais das Criaturas, sem expor dados completos da Ficha.

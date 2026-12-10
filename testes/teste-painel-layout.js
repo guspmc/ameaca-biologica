@@ -30,6 +30,7 @@ for (const chave of secoes) {
   assert.match(layout, new RegExp("chave: ['\\\"]" + chave + "['\\\"]"), 'Destino ausente: ' + chave);
 }
 assert.match(layout, /raiz\.dataset\.painelAtivo\s*=\s*chave/, 'A página ativa deve ficar registrada no elemento raiz.');
+assert.match(layout, /raiz\.dataset\.painelMesaId\s*===\s*String\(estado\.mesaId\s*\|\|\s*''\)/, 'O estado no elemento raiz deve pertencer à Mesa atual.');
 assert.match(layout, /presentes\.some\(\(d\)\s*=>\s*d\.chave\s*===\s*paginaNoPainel\)/, 'Redesenhos devem priorizar a página ativa preservada no elemento raiz.');
 assert.match(layout, /localStorage\.getItem\(chavePaginaPainel\(\)\)/, 'A página ativa também deve sobreviver a F5.');
 for (const id of ['bau','perseguidor','backup','limpeza','combate','conteudo']) {

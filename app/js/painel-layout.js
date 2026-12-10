@@ -160,7 +160,7 @@ function montarBarraInferiorPainel() {
     }));
   }
   // O estado no próprio nó sobrevive a redesenhos do conteúdo da Mesa (inclusive após salvar Combate/Conteúdo).
-  const paginaNoPainel = raiz.dataset.painelAtivo;
+  const paginaNoPainel = raiz.dataset.painelMesaId === String(estado.mesaId || '') ? raiz.dataset.painelAtivo : '';
   try { paginaPainelAtiva = presentes.some((d) => d.chave === paginaNoPainel) ? paginaNoPainel : (localStorage.getItem(chavePaginaPainel()) || 'convite'); }
   catch { paginaPainelAtiva = presentes.some((d) => d.chave === paginaNoPainel) ? paginaNoPainel : 'convite'; }
   if (!presentes.some((d) => d.chave === paginaPainelAtiva)) paginaPainelAtiva = presentes[0]?.chave || 'convite';
@@ -187,6 +187,7 @@ function exibirPaginaPainel(chave, rolar = true) {
       barra.scrollTo({ left: Math.max(0, alvo), behavior: 'smooth' });
     }
   });
+  raiz.dataset.painelMesaId = String(estado.mesaId || '');
   raiz.dataset.painelAtivo = chave;
   guardarPaginaPainel(chave);
   if (rolar) {

@@ -80,6 +80,6 @@ A ordem e os nomes curtos existentes em `SECOES_PAINEL` devem ser preservados. N
 
 ## Auditoria de persistência da página ativa
 - A página atual deve ser gravada em dois lugares: `#conteudo-mesa.dataset.painelAtivo` (estado imediato, preservado quando os filhos da raiz são redesenhados) e `localStorage['ab-painel-pagina:<mesaId>']` (persistência entre recargas).
-- Ao reconstruir a barra após um redesenho, priorizar uma chave válida em `dataset.painelAtivo`; usar o armazenamento local como recuperação em F5. Só usar Convite quando não existir escolha válida para aquela Mesa.
+- Ao reconstruir a barra após um redesenho, priorizar uma chave válida em `dataset.painelAtivo` somente se `dataset.painelMesaId` corresponder à Mesa atual; usar o armazenamento local como recuperação em F5. Só usar Convite quando não existir escolha válida para aquela Mesa.
 - Depois de qualquer ação assíncrona ou submit, permanecer na página de origem. Isso vale para Combate, Conteúdo e os demais destinos.
 - Testar os 11 destinos, ações de salvar/adicionar/editar/excluir, navegação de ida e volta e F5 em cada destino.
