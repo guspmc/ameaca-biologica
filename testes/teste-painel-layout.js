@@ -101,3 +101,8 @@ assert.match(temaMestre, /\.menu-conteudo-mestre \[role="tab"\]\[aria-selected="
   'As abas contextuais devem destacar a seleção atual como no protótipo.');
 assert.match(temaMestre, /\.subpainel-mestre\{min-width:0;padding:14px/,
   'Os painéis internos devem usar superfícies de cartão coerentes com o protótipo.');
+
+assert.match(temaMestre, /\.ficha-mestre-card\{border-left:3px solid var\(--acento\)\}/,
+  'Os cards devem manter o detalhe editorial do protótipo.');
+assert.match(temaMestre, /\.topo\{position:sticky;top:0/,
+  'O cabeçalho do Painel deve permanecer visível no desktop.');

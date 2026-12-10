@@ -171,3 +171,15 @@
 :root[data-area="mestre"] .combate-resumo{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:10px 12px;border:1px solid var(--borda);border-radius:8px;background:var(--painel-2)}
 :root[data-area="mestre"] .combate-lista{display:grid;gap:10px;margin:12px 0;padding:0;list-style:none}
 @media(min-width:900px){:root[data-area="mestre"] .menu-conteudo-mestre{position:sticky;top:8px;z-index:5}}
+
+
+/* Cabeçalho e cartões editoriais inspirados no Terminal do protótipo. */
+@media(min-width:900px){
+  #tela-mesa.painel-mestre-layout > .topo{position:sticky;top:0;z-index:25;align-items:center;min-height:72px;padding:12px 2px;border-bottom:1px solid var(--borda);background:var(--fundo)}
+  #tela-mesa.painel-mestre-layout > .topo h1{margin:0;color:var(--texto);font-size:1.25rem;letter-spacing:-.03em}
+  #tela-mesa.painel-mestre-layout > .topo .subtitulo{margin:4px 0 0;color:var(--suave);font-size:.72rem}
+}
+:root[data-area="mestre"] .ficha-mestre-card{border-left:3px solid var(--acento)}
+:root[data-area="mestre"] .ficha-mestre-card[open] .ficha-mestre-cabecalho{border-bottom:1px solid var(--borda);background:var(--painel-2)}
+:root[data-area="mestre"] .ficha-mestre-cabecalho:focus-visible{outline:2px solid var(--acento);outline-offset:-3px}
+:root[data-area="mestre"] #painel-lateral-links .atalho:focus-visible{outline:2px solid var(--acento);outline-offset:2px}

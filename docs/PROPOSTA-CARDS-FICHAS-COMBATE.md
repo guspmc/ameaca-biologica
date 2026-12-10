@@ -30,3 +30,5 @@ A implementação usa o mesmo construtor de cartão expansível nas páginas Fic
 - Sidebar desktop organizada nos grupos Mesa, Encontros, Arquivos e Administração, preservando a ordem dos 11 destinos definidos para o Painel.
 
 - Abas horizontais do Painel de conteúdo receberam o tratamento de navegação contextual do protótipo; seus painéis internos e a área de Combate receberam superfícies editoriais consistentes.
+
+- Cabeçalho do Mestre com comportamento persistente no desktop e cartões com acento lateral editorial, mantendo a identidade visual ainda configurável por tema.
