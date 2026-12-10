@@ -345,3 +345,10 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 ## Ajuste fino da categoria oficial no bestiário — rodada 72
 - O campo Ameaça apresenta a categoria junto à pontuação (por exemplo, `Comum (1)` e `Perigosa (2)`). O classificador agora reconhece o prefixo exato da categoria oficial e tolera o sufixo de pontos, sem usar a Função ou o nome da Criatura.
 - Cache do Service Worker atualizado para `ab-lab-v42`.
+
+
+## Resultado da bateria automatizada — rodada 73
+- O workflow `Testes` executou `npm test` na branch `jill/painel-mestre-layout` com Node.js 22 e concluiu com sucesso após o ajuste final de classificação das categorias.
+- A execução anterior, imediatamente após habilitar o gatilho da branch, também concluiu com sucesso.
+- A branch está isolada, sem commits atrás de `main`; nenhuma alteração foi feita em `main` ou em `visual/temas`.
+- A implementação e a bateria automatizada estão concluídas. A avaliação visual manual em navegador desktop/smartphone, instalação PWA, navegação real e modo Offline/Local permanece como validação de aceitação do responsável pelo projeto.
