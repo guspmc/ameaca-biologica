@@ -529,3 +529,14 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Periculosidade conforme Arquivo do Mestre, p. 21: Comum (1), Perigosa (2), Elite (4), Chefe (8) e Perseguidor (Especial, fora do orçamento comum). Símbolos: ●, ⚠, ☠, ♛ e ☣.
 - Atributos e perícias da Ficha permanecem inalterados fora da barra superior. Alteração restrita à apresentação, CSS temático, cache e relatório.
 - Cache atualizado para ab-lab-v63. Validação estática; alinhamento, condições e legibilidade precisam de conferência em navegador.
+
+
+## Reformulação visual estrutural da Ficha do Jogador — rodada 54
+- Iniciada a aproximação da Ficha ao protótipo móvel congelado, tratado exclusivamente como referência de hierarquia, composição, espaçamento e experiência de uso. Não foram adicionados moldura de telefone, notch ou simulação de dispositivo.
+- Escopo desta fase: somente Ficha do Jogador. O Painel do Mestre permanece fora de escopo até o envio de seu protótipo específico.
+- Combate: CSS para priorização visual do bloco de ataques à distância, cartões de ataque, estatísticas, modos/ações, resultados, munição, manobras e condições. A estrutura e a ordem dos elementos funcionais não foram reescritas.
+- Resumo e Reanimação: cartões para PV/PV Temporário/SA/BI/Defesa/Iniciativa/Deslocamento e tratamento visual dos estados de tentativa, sucesso, falha e ações já existentes.
+- Identificação, Atributos/Perícias e Inventário: refinamento de campos, linhas de atributos, opções de grau, habilidades, equipamento inicial e anotações. Nenhum campo, ID, nome, dado, permissão ou evento foi removido ou renomeado.
+- Arquivos de execução alterados nesta rodada: somente `app/css/tema-dossie.css`. Nenhuma alteração em JavaScript, regras, dados, servidor, combate ou persistência.
+- Verificação estática: CSS recuperado do GitHub e contagem de chaves balanceada (345/345). A branch visual permanece divergente de `main` (108 commits à frente, 1 atrás na conferência desta rodada); nenhuma sincronização, merge, rebase ou cherry-pick foi realizada.
+- Limitação: não houve renderização em navegador, teste de interação, inspeção em smartphone, tablet/desktop ou validação PWA/offline. A bateria visual e funcional permanece pendente e deverá ocorrer antes da integração final.
