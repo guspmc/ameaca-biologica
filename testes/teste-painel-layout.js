@@ -87,7 +87,7 @@ assert.match(mestre, /fichaDoPersonagem\.pv\?\.atual/,
 
 assert.match(layout, /id = 'painel-barra-lateral'/,
   'O Painel do Mestre deve ter navegação lateral no desktop, conforme o protótipo.');
-assert.match(layout, /#painel-lateral-links \.atalho/,
+assert.match(temaMestre, /#painel-lateral-links \.atalho/,
   'A navegação lateral deve compartilhar os destinos oficiais do Painel.');
 assert.match(layout, /document\.querySelectorAll\('#painel-barra-inferior \.atalho, #painel-lateral-links \.atalho'\)/,
   'A página ativa deve ser sincronizada entre navegação lateral e inferior.');
