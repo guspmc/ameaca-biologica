@@ -299,8 +299,7 @@
 }
 
 
-/* Identificação institucional Umbrella: imagens locais, sem dependência externa. */
+/* Identificação textual do Laboratório. */
 .marca-laboratorio{display:flex;align-items:center;gap:11px;min-width:0}
-.marca-umb{display:block;flex:0 0 42px;width:42px;height:42px;object-fit:contain;padding:5px;border:1px solid var(--borda);border-radius:9px;background:var(--painel);box-shadow:0 2px 8px var(--sombra)}
 :root[data-area="lab"] .topo .marca-laboratorio h1{margin:0}
 :root[data-area="lab"] .topo .marca-laboratorio .subtitulo{margin-top:3px}

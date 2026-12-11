@@ -4,7 +4,7 @@
  * Estratégia: rede primeiro (pega atualizações quando há servidor) e cache como reserva.
  * Aumente VERSAO sempre que mudar a lista de ARQUIVOS.
  */
-const VERSAO = 'ab-lab-v64';
+const VERSAO = 'ab-lab-v65';
 const ARQUIVOS = [
   './',
   'index.html',
@@ -35,7 +35,6 @@ const ARQUIVOS = [
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
-  'icons/simbolo-umbrella.svg',
 ];
 
 self.addEventListener('install', (evento) => {
