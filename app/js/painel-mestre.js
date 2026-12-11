@@ -385,13 +385,19 @@ function desenharCombateMestre(){
   for(const p of combateMestre.participantes){
     const li=document.createElement('li');li.className='combate-participante '+(p.tipo==='personagem'?'personagem':'criatura')+(p.id===combateMestre.turnoAtual?' turno-atual':'')+(p.entradaTardia?' entrada-tardia':'');
     const fichaDoPersonagem=p.tipo==='personagem'&&p.fichaId?(resumoFichasMestre||[]).find(f=>String(f.id)===String(p.fichaId)):null;
+    const criaturaDoCatalogo=p.tipo==='criatura'?(window.BESTIARIO_AB||[]).find(c=>String(c.id)===String(p.criaturaId)):null;
+    const categoriaAmeaca=criaturaDoCatalogo?.categoria??p.categoria;
+    const pontosAmeaca=criaturaDoCatalogo?.pontos??p.pontos;
     const resumoCabecalho=p.tipo==='personagem'&&fichaDoPersonagem?[
       ['PV',fichaDoPersonagem.pv?.atual+'/'+fichaDoPersonagem.pv?.maximo],['SA',fichaDoPersonagem.sa?.atual+'/'+fichaDoPersonagem.sa?.maximo],['BI',fichaDoPersonagem.bi?.atual+'/'+fichaDoPersonagem.bi?.maximo]
-    ]:[['PV',p.pvAtual+'/'+p.pvMaximo],['Defesa',p.defesa],['Iniciativa',iniciativaDefinida(p)?p.iniciativa:'—']].filter(x=>x[1]!==undefined);
+    ]:[
+      ...(p.tipo==='criatura'?[['Ameaça',String(categoriaAmeaca||'—')+(pontosAmeaca!==undefined&&pontosAmeaca!==null?' ('+pontosAmeaca+')':'')]]:[]),
+      ['PV',p.pvAtual+'/'+p.pvMaximo],['Defesa',p.defesa],['Iniciativa',iniciativaDefinida(p)?p.iniciativa:'—']
+    ].filter(x=>x[1]!==undefined);
     const {card:cartao,corpo:conteudoCard}=criarCartaoMestreExpansivel({
       nome:p.nome,subtitulo:(p.tipo==='criatura'?'Criatura':'Personagem'+(fichaDoPersonagem?' · '+fichaDoPersonagem.jogador:''))+(p.entradaTardia?' · entrou após o início':''),
       classe:'combate-card-compartilhado '+(p.id===combateMestre.turnoAtual?'turno-atual':'') ,
-      aberto:Boolean(combateMestre.combateAtivo&&p.id===combateMestre.turnoAtual),resumo:resumoCabecalho
+      aberto:Boolean(combateMestre.combateAtivo&&p.id===combateMestre.turnoAtual),resumo:resumoCabecalho,chaveEstado:'combate:'+String(p.id)
     });
     const identidade=document.createElement('div');identidade.className='combate-identidade';
     const nome=document.createElement('strong');nome.textContent=p.nome;
@@ -604,10 +610,14 @@ function definirModoPainel(modo) {
 }
 
 /* Cartão operacional compartilhado: usado na página Fichas e em Combate. */
-function criarCartaoMestreExpansivel({nome,subtitulo='',classe='',aberto=false,resumo=[]}) {
+const estadoExpansaoCartoesMestre = new Map();
+function criarCartaoMestreExpansivel({nome,subtitulo='',classe='',aberto=false,resumo=[],chaveEstado=''}) {
   const card=document.createElement('details');
   card.className='ficha-mestre-card '+classe;
-  card.open=Boolean(aberto);
+  const chave=String(chaveEstado||'');
+  if(chave && estadoExpansaoCartoesMestre.has(chave))card.open=estadoExpansaoCartoesMestre.get(chave);
+  else {card.open=Boolean(aberto);if(chave)estadoExpansaoCartoesMestre.set(chave,card.open);}
+  if(chave)card.addEventListener('toggle',()=>estadoExpansaoCartoesMestre.set(chave,card.open));
   const cabecalho=document.createElement('summary');cabecalho.className='ficha-mestre-cabecalho';
   const identificacao=document.createElement('span');identificacao.className='ficha-mestre-identificacao';
   const titulo=document.createElement('strong');titulo.textContent=nome||'Sem nome';
@@ -703,7 +713,8 @@ function montarResumoFichasMestre() {
   for(const ficha of resumoFichasMestre){
     const {card,corpo}=criarCartaoMestreExpansivel({
       nome:ficha.personagem,subtitulo:'Jogador: '+ficha.jogador,
-      resumo:[['PV',ficha.pv?.atual+'/'+ficha.pv?.maximo],['SA',ficha.sa?.atual+'/'+ficha.sa?.maximo],['BI',ficha.bi?.atual+'/'+ficha.bi?.maximo]]
+      resumo:[['PV',ficha.pv?.atual+'/'+ficha.pv?.maximo],['SA',ficha.sa?.atual+'/'+ficha.sa?.maximo],['BI',ficha.bi?.atual+'/'+ficha.bi?.maximo]],
+      chaveEstado:'ficha:'+String(ficha.id)
     });
     preencherResumoOperacionalFicha(corpo,ficha);
     fila.append(card);

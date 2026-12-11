@@ -1210,3 +1210,16 @@ progress::-moz-progress-bar { background: var(--acento); }
 @media (max-width: 390px) {
   .editor-ficha #secao-atributos .pericias-grade { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Perseguidor no Painel do Mestre: manter rótulos textuais, sem pictogramas decorativos. */
+:root[data-area="mestre"] #cartao-perseguidor-mestre .cr-pv > strong::before,
+:root[data-area="mestre"] #cartao-perseguidor-mestre .cr-resumo .cr-chip:nth-child(4) small::before,
+:root[data-area="mestre"] #cartao-perseguidor-mestre .cr-testes .cr-teste small::before,
+:root[data-area="mestre"] #cartao-perseguidor-mestre .cr-chip[data-periculosidade]::before{
+  content:none!important;display:none!important
+}
+:root[data-area="mestre"] #cartao-perseguidor-mestre .cr-resumo .cr-chip:nth-child(4) small,
+:root[data-area="mestre"] #cartao-perseguidor-mestre .cr-testes .cr-teste:nth-child(n+5):nth-child(-n+9) small{
+  font-size:inherit!important
+}

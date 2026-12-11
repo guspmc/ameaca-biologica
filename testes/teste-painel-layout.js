@@ -58,6 +58,7 @@ assert.match(conteudo, /desenharConteudoMestre\(\);\s*globalThis\.restaurarPagin
 // pictogramas decorativos não substituem os rótulos textuais dos dados.
 const criaturaUi = fs.readFileSync(path.join(__dirname, '../app/js/criatura-ui.js'), 'utf8');
 const temaMestre = fs.readFileSync(path.join(__dirname, '../app/css/tema-mestre.css'), 'utf8');
+const temaDossie = fs.readFileSync(path.join(__dirname, '../app/css/tema-dossie.css'), 'utf8');
 
 assert.match(temaMestre, /\.combate-lista\{grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,390px\),1fr\)\)/,
   'Os cards de Combate devem aproveitar a largura em colunas responsivas.');
@@ -110,3 +111,19 @@ assert.match(temaMestre, /\.combate-participante \.cr-testes \.cr-teste small::b
   'Os pictogramas dos testes de Criaturas devem ser removidos em Combate.');
 assert.match(temaMestre, /\.combate-participante \.resumo-grade-mestre > div > span\.dica::before\{content:none!important/,
   'Os pictogramas dos indicadores de Personagens devem ser removidos em Combate.');
+
+
+assert.match(mestre, /const estadoExpansaoCartoesMestre = new Map\(\)/,
+  'O estado manual de expansão dos cartões deve sobreviver a redesenhos.');
+assert.match(mestre, /card\.addEventListener\('toggle',[\s\S]*?estadoExpansaoCartoesMestre\.set\(chave,card\.open\)/,
+  'Abrir e fechar cartões deve ser uma ação manual persistente.');
+assert.match(mestre, /chaveEstado:'ficha:'\+String\(ficha\.id\)/,
+  'Cada Ficha deve preservar seu próprio estado de expansão.');
+assert.match(mestre, /chaveEstado:'combate:'\+String\(p\.id\)/,
+  'Cada participante do Combate deve preservar seu próprio estado de expansão.');
+assert.match(mestre, /\['Ameaça',String\(categoriaAmeaca\|\|'—'\)/,
+  'O nível de Ameaça da Criatura deve aparecer no cabeçalho do card de Combate.');
+assert.match(temaDossie, /#cartao-perseguidor-mestre \.cr-testes \.cr-teste small::before\{\s*content:none!important/,
+  'Os ícones dos testes devem ser removidos especificamente no cartão Perseguidor.');
+assert.match(temaDossie, /#cartao-perseguidor-mestre \.cr-pv > strong::before/,
+  'O ícone de PV deve ser removido especificamente no cartão Perseguidor.');
