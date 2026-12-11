@@ -355,7 +355,7 @@
 }
 
 
-/* Marca d'água institucional: o emblema do aplicativo fica atrás do conteúdo. */
+/* Marca d'água institucional: emblema completo, alto e alinhado à extrema direita. */
 :root[data-area="mestre"] #conteudo-mesa.painel-mestre{
   position:relative;
   isolation:isolate;
@@ -365,11 +365,11 @@
   position:absolute;
   z-index:-1;
   pointer-events:none;
-  top:2.5rem;
-  right:-3.5rem;
-  width:min(48vw,390px);
-  height:min(76vh,650px);
-  background:url("../icons/simbolo-umbrella.svg") center/contain no-repeat;
+  top:0;
+  bottom:0;
+  right:-1rem;
+  width:min(58vw,620px);
+  background:url("../icons/simbolo-umbrella.svg") right center/auto 100% no-repeat;
   opacity:.055;
   filter:grayscale(1) sepia(1) saturate(5) hue-rotate(305deg);
 }
@@ -393,7 +393,7 @@
 }
 @media(max-width:699px){
   :root[data-area="mestre"] #conteudo-mesa.painel-mestre::before{
-    top:5rem;right:-4.5rem;width:62vw;height:48vh;opacity:.035;
+    right:-.5rem;width:82vw;opacity:.04;
   }
   :root[data-area="mestre"] .painel-pagina-cabecalho h2::after{
     flex-basis:21px;width:21px;height:21px;
