@@ -123,7 +123,7 @@ assert.match(mestre, /chaveEstado:'combate:'\+String\(p\.id\)/,
   'Cada participante do Combate deve preservar seu próprio estado de expansão.');
 assert.match(mestre, /\['Ameaça',String\(categoriaAmeaca\|\|'—'\)/,
   'O nível de Ameaça da Criatura deve aparecer no cabeçalho do card de Combate.');
-assert.match(temaDossie, /:root\[data-area="mestre"\] #cartao-perseguidor-mestre \.cr-testes \.cr-teste small::before\{\s*content:none!important/,
+assert.match(temaDossie, /:root\[data-area="mestre"\]\s*#cartao-perseguidor-mestre\s+\.cr-testes\s+\.cr-teste\s+small::before\s*\{\s*content\s*:\s*none\s*!important/,
   'Os ícones dos testes devem ser removidos especificamente no cartão Perseguidor.');
 assert.match(temaDossie, /#cartao-perseguidor-mestre \.cr-pv > strong::before/,
   'O ícone de PV deve ser removido especificamente no cartão Perseguidor.');
