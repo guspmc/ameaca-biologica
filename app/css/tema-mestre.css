@@ -353,3 +353,49 @@
     transition:none!important;animation:none!important
   }
 }
+
+
+/* Marca d'água institucional: o emblema do aplicativo fica atrás do conteúdo. */
+:root[data-area="mestre"] #conteudo-mesa.painel-mestre{
+  position:relative;
+  isolation:isolate;
+}
+:root[data-area="mestre"] #conteudo-mesa.painel-mestre::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  top:2.5rem;
+  right:-3.5rem;
+  width:min(48vw,390px);
+  height:min(76vh,650px);
+  background:url("../icons/icon-512.png") center/contain no-repeat;
+  opacity:.055;
+  filter:grayscale(1) sepia(1) saturate(5) hue-rotate(305deg);
+}
+:root[data-area="mestre"] .painel-pagina-cabecalho h2{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:9px;
+}
+:root[data-area="mestre"] .painel-pagina-cabecalho h2::after{
+  content:"";
+  display:inline-block;
+  flex:0 0 25px;
+  width:25px;
+  height:25px;
+  background:url("../icons/icon-192.png") center/contain no-repeat;
+  opacity:.9;
+}
+:root[data-area="mestre"] .painel-pagina-cabecalho h2::before{
+  flex-basis:100%;
+}
+@media(max-width:699px){
+  :root[data-area="mestre"] #conteudo-mesa.painel-mestre::before{
+    top:5rem;right:-4.5rem;width:62vw;height:48vh;opacity:.035;
+  }
+  :root[data-area="mestre"] .painel-pagina-cabecalho h2::after{
+    flex-basis:21px;width:21px;height:21px;
+  }
+}
