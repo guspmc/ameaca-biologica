@@ -11,8 +11,8 @@ const mestre = fs.readFileSync(path.join(__dirname, '../app/js/painel-mestre.js'
 const ficha = fs.readFileSync(path.join(__dirname, '../app/js/ficha.js'), 'utf8');
 const conteudo = fs.readFileSync(path.join(__dirname, '../app/js/painel-mestre-conteudo.js'), 'utf8');
 
-assert.match(layout, /convite\.querySelector\('\.painel-pagina-cabecalho \.secao-selo'\)/,
-  'O selo deve ser buscado no cabeçalho real da página de Convite.');
+assert.match(layout, /mesa\.querySelector\('\.painel-pagina-cabecalho \.secao-selo'\)/,
+  'O selo deve ser buscado no cabeçalho real da página Mesa.');
 assert.match(layout, /if\s*\(selo\)\s*\{/,
   'A atualização do selo deve tolerar sua ausência sem interromper o Painel.');
 assert.doesNotMatch(layout, /querySelector\('summary \.secao-selo'\)/,
@@ -26,7 +26,7 @@ console.log('Inicialização e navegação do Painel do Mestre: OK');
 
 // Auditoria de roteamento: todos os destinos oficiais precisam ter chave estável e
 // o estado ativo deve sobreviver a redesenhos do conteúdo da Mesa.
-const secoes = ['convite','config','fichas','nivel','bau','perseguidor','combate','itens','conteudo','backup','limpeza'];
+const secoes = ['mesa','fichas','itens','perseguidor','combate','backup'];
 for (const chave of secoes) {
   assert.match(layout, new RegExp("chave: ['\\\"]" + chave + "['\\\"]"), 'Destino ausente: ' + chave);
 }
@@ -65,7 +65,7 @@ assert.match(temaMestre, /\.combate-lista\{grid-template-columns:repeat\(auto-fi
 assert.match(temaMestre, /\.personagens-fichas-lista\{grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,340px\),1fr\)\)/,
   'Os cards de Fichas devem aproveitar a largura em colunas responsivas.');
 
-assert.match(temaMestre, /data-painel="convite"\] \.secao-corpo\{\s*display:grid/,'Convite e seus cartões relacionados devem usar composição lado a lado em telas largas.');
+assert.match(temaMestre, /data-painel="mesa"\] \.secao-corpo\{\s*display:grid/,'A página Mesa (convite, jogadores, configurações e progressão) devem usar composição lado a lado em telas largas.');
 assert.match(temaMestre, /#cartao-bau-mestre\{\s*display:grid/,'O Baú deve separar conteúdo e formulário em colunas.');
 assert.match(temaMestre, /#cartao-limpeza-mesa\{\s*display:grid/,'A Limpeza deve distribuir seus blocos em colunas.');
 assert.match(temaMestre, /#cartao-perseguidor-mestre\{\s*display:grid/,'O Perseguidor deve aproveitar o espaço em telas largas.');

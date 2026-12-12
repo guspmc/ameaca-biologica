@@ -2,6 +2,10 @@
 
 Resumo, em linguagem simples, do que entrou em cada versão do Laboratório. Os detalhes técnicos (arquivos, funções, regras) ficam no `CLAUDE.md`.
 
+## v0.21
+- **Painel do Mestre com 6 páginas** (antes 11): **Mesa** (convite, pedidos e jogadores de um lado; configurações e progressão de Nível do outro), **Fichas**, **Itens e Docs.** (itens liberados, Baú Compartilhado e Conteúdo Personalizado), **Perseguidor**, **Combate** e **Backup** (backup, limpeza e encerrar a Mesa). Quem tinha uma página antiga salva cai na página nova que a absorveu.
+- **Ficha**: a Identificação volta a recolher depois que a Ficha é aprovada.
+
 ## v0.20
 - **Nova identidade visual** (entregue pelo ChatGPT e auditada): cada tela tem seus temas e o **seletor "Aparência"** fica no topo da tela aberta. Laboratório: RPD e Umbrella. Painel do Mestre: Arquivo do Mestre (padrão) e nove temas da série Resident Evil. Ficha: Arquivo do Jogador (padrão) e cinco temas de personagens. **Preto AMOLED** vale para tudo. A escolha fica salva no aparelho.
 - **Painel do Mestre em páginas**: cada um dos 11 destinos abre uma página própria pela barra de baixo, e o Painel lembra a página em que você estava (também ao recarregar). As Personagens da Mesa viraram cartões que abrem e fecham, na página Fichas e no Combate.

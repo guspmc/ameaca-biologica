@@ -14,28 +14,23 @@ O Painel do Mestre deve funcionar como o protótipo congelado: cada destino da n
 - Trocar de página leva o foco ao título da página e volta o conteúdo ao topo.
 - Em telas estreitas, a barra pode rolar horizontalmente; manter alvos de toque confortáveis.
 
-## Destinos e ordem oficial
-1. Convidar jogadores
-2. Configurações da Mesa
-3. Fichas de Personagem
-4. Progressão de Nível
-5. Baú Compartilhado
-6. Perseguidor
-7. Combate e iniciativa
-8. Itens liberados para o Inventário
-9. Painel de conteúdo
-10. Backup da Mesa
-11. Limpeza da Mesa
+## Destinos e ordem oficial (v0.21: 6 páginas)
+1. **Mesa**: Convidar jogadores (com Pedidos de entrada e Jogadores logo abaixo) numa coluna; Configurações da Mesa e Progressão de Nível na outra (empilhadas no celular)
+2. **Fichas** (Fichas de Personagem)
+3. **Itens e Docs.**: Itens liberados para o Inventário, Baú Compartilhado e Conteúdo Personalizado (antes "Painel de conteúdo"), nessa ordem
+4. **Perseguidor**
+5. **Combate** (Combate e iniciativa)
+6. **Backup**: Backup da Mesa, Limpeza da Mesa e Encerrar Mesa
 
-A ordem e os nomes curtos existentes em `SECOES_PAINEL` devem ser preservados. Não criar sidebar adicional: usar a navegação persistente já existente no app.
+A v0.21 reuniu os 11 destinos anteriores (decisão do dono). A ordem e os nomes estão em `SECOES_PAINEL`; `PAGINA_DO_CARTAO`, `ORDEM_DO_CARTAO` e `COLUNA_DO_CARTAO` dizem em que página, em que ordem e em que coluna cada cartão entra. Chaves de página salvas por versões anteriores (`convite`, `config`, `nivel`, `bau`, `conteudo`, `limpeza`) são convertidas por `PAGINA_LEGADA`. Não criar sidebar adicional: usar a navegação persistente já existente no app.
 
 ## Regras de compatibilidade
 - Esta é uma mudança de apresentação/navegação. Não alterar regras do RPG, cálculos, persistência de dados, API, servidor ou permissões.
 - Mover os cartões originais para os contêineres de página; não recriar os formulários.
 - Preservar IDs, atributos `data-*`, nomes de campos, callbacks, listeners, botões, confirmações e validações.
 - Preservar o comportamento assíncrono de Fichas de Personagem: o cartão carregado posteriormente deve continuar na página Fichas.
-- Preservar Pedidos de entrada e Jogadores dentro de Convidar jogadores.
-- Encerrar Mesa permanece na área Limpeza da Mesa.
+- Preservar Pedidos de entrada e Jogadores logo abaixo de Convidar jogadores (página Mesa).
+- Encerrar Mesa permanece no fim da página Backup, depois da Limpeza da Mesa.
 - O aviso de conexão pode permanecer global, fora das páginas.
 - O Mestre continua sem acesso às Fichas completas dos Jogadores. Somente os dados operacionais já autorizados podem ser exibidos.
 
@@ -53,7 +48,7 @@ A ordem e os nomes curtos existentes em `SECOES_PAINEL` devem ser preservados. N
 - Não remover nem simplificar funcionalidades existentes para caber no novo layout.
 
 ## Validação antes de integrar
-1. Confirmar que cada um dos 11 destinos abre somente sua página.
+1. Confirmar que cada um dos 6 destinos abre somente sua página.
 2. Confirmar destaque e estado acessível do destino ativo.
 3. Confirmar que a seleção de página é independente por Mesa.
 4. Confirmar que jogadores e solicitações continuam funcionando.
@@ -82,7 +77,7 @@ A ordem e os nomes curtos existentes em `SECOES_PAINEL` devem ser preservados. N
 - A página atual deve ser gravada em dois lugares: `#conteudo-mesa.dataset.painelAtivo` (estado imediato, preservado quando os filhos da raiz são redesenhados) e `localStorage['ab-painel-pagina:<mesaId>']` (persistência entre recargas).
 - Ao reconstruir a barra após um redesenho, priorizar uma chave válida em `dataset.painelAtivo` somente se `dataset.painelMesaId` corresponder à Mesa atual; usar o armazenamento local como recuperação em F5. Só usar Convite quando não existir escolha válida para aquela Mesa.
 - Depois de qualquer ação assíncrona ou submit, permanecer na página de origem. Isso vale para Combate, Conteúdo e os demais destinos.
-- Testar os 11 destinos, ações de salvar/adicionar/editar/excluir, navegação de ida e volta e F5 em cada destino.
+- Testar os 6 destinos, ações de salvar/adicionar/editar/excluir, navegação de ida e volta e F5 em cada destino.
 
 
 ## Regra de preservação visual

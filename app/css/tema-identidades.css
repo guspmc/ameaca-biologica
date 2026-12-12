@@ -191,17 +191,12 @@
   #ficha-barra-inferior #atalho-combate::before { content: "⚔"; }
   #ficha-barra-inferior #atalho-inventario::before { content: "▣"; }
 
-  #painel-barra-inferior #atalho-painel-convite::before { content: "✉"; }
-  #painel-barra-inferior #atalho-painel-config::before { content: "⚙"; }
+  #painel-barra-inferior #atalho-painel-mesa::before { content: "✉"; }
   #painel-barra-inferior #atalho-painel-fichas::before { content: "▤"; }
-  #painel-barra-inferior #atalho-painel-nivel::before { content: "↑"; }
-  #painel-barra-inferior #atalho-painel-bau::before { content: "▣"; }
+  #painel-barra-inferior #atalho-painel-itens::before { content: "◈"; }
   #painel-barra-inferior #atalho-painel-perseguidor::before { content: "◉"; }
   #painel-barra-inferior #atalho-painel-combate::before { content: "⚔"; }
-  #painel-barra-inferior #atalho-painel-itens::before { content: "◈"; }
-  #painel-barra-inferior #atalho-painel-conteudo::before { content: "▧"; }
   #painel-barra-inferior #atalho-painel-backup::before { content: "⤓"; }
-  #painel-barra-inferior #atalho-painel-limpeza::before { content: "⌫"; }
 }
 @media (min-width: 700px) {
   #ficha-barra-inferior .atalho::before { margin-right: 6px; }

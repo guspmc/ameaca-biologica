@@ -23,5 +23,5 @@ A implementação usa o mesmo construtor de cartão expansível nas páginas Fic
 
 
 ## Navegação responsiva
-- Desktop e smartphone usam a mesma barra persistente inferior, com os 11 destinos na ordem de `SECOES_PAINEL`; não há sidebar (removida na revisão visual; ver `docs/PAINEL-MESTRE-NAVEGACAO.md`).
+- Desktop e smartphone usam a mesma barra persistente inferior, com os 6 destinos na ordem de `SECOES_PAINEL`; não há sidebar (removida na revisão visual; ver `docs/PAINEL-MESTRE-NAVEGACAO.md`).
 - No smartphone a barra rola de lado e mostra um símbolo por destino (nome completo em `aria-label` e `title`).

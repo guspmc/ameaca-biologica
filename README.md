@@ -53,11 +53,11 @@ O Mestre **não abre as Fichas** dos Jogadores. No Painel ele só vê, em modo s
 - **Inventário em blocos** (um bloco por Espaço), **Baú Compartilhado** e **Troca entre Jogadores**.
 - **Subir de Nível** na própria Ficha Ativa, Descansos (Parcial e Completo), **Reanimação** e **Morte** conforme o livro, Duplicar e **Exportar/Importar** a Ficha em arquivo `.json`, **Exportar PDF** para leitura e impressão.
 
-**Painel do Mestre** (seções que abrem e fecham, com barra de atalhos)
-- **Convite** (código e QR Code), **configurações**, **progressão** (Missões e Marco Narrativo liberam o Nível), **itens liberados** para o Inventário.
-- **Baú Compartilhado** (itens, munição, Moedas, itens infinitos e histórico), **Perseguidor** (Marcadores de Som e ficha simplificada) e **Combate e iniciativa** (Bestiário com mini-ficha, Condições com duração, ordem de turnos).
-- **Painel de conteúdo**: anotações, encontros (orçamento por Nível), documentos, mapas, itens exclusivos.
-- **Backup da Mesa** (exportar e importar) e **Limpeza da Mesa**.
+**Painel do Mestre** (6 páginas, com barra de atalhos)
+- **Mesa**: convite (código e QR Code), pedidos e jogadores, configurações e **progressão** (Missões e Marco Narrativo liberam o Nível).
+- **Itens e Docs.**: **itens liberados** para o Inventário, **Baú Compartilhado** (itens, munição, Moedas, itens infinitos e histórico) e **Conteúdo Personalizado** (anotações, encontros com orçamento por Nível, documentos, mapas, itens exclusivos).
+- **Perseguidor** (Marcadores de Som e ficha simplificada) e **Combate** (Bestiário com mini-ficha, Condições com duração, ordem de turnos).
+- **Backup**: backup da Mesa (exportar e importar), limpeza e encerrar a Mesa.
 
 ## Como iniciar o servidor
 

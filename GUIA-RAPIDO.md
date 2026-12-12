@@ -50,20 +50,16 @@ Durante a sessão, a barra **Personagens da Mesa** (no topo do Painel) mostra qu
 
 ### 5. Conduzir a sessão
 
-O Painel é dividido em seções que abrem e fecham. A barra de baixo leva a cada uma.
+O Painel é dividido em 6 páginas. A barra de baixo leva a cada uma.
 
 | Seção | Para que serve |
 |---|---|
-| **Convite** | Código, QR Code, pedidos de entrada e lista de Jogadores |
-| **Mesa** | Mudar o nome, o limite de Jogadores e o Nível máximo |
+| **Mesa** | Código e QR Code, pedidos de entrada e lista de Jogadores; ao lado, nome da Mesa, limite de Jogadores, Nível máximo e a liberação de Nível (Missões ou Marco Narrativo) |
 | **Fichas** | Aprovar Fichas |
-| **Nível** | Liberar a subida de Nível (Missões Completadas ou Marco Narrativo) |
-| **Baú** | Baú Compartilhado: liberar Jogadores, colocar itens e munição |
+| **Itens e Docs.** | Itens do catálogo liberados aos Jogadores, Baú Compartilhado e Conteúdo Personalizado (anotações, encontros, documentos, mapas, itens seus) |
 | **Perseguidor** | Escolher o Perseguidor e acompanhar os Marcadores de Som |
 | **Combate** | Iniciativa, turnos, Criaturas e Condições |
-| **Itens** | Escolher quais itens do catálogo os Jogadores podem pegar |
-| **Conteúdo** | Anotações, encontros, documentos, mapas e itens exclusivos |
-| **Backup / Limpeza** | Salvar a Mesa em arquivo; apagar anexos e históricos que sobraram |
+| **Backup** | Salvar a Mesa em arquivo, apagar anexos e históricos que sobraram e encerrar a Mesa |
 
 **Combate em 5 passos**
 

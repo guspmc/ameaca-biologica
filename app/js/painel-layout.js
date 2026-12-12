@@ -6,20 +6,27 @@
  */
 // A ordem aqui é a ordem na tela e na barra inferior (decisão do dono, v0.18: do mais usado ao mais raro).
 const SECOES_PAINEL = [
-  { chave: 'convite', titulo: 'Convidar jogadores', curto: 'Convite' },
-  { chave: 'config', titulo: 'Configurações da Mesa', curto: 'Mesa' },
+  { chave: 'mesa', titulo: 'Mesa', curto: 'Mesa' },
   { chave: 'fichas', titulo: 'Fichas de Personagem', curto: 'Fichas' },
-  { chave: 'nivel', titulo: 'Progressão de Nível', curto: 'Nível' },
-  { chave: 'bau', titulo: 'Baú Compartilhado', curto: 'Baú' },
+  { chave: 'itens', titulo: 'Itens e Docs.', curto: 'Itens e Docs.' },
   { chave: 'perseguidor', titulo: 'Perseguidor', curto: 'Perseguidor' },
   { chave: 'combate', titulo: 'Combate e iniciativa', curto: 'Combate' },
-  { chave: 'itens', titulo: 'Itens liberados para o Inventário', curto: 'Itens' },
-  { chave: 'conteudo', titulo: 'Painel de conteúdo', curto: 'Conteúdo' },
-  { chave: 'backup', titulo: 'Backup da Mesa', curto: 'Backup' },
-  { chave: 'limpeza', titulo: 'Limpeza da Mesa', curto: 'Limpeza' },
+  { chave: 'backup', titulo: 'Backup', curto: 'Backup' },
 ];
+// v0.21: cada página reúne vários cartões. Aqui: a página de cada cartão e a ordem dentro da página.
+const PAGINA_DO_CARTAO = {
+  convite: 'mesa', 'sub:0:pedidos': 'mesa', 'sub:1:jogadores': 'mesa', config: 'mesa', nivel: 'mesa',
+  fichas: 'fichas', itens: 'itens', bau: 'itens', conteudo: 'itens',
+  perseguidor: 'perseguidor', combate: 'combate', backup: 'backup', limpeza: 'backup', encerrar: 'backup',
+};
+const ORDEM_DO_CARTAO = ['convite', 'sub:0:pedidos', 'sub:1:jogadores', 'config', 'nivel', 'fichas', 'itens', 'bau', 'conteudo', 'perseguidor', 'combate', 'backup', 'limpeza', 'encerrar'];
+// Página "Mesa": coluna 1 = convite e jogadores; coluna 2 = configurações e progressão.
+const COLUNA_DO_CARTAO = { convite: 'a', 'sub:0:pedidos': 'a', 'sub:1:jogadores': 'a', config: 'b', nivel: 'b' };
+// Páginas guardadas por versões anteriores (11 destinos) seguem para a página que absorveu o cartão.
+const PAGINA_LEGADA = { convite: 'mesa', config: 'mesa', nivel: 'mesa', bau: 'itens', conteudo: 'itens', limpeza: 'backup' };
+const chaveDePagina = (k) => PAGINA_LEGADA[k] || k;
 const CHAVE_PAGINA_PAINEL = 'ab-painel-pagina:';
-let paginaPainelAtiva = 'convite';
+let paginaPainelAtiva = 'mesa';
 function chavePaginaPainel() { return CHAVE_PAGINA_PAINEL + String(estado.mesaId || ''); }
 function guardarPaginaPainel(chave) {
   paginaPainelAtiva = chave;
@@ -86,28 +93,35 @@ function organizarPainelMestre() {
     raiz.classList.add('painel-mestre');
     const soltos = [...raiz.children].filter((el) => !el.classList.contains('painel-pagina'));
     const itens = soltos.map((el) => ({ el, chave: chaveDoCartaoPainel(el) }));
-    itens.sort((a, b) => (a.chave?.startsWith('sub:') ? 1 : 0) - (b.chave?.startsWith('sub:') ? 1 : 0));
     const secao = (chave) => raiz.querySelector(':scope > section.painel-pagina[data-painel="' + chave + '"]') || (() => {
       const def = SECOES_PAINEL.find((x) => x.chave === chave); const det = criarSecaoPainel(def); raiz.append(det); return det;
     })();
     for (const { el, chave } of itens) {
       if (chave === 'remover') { el.remove(); continue; }
-      if (chave === 'encerrar') { secao('limpeza').querySelector('.secao-corpo').append(el); continue; }
       if (!chave || chave === 'aviso') continue;
-      if (chave.startsWith('sub:')) {
-        const corpo = secao('convite').querySelector('.secao-corpo');
-        corpo.querySelector(':scope > [data-sub="' + chave + '"]')?.remove();
-        el.dataset.sub = chave; el.classList.add('sub-cartao');
-        // Pedidos de entrada antes de Jogadores.
-        const jogadores = corpo.querySelector(':scope > [data-sub="sub:1:jogadores"]');
-        if (chave === 'sub:0:pedidos' && jogadores) jogadores.before(el); else corpo.append(el);
-        continue;
+      const pagina = PAGINA_DO_CARTAO[chave];
+      if (!pagina) continue;
+      const corpo = secao(pagina).querySelector('.secao-corpo');
+      let destino = corpo;
+      if (pagina === 'mesa') {
+        const col = COLUNA_DO_CARTAO[chave];
+        destino = corpo.querySelector(':scope > [data-coluna="' + col + '"]') || (() => {
+          const c = document.createElement('div'); c.className = 'painel-coluna'; c.dataset.coluna = col;
+          corpo.append(c); return c;
+        })();
       }
-      const corpo = secao(chave).querySelector('.secao-corpo');
-      // Substitui o cartão anterior da mesma seção (e preserva os sub-cartões do convite).
-      for (const velho of [...corpo.children]) if (!velho.dataset.sub) velho.remove();
-      el.classList.add('cartao-principal');
-      corpo.prepend(el);
+      // Substitui o cartão anterior da mesma chave (os demais cartões da página ficam).
+      destino.querySelector(':scope > [data-cartao="' + chave + '"]')?.remove();
+      el.dataset.cartao = chave;
+      if (chave.startsWith('sub:')) { el.dataset.sub = chave; el.classList.add('sub-cartao'); }
+      else if (chave !== 'encerrar') el.classList.add('cartao-principal');
+      destino.append(el);
+    }
+    // Ordem dentro de cada página (e de cada coluna): a definida em ORDEM_DO_CARTAO.
+    for (const lugar of raiz.querySelectorAll('.painel-pagina .secao-corpo, .painel-pagina .painel-coluna')) {
+      const filhos = [...lugar.children].filter((e) => e.dataset.cartao);
+      const ordenados = [...filhos].sort((x, y) => ORDEM_DO_CARTAO.indexOf(x.dataset.cartao) - ORDEM_DO_CARTAO.indexOf(y.dataset.cartao));
+      if (ordenados.some((e, i) => e !== filhos[i])) for (const e of ordenados) lugar.append(e);
     }
     // Ordem final: aviso, seções na ordem definida, "Encerrar Mesa".
     const aviso = [...raiz.children].filter((e) => e.tagName === 'P');
@@ -116,11 +130,11 @@ function organizarPainelMestre() {
     const desejada = [...aviso, ...secoes, ...encerrar];
     const atual = [...raiz.children];
     if (desejada.length !== atual.length || desejada.some((e, i) => e !== atual[i])) raiz.append(...desejada);
-    // Selo de pedidos de entrada pendentes no Convite.
-    const convite = raiz.querySelector(':scope > section.painel-pagina[data-painel="convite"]');
-    if (convite) {
-      const n = convite.querySelector('[data-sub="sub:0:pedidos"] li')?.parentElement.children.length || 0;
-      const selo = convite.querySelector('.painel-pagina-cabecalho .secao-selo');
+    // Selo de pedidos de entrada pendentes na página Mesa.
+    const mesa = raiz.querySelector(':scope > section.painel-pagina[data-painel="mesa"]');
+    if (mesa) {
+      const n = mesa.querySelector('[data-sub="sub:0:pedidos"] li')?.parentElement.children.length || 0;
+      const selo = mesa.querySelector('.painel-pagina-cabecalho .secao-selo');
       if (selo) {
         selo.hidden = !n;
         selo.textContent = n ? n + (n === 1 ? ' pedido' : ' pedidos') : '';
@@ -161,10 +175,10 @@ function montarBarraInferiorPainel() {
   }
 
   // O estado no próprio nó sobrevive a redesenhos do conteúdo da Mesa (inclusive após salvar Combate/Conteúdo).
-  const paginaNoPainel = raiz.dataset.painelMesaId === String(estado.mesaId || '') ? raiz.dataset.painelAtivo : '';
-  try { paginaPainelAtiva = presentes.some((d) => d.chave === paginaNoPainel) ? paginaNoPainel : (localStorage.getItem(chavePaginaPainel()) || 'convite'); }
-  catch { paginaPainelAtiva = presentes.some((d) => d.chave === paginaNoPainel) ? paginaNoPainel : 'convite'; }
-  if (!presentes.some((d) => d.chave === paginaPainelAtiva)) paginaPainelAtiva = presentes[0]?.chave || 'convite';
+  const paginaNoPainel = chaveDePagina(raiz.dataset.painelMesaId === String(estado.mesaId || '') ? raiz.dataset.painelAtivo : '');
+  try { paginaPainelAtiva = presentes.some((d) => d.chave === paginaNoPainel) ? paginaNoPainel : chaveDePagina(localStorage.getItem(chavePaginaPainel()) || 'mesa'); }
+  catch { paginaPainelAtiva = presentes.some((d) => d.chave === paginaNoPainel) ? paginaNoPainel : 'mesa'; }
+  if (!presentes.some((d) => d.chave === paginaPainelAtiva)) paginaPainelAtiva = presentes[0]?.chave || 'mesa';
   exibirPaginaPainel(paginaPainelAtiva, false);
   if (typeof pgPosicionarBarra === 'function') pgPosicionarBarra();
 }
@@ -217,7 +231,7 @@ const renderizarMesaComLayoutOriginal = window.renderizarMesa;
 window.renderizarMesa = function (...args) {
   const raiz = $('conteudo-mesa');
   const mesaId = String(estado.mesaId || '');
-  const paginaAntes = raiz?.dataset.painelMesaId === mesaId ? raiz.dataset.painelAtivo : '';
+  const paginaAntes = chaveDePagina(raiz?.dataset.painelMesaId === mesaId ? raiz.dataset.painelAtivo : '');
   const resultado = renderizarMesaComLayoutOriginal.apply(this, args);
   if (estado.tela === 'mesa' && estado.mesaAtual?.papel === 'mestre') {
     if (paginaAntes && SECOES_PAINEL.some((d) => d.chave === paginaAntes)) {
@@ -233,9 +247,9 @@ window.renderizarMesa = function (...args) {
 globalThis.restaurarPaginaPainelMestre = function (mesaId = estado.mesaId) {
   const raiz = $('conteudo-mesa');
   if (!raiz || estado.tela !== 'mesa' || estado.mesaAtual?.papel !== 'mestre' || String(estado.mesaId || '') !== String(mesaId || '')) return;
-  const pagina = raiz.dataset.painelMesaId === String(mesaId || '') ? raiz.dataset.painelAtivo : '';
-  const salva = (() => { try { return localStorage.getItem(chavePaginaPainel()); } catch { return ''; } })();
-  const chave = SECOES_PAINEL.some((d) => d.chave === pagina) ? pagina : (SECOES_PAINEL.some((d) => d.chave === salva) ? salva : 'convite');
+  const pagina = chaveDePagina(raiz.dataset.painelMesaId === String(mesaId || '') ? raiz.dataset.painelAtivo : '');
+  const salva = (() => { try { return chaveDePagina(localStorage.getItem(chavePaginaPainel())); } catch { return ''; } })();
+  const chave = SECOES_PAINEL.some((d) => d.chave === pagina) ? pagina : (SECOES_PAINEL.some((d) => d.chave === salva) ? salva : 'mesa');
   organizarPainelMestre();
   exibirPaginaPainel(chave, false);
 };

@@ -580,7 +580,7 @@ function montarConteudoMestre() {
   if (estado.mesaAtual?.papel !== 'mestre' || $('bloco-conteudo-mestre')) return;
   const raiz = $('conteudo-mesa');
   const card = elemento('section', '', 'cartao painel-conteudo'); card.id = 'bloco-conteudo-mestre';
-  card.append(elemento('h2', 'Painel de conteúdo'));
+  card.append(elemento('h2', 'Conteúdo Personalizado'));
   const menu = elemento('nav', '', 'menu-conteudo-mestre'); menu.setAttribute('aria-label', 'Seções do Painel do Mestre');
   const abas = [['itens','Itens'],['documentos','Docs / Files'],['mapas','Mapas'],['bestiario','Bestiário'],['encontros','Encontros e notas']];
   const paineis = {};
