@@ -301,14 +301,22 @@ function empateIniciativaMestre(){
   return a.some((p,i)=>a.some((q,j)=>j>i&&q.iniciativa===p.iniciativa&&q.agi===p.agi));
 }
 function descreverFimCondicao(p,c){return 'A condição '+c.nome+' de '+p.nome+' terminou.';}
+/* v0.22: o cartão de quem acaba de agir recolhe e o de quem age agora expande; os demais ficam como estavam. */
+let turnoJaAcompanhado=null;
+function acompanharTurnoNosCartoes(anteriorId,novoId){
+  if(anteriorId!==null&&anteriorId!==undefined&&anteriorId!==novoId)estadoExpansaoCartoesMestre.set('combate:'+String(anteriorId),false);
+  if(novoId!==null&&novoId!==undefined)estadoExpansaoCartoesMestre.set('combate:'+String(novoId),true);
+}
 function avancarTurnoCombate(){
   const lista=combateMestre.participantes;if(!lista.length)return;
   if(!combateMestre.combateAtivo){
     if(lista.some(p=>!iniciativaDefinida(p))){mensagem($('combate-msg'),'Informe a Iniciativa de todos os participantes antes de começar.','aviso');return;}
     ordenarCombateMestre();combateMestre.combateAtivo=true;combateMestre.rodada=1;combateMestre.turnoAtual=lista[0].id;
+    acompanharTurnoNosCartoes(null,combateMestre.turnoAtual);
     salvarCombateMestre();return;
   }
   const i=lista.findIndex(p=>p.id===combateMestre.turnoAtual);
+  const turnoAnterior=combateMestre.turnoAtual;
   const avisos=[];
   // Ao fim do turno de quem agiu, a Duração das condições dele diminui; ao chegar a 0, a condição termina.
   if(i>=0){
@@ -329,6 +337,7 @@ function avancarTurnoCombate(){
     }
     combateMestre.rodada++;combateMestre.turnoAtual=lista[0].id;
   } else combateMestre.turnoAtual=lista[i+1].id;
+  acompanharTurnoNosCartoes(turnoAnterior,combateMestre.turnoAtual);
   const atual=lista.find(p=>p.id===combateMestre.turnoAtual);
   if(atual?.perseguidor&&atual.fase==='perseguicao'&&atual.aguardandoRetorno&&atual.rodadasAtordoado===0){
     atual.pvAtual=atual.pvPerseguicaoMaximo;atual.pvMaximo=atual.pvPerseguicaoMaximo;
@@ -341,7 +350,7 @@ function avancarTurnoCombate(){
 function removerParticipanteCombate(id){
   const i=combateMestre.participantes.findIndex(p=>p.id===id);if(i<0)return;
   const eraAtual=combateMestre.turnoAtual===id;combateMestre.participantes.splice(i,1);
-  if(eraAtual)combateMestre.turnoAtual=combateMestre.participantes[Math.min(i,combateMestre.participantes.length-1)]?.id||null;
+  if(eraAtual){combateMestre.turnoAtual=combateMestre.participantes[Math.min(i,combateMestre.participantes.length-1)]?.id||null;if(combateMestre.combateAtivo)acompanharTurnoNosCartoes(id,combateMestre.turnoAtual);}
   salvarCombateMestre();
 }
 function novoCombateMestre(){
@@ -382,6 +391,9 @@ function removerCondicaoCombate(id,condicaoId){
 function desenharCombateMestre(){
   const raiz=$('bloco-combate-mestre');if(!raiz||!combateMestre)return;
   const lista=$('combate-lista');lista.replaceChildren();
+  // O turno também pode mudar por outro aparelho (consulta a cada 4 s): os cartões acompanham em qualquer caso.
+  const turnoDoCombate=combateMestre.combateAtivo?combateMestre.turnoAtual:null;
+  if(turnoDoCombate!==turnoJaAcompanhado){acompanharTurnoNosCartoes(turnoJaAcompanhado,turnoDoCombate);turnoJaAcompanhado=turnoDoCombate;}
   for(const p of combateMestre.participantes){
     const li=document.createElement('li');li.className='combate-participante '+(p.tipo==='personagem'?'personagem':'criatura')+(p.id===combateMestre.turnoAtual?' turno-atual':'')+(p.entradaTardia?' entrada-tardia':'');
     const fichaDoPersonagem=p.tipo==='personagem'&&p.fichaId?(resumoFichasMestre||[]).find(f=>String(f.id)===String(p.fichaId)):null;

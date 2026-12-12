@@ -2,6 +2,9 @@
 
 Resumo, em linguagem simples, do que entrou em cada versão do Laboratório. Os detalhes técnicos (arquivos, funções, regras) ficam no `CLAUDE.md`.
 
+## v0.22
+- **Combate**: com o combate iniciado, o cartão de quem age agora expande sozinho e o de quem acabou de agir recolhe; os demais cartões ficam como estavam (se você abriu um à mão, ele continua aberto). Vale ao iniciar, em "Próximo turno", na virada de rodada e quando o turno muda por outro aparelho.
+
 ## v0.21
 - **Painel do Mestre com 6 páginas** (antes 11): **Mesa** (convite, pedidos e jogadores de um lado; configurações e progressão de Nível do outro), **Fichas**, **Itens e Docs.** (itens liberados, Baú Compartilhado e Conteúdo Personalizado), **Perseguidor**, **Combate** e **Backup** (backup, limpeza e encerrar a Mesa). Quem tinha uma página antiga salva cai na página nova que a absorveu.
 - **Ficha**: a Identificação volta a recolher depois que a Ficha é aprovada.
