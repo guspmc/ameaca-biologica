@@ -102,7 +102,7 @@ A implementação visual da navegação agora usa **páginas independentes**, co
 - A página ativa é isolada por Mesa. O primeiro acesso a uma Mesa começa em Mesa.
 - Encerrar Mesa fica no fim da página Backup, depois da Limpeza da Mesa.
 - Manter a navegação funcional em desktop, smartphone e PWA, inclusive Offline/Local.
-- Esta implementação está na branch `jill/painel-mestre-layout`; não sobrescrever, descartar ou reverter suas alterações ao trabalhar na `main` ou em outras branches. Comparar branches antes de qualquer integração.
+- Esta implementação já está integrada na `main` (v0.20/v0.21). As branches antigas do ChatGPT (`jill/painel-do-mestre`, `jill/painel-mestre-layout`, `visual/temas`) estão 100% dentro da `main` e podem ser apagadas; novos ajustes visuais nascem de uma branch nova criada a partir da `main`.
 
 
 ## Diretriz atual — identidade visual do Painel do Mestre
@@ -125,7 +125,7 @@ A branch `visual/temas` também contém uma versão anterior de `temas.js`, `tem
 
 
 ## Consolidação visual e prevenção de travamento (dezembro/2026)
-- As entregas de `visual/temas` e `jill/painel-mestre-layout` passam a ser mantidas na branch `jill/painel-mestre-layout`; não duplicar o sistema de temas nem sobrescrever `temas.js` sem revisar o observador.
+- As entregas de `visual/temas` e `jill/painel-mestre-layout` já estão na `main`; não duplicar o sistema de temas nem sobrescrever `temas.js` sem revisar o observador.
 - O seletor de aparência não deve criar ou atualizar logos RPD/Umbrella. Os emblemas SVG aproximados foram removidos por não serem reproduções oficiais.
 - O `MutationObserver` de `temas.js` deve reagir apenas a alterações estruturais/visibilidade relevantes das telas. Ignorar mutações geradas pelo próprio seletor e pela faixa de condições, para impedir ciclos de observação.
 - Ao alterar CSS/JS em cache, incrementar a versão do Service Worker (`app/sw.js`). A versão atual está em `app/sw.js` (`VERSAO`; hoje `ab-lab-v67`).
