@@ -392,10 +392,10 @@ function desenharCombateMestre(){
       ['PV',fichaDoPersonagem.pv?.atual+'/'+fichaDoPersonagem.pv?.maximo],['SA',fichaDoPersonagem.sa?.atual+'/'+fichaDoPersonagem.sa?.maximo],['BI',fichaDoPersonagem.bi?.atual+'/'+fichaDoPersonagem.bi?.maximo]
     ]:[
       ...(p.tipo==='criatura'?[['Ameaça',String(categoriaAmeaca||'—')+(pontosAmeaca!==undefined&&pontosAmeaca!==null?' ('+pontosAmeaca+')':'')]]:[]),
-      ['PV',p.pvAtual+'/'+p.pvMaximo],['Defesa',p.defesa],['Iniciativa',iniciativaDefinida(p)?p.iniciativa:'—']
+      ['PV',p.pvAtual!==undefined&&p.pvAtual!==null?p.pvAtual+'/'+p.pvMaximo:undefined],['Defesa',p.defesa],['Iniciativa',iniciativaDefinida(p)?p.iniciativa:'—']
     ].filter(x=>x[1]!==undefined);
     const {card:cartao,corpo:conteudoCard}=criarCartaoMestreExpansivel({
-      nome:p.nome,subtitulo:(p.tipo==='criatura'?'Criatura':'Personagem'+(fichaDoPersonagem?' · '+fichaDoPersonagem.jogador:''))+(p.entradaTardia?' · entrou após o início':''),
+      nome:p.nome,subtitulo:(p.tipo==='criatura'?'Criatura':'Personagem'+(fichaDoPersonagem?' · '+fichaDoPersonagem.jogador:'')+rotuloMorteMestre(fichaDoPersonagem))+(p.entradaTardia?' · entrou após o início':''),
       classe:'combate-card-compartilhado '+(p.id===combateMestre.turnoAtual?'turno-atual':'') ,
       aberto:Boolean(combateMestre.combateAtivo&&p.id===combateMestre.turnoAtual),resumo:resumoCabecalho,chaveEstado:'combate:'+String(p.id)
     });
@@ -609,6 +609,11 @@ function definirModoPainel(modo) {
   const sortear = $('encontro-sortear'); if (sortear) sortear.hidden = !modoAuto();
 }
 
+/* Marca curta de Morte no cabeçalho do cartão (o texto completo e o botão Reverter ficam no corpo). */
+function rotuloMorteMestre(ficha) {
+  if (!ficha || !ficha.morte) return '';
+  return ' · ' + (ficha.morte.definitiva ? '† Morte definitiva' : ficha.morte.total > 1 ? '† Morte ×' + ficha.morte.total : '† Morte');
+}
 /* Cartão operacional compartilhado: usado na página Fichas e em Combate. */
 const estadoExpansaoCartoesMestre = new Map();
 function criarCartaoMestreExpansivel({nome,subtitulo='',classe='',aberto=false,resumo=[],chaveEstado=''}) {
@@ -712,7 +717,7 @@ function montarResumoFichasMestre() {
   }
   for(const ficha of resumoFichasMestre){
     const {card,corpo}=criarCartaoMestreExpansivel({
-      nome:ficha.personagem,subtitulo:'Jogador: '+ficha.jogador,
+      nome:ficha.personagem,subtitulo:'Jogador: '+ficha.jogador+rotuloMorteMestre(ficha),
       resumo:[['PV',ficha.pv?.atual+'/'+ficha.pv?.maximo],['SA',ficha.sa?.atual+'/'+ficha.sa?.maximo],['BI',ficha.bi?.atual+'/'+ficha.bi?.maximo]],
       chaveEstado:'ficha:'+String(ficha.id)
     });

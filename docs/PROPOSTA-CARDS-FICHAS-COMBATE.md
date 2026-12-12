@@ -23,50 +23,5 @@ A implementação usa o mesmo construtor de cartão expansível nas páginas Fic
 
 
 ## Navegação responsiva
-- Desktop: sidebar persistente à esquerda, marca compacta e destinos em lista vertical, como no protótipo.
-- Smartphone: mantém a navegação inferior persistente e rolável; a sidebar fica oculta.
-- Os dois menus compartilham os mesmos destinos, estado ativo e persistência por Mesa.
-
-- Sidebar desktop organizada nos grupos Mesa, Encontros, Arquivos e Administração, preservando a ordem dos 11 destinos definidos para o Painel.
-
-- Abas horizontais do Painel de conteúdo receberam o tratamento de navegação contextual do protótipo; seus painéis internos e a área de Combate receberam superfícies editoriais consistentes.
-
-- Cabeçalho do Mestre persistente em desktop e smartphone; conteúdo organizado em cartões editoriais, mantendo a identidade visual configurável por tema.
-
-
-## Mapeamento de fidelidade ao protótipo congelado
-
-| Elemento do protótipo | Aplicação real |
-|---|---|
-| Navegação | Cabeçalho superior e barra inferior persistentes; sem barra lateral. |
-| Cabeçalho do Terminal | Cabeçalho da Mesa com ações reais, persistente em desktop e smartphone. |
-| Páginas independentes | As 11 seções definidas para o Painel continuam sendo páginas próprias. |
-| Cartões com resumo e expansão | Cards compartilhados de Personagens e Criaturas, com conteúdo operacional real. |
-| Destaque do turno atual | Card do participante ativo abre e recebe destaque visual durante o combate. |
-| Abas horizontais | Abas reais do Painel de Conteúdo recebem tratamento visual contextual. |
-| Superfícies editoriais | Bordas, acento lateral, raios, sombras discretas e hierarquia de títulos aplicados aos cartões e painéis. |
-
-## Limites intencionais
-- O protótipo contém dados demonstrativos e ações simuladas. Não copiar esses dados nem substituir fluxos reais por simulações.
-- Não reorganizar as 11 seções nem mover funcionalidades entre elas sem decisão explícita do dono do projeto.
-- Não introduzir dados de Missões, Encontros ou Arquivos que a aplicação real ainda não possua.
-- A identidade visual definitiva permanece pendente; cores e temas devem continuar configuráveis.
-- A validação visual em navegador, desktop, smartphone, instalação PWA e modo offline será feita em testes humanos somente quando a implementação atingir 100%.
-
-
-## Critério de conclusão desta etapa
-- [x] Navegação original preservada: cabeçalho superior e barra inferior persistentes, sem barra lateral.
-- [x] Cards expansíveis compartilhados entre Fichas e Combate.
-- [x] Destaque e expansão automática do turno atual.
-- [x] Resumo operacional de Personagens sem acesso à Ficha completa.
-- [x] PV de Criatura editável e PV de Personagem somente leitura.
-- [x] Abas e painéis contextuais com estilo alinhado ao protótipo.
-- [x] Documentação atualizada para integração com Claude.
-- [x] Testes automatizados da correção atual aprovados no CI (commit `dd122747`).
-- [ ] Testes humanos em navegador, desktop, smartphone, instalação PWA e modo offline.
-
-A implementação visual permanece em revisão; não declarar 100% até a conclusão dos testes e da conferência visual humana.
-
-
-## Correção de escopo (10/12/2026)
-A navegação lateral foi removida. A adaptação visual deve atuar somente no miolo das páginas; preservar cabeçalho superior, barra inferior e fluxo de navegação já existente. Em Combate, usar rótulos textuais, sem pictogramas decorativos.
+- Desktop e smartphone usam a mesma barra persistente inferior, com os 11 destinos na ordem de `SECOES_PAINEL`; não há sidebar (removida na revisão visual; ver `docs/PAINEL-MESTRE-NAVEGACAO.md`).
+- No smartphone a barra rola de lado e mostra um símbolo por destino (nome completo em `aria-label` e `title`).

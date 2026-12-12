@@ -148,3 +148,6 @@ No alto da Ficha (e do Painel) há dois botões, **Manual** e **Auto**:
 | Quero uma cópia de segurança | Mestre: **Backup da Mesa → Exportar Mesa**, ou copie a pasta `servidor/dados/` com o servidor fechado. Jogador: **Exportar arquivo** na Ficha |
 
 Mais detalhes sobre o app, o PWA e os dados estão no [README](README.md).
+
+## Mudar a aparência
+Em qualquer tela existe o menu **Aparência** (no topo da tela do Laboratório, da Ficha ou da página do Painel). Escolha o tema que preferir; ele fica salvo **neste aparelho** e não muda o dos outros jogadores. **Preto AMOLED** deixa tudo em preto, bom para o escuro e para economizar bateria.
