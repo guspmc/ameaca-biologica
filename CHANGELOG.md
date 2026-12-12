@@ -2,7 +2,8 @@
 
 Resumo, em linguagem simples, do que entrou em cada versão do Laboratório. Os detalhes técnicos (arquivos, funções, regras) ficam no `CLAUDE.md`.
 
-## v0.22
+## v0.22 — BETA
+Primeira versão beta pública (tag `v0.22-beta`).
 - **Combate**: com o combate iniciado, o cartão de quem age agora expande sozinho e o de quem acabou de agir recolhe; os demais cartões ficam como estavam (se você abriu um à mão, ele continua aberto). Vale ao iniciar, em "Próximo turno", na virada de rodada e quando o turno muda por outro aparelho.
 
 ## v0.21

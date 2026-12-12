@@ -149,4 +149,4 @@ Tudo fica no computador do Mestre, na pasta `servidor/dados/` (não vai para o G
 
 ## Planos
 
-O ajuste visual e a **escolha de temas** (botão **Aparência**, v0.20) já entraram. Faltam os testes humanos finais, o **beta**, a **versão para Linux** e, se for viável, uma versão para **Android**.
+O ajuste visual e a **escolha de temas** (botão **Aparência**, v0.20) já entraram. A **v0.22 é o beta** (tag `v0.22-beta`): vale para jogar e testar; relate qualquer problema. Falta a **versão para Linux** e, se for viável, uma versão para **Android**.
