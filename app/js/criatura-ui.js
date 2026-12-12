@@ -117,7 +117,7 @@ function miniFichaCriatura(p) {
   const auto = typeof modoAuto === 'function' && modoAuto();
   const persegue = p.perseguidor && p.fase === 'perseguicao';
   const chave = (x) => p.id + ':' + x;
-  const ficha = h('div', { class: 'criatura-ficha' });
+  const ficha = h('div', { class: 'criatura-ficha combate-ficha-detalhes' });
 
   // Resumo: Ameaça, Tamanho, Movimento, Defesa, Função e os limiares de Dano Massivo e Vulnerável.
   const ameaca = c.categoria + (c.pontos ? ` (${c.pontos})` : '');

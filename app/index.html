@@ -10,6 +10,9 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/estilo.css">
   <link rel="stylesheet" href="css/tema-dossie.css">
+  <link rel="stylesheet" href="css/tema-identidades.css">
+  <link rel="stylesheet" href="css/tema-mestre.css">
+  <script src="js/temas.js"></script>
 </head>
 <body>
   <main id="app">
@@ -17,7 +20,6 @@
     <!-- Tela 1: login -->
     <section id="tela-login" class="tela" hidden>
       <header class="marca">
-        <img src="icons/icon-192.png" alt="" width="88" height="88">
         <h1>Laboratório</h1>
         <p class="subtitulo">Ameaça Biológica RPG</p>
       </header>
@@ -40,9 +42,11 @@
     <!-- Tela 2: Laboratório -->
     <section id="tela-lab" class="tela" hidden>
       <header class="topo">
-        <div>
-          <h1>Laboratório</h1>
-          <p class="subtitulo">Olá, <strong id="nome-usuario"></strong></p>
+        <div class="marca-laboratorio">
+          <div>
+            <h1>Laboratório</h1>
+            <p class="subtitulo">Olá, <strong id="nome-usuario"></strong></p>
+          </div>
         </div>
         <button id="btn-sair" class="botao discreto" type="button">Sair</button>
       </header>

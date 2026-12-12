@@ -193,7 +193,7 @@ function criarBarraInferior() {
         class: 'atalho' + (secaoAtual === s.id ? ' ativo' : ''),
         id: 'atalho-' + s.id,
         onclick: () => irParaSecao(s.id),
-      }, s.label)));
+      }, h('span', { class: 'atalho-texto' }, s.label))));
 }
 
 // O atalho destacado acompanha a seção que está na tela enquanto a pessoa rola a Ficha.
@@ -292,6 +292,10 @@ function secaoIdentificacao(d) {
   function mudou(campo, valor) {
     if (campo === 'nivel') valor = Math.min(nivelTeto(), Math.max(1, Math.trunc(Number(valor)) || 1));
     fichaAtual.dados[campo] = valor;
+    if (campo === 'nome') {
+      const titulo = document.querySelector('.ficha-identidade-nome');
+      if (titulo) titulo.textContent = valor || 'Personagem sem nome';
+    }
     if (campo === 'origem') {
       // Resetar escolhas de perícia da origem quando a origem muda.
       fichaAtual.dados.origemTreino = '';
@@ -353,7 +357,7 @@ function secaoIdentificacao(d) {
       oninput: (e) => mudou('historia', e.target.value) }, d.historia));
 
   return h('div', { id: 'secao-identificacao', class: 'secao' },
-    recolher('identificacao', 'Identificação' + (d.nome ? ` · ${d.nome}` : ''), travar(campos), emEdicaoLivre() && !emEvolucao()));
+    recolher('identificacao', 'Identificação' + (d.nome ? ` · ${d.nome}` : ''), travar(campos), true));
 }
 
 /* ---------- Seção: Atributos e Perícias ---------- */
@@ -594,19 +598,20 @@ function secaoAtributos(d) {
           h('option', { value: pid, selected: pid === d.treinoExtra }, periciasPorId[pid] || pid)))
     : null;
 
-  const abertoAtr = emEvolucao() ? !!g.atributo : emEdicaoLivre();
-  const abertoPer = emEvolucao() ? !!g.pontoPericia : emEdicaoLivre();
-  const abertoHab = emEvolucao() ? !!g.habilidade : emEdicaoLivre();
+  // Seções centrais começam visíveis como no protótipo; continuam recolhíveis e lembram a escolha.
+  const abertoAtr = emEvolucao() ? !!g.atributo : true;
+  const abertoPer = emEvolucao() ? !!g.pontoPericia : true;
+  const abertoHab = emEvolucao() ? !!g.habilidade : true;
   const evolucaoEmFoco = emEvolucao();
 
   return h('div', { id: 'secao-atributos', class: 'secao' },
     recolher('atributos', `Atributos (${somaAtual}/${totalPermitido})`, travarAtiva(h('div', {},
       h('p', { class: 'dica' }, `Máximo ${maxPorAtributo} por Atributo neste Nível`),
-      ...LIVRO.ATRIBUTOS.map(atributoEl))), abertoAtr),
+      h('div', { class: 'atributos-grade' }, ...LIVRO.ATRIBUTOS.map(atributoEl)))), abertoAtr),
 
     recolher('pericias', `Perícias (${pontosGastos}/${pontosTotal} pontos)`, travarAtiva(h('div', {},
       (emEdicaoLivre() || emEvolucao()) && classeAtual ? h('p', { class: 'dica' }, 'Perícias riscadas ficam fora da lista da sua Classe e não podem receber pontos.') : null,
-      ...PERICIAS_ALFA.map(periciaEl))), abertoPer),
+      h('div', { class: 'pericias-grade' }, ...PERICIAS_ALFA.map(periciaEl)))), abertoPer),
 
     // Rolador logo abaixo das Perícias (só no Modo Automático)
     modoAuto() && calc ? recolher('rolador', 'Rolador de Perícias', painelRolagem(calc.pericias), false) : null,
@@ -938,6 +943,8 @@ function renderizarEditor() {
   }
 
   const estadoLabel = { rascunho: 'Rascunho', pendente: 'Aguardando aprovação', ativa: 'Ficha Ativa', offline: 'Ficha Offline' };
+  const origemIdentidade = REGRAS.origemPorId(d.origem);
+  const classeIdentidade = REGRAS.classePorId(d.classe);
   const bloqueado = fichaAtual.estado === 'pendente';
 
   const interruptorModo = h('div', { class: 'modo-ficha', role: 'group', 'aria-label': 'Modo da Ficha' },
@@ -960,6 +967,18 @@ function renderizarEditor() {
         h('span', { class: 'etiqueta' }, estadoLabel[fichaAtual.estado] || fichaAtual.estado),
         interruptorModo),
 
+      h('div', { class: 'ficha-identidade' },
+        h('div', { class: 'ficha-identidade-linha' },
+          h('span', { class: 'ficha-identidade-marca' }, 'AMEAÇA BIOLÓGICA'),
+          h('span', { class: 'ficha-identidade-edicao' }, 'ARQUIVO DO JOGADOR · V1.0')),
+        h('div', { class: 'ficha-identidade-corpo' },
+          h('div', {},
+            h('p', { class: 'ficha-identidade-capitulo' }, 'REGISTRO DE PERSONAGEM'),
+            h('h1', { class: 'ficha-identidade-nome' }, d.nome || 'Personagem sem nome'),
+            h('p', { class: 'ficha-identidade-meta' },
+              [classeIdentidade && classeIdentidade.nome, 'NÍVEL ' + d.nivel, origemIdentidade && origemIdentidade.nome].filter(Boolean).join(' · '))),
+          h('span', { class: 'ficha-identidade-selo', 'aria-hidden': 'true' }, 'DADOS\nRESTRITOS')),
+      ),
       h('div', { class: 'acoes-ficha' }, ...botoesEstado),
       // Aviso padrão de efeitos do Mestre e de Morte registrada (reanimacao-ui.js).
       avisoEfeitosDaFicha(d),

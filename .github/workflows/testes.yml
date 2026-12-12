@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - jill/painel-do-mestre
+      - jill/painel-mestre-layout
   pull_request:
     branches:
       - main

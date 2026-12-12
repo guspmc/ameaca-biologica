@@ -1,11 +1,11 @@
 {
   "name": "ameaca-biologica",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "description": "Laboratório de Ameaça Biológica RPG: fichas, Painel do Mestre e Mesas em servidor local.",
   "private": true,
   "scripts": {
     "start": "node servidor/server.js",
-    "test": "node testes/teste-servidor.js && node testes/teste-portas.js && node testes/teste-mesas.js && node testes/teste-regras.js && node testes/teste-fichas.js && node testes/teste-arsenal.js && node testes/teste-painel-mestre.js && node testes/teste-painel-mestre-conteudo.js && node testes/teste-painel-mestre-conteudo-offline.js && node testes/teste-painel-mestre-turnos.js && node testes/teste-painel-mestre-fichas.js && node testes/teste-bestiario.js && node testes/teste-arquivos-mestre.js && node testes/teste-bau.js && node testes/teste-troca.js && node testes/teste-reanimacao.js && node testes/teste-limpeza.js"
+    "test": "node testes/teste-servidor.js && node testes/teste-portas.js && node testes/teste-mesas.js && node testes/teste-regras.js && node testes/teste-fichas.js && node testes/teste-arsenal.js && node testes/teste-painel-mestre.js && node testes/teste-painel-layout.js && node testes/teste-painel-mestre-conteudo.js && node testes/teste-painel-mestre-conteudo-offline.js && node testes/teste-painel-mestre-turnos.js && node testes/teste-painel-mestre-fichas.js && node testes/teste-bestiario.js && node testes/teste-arquivos-mestre.js && node testes/teste-bau.js && node testes/teste-troca.js && node testes/teste-reanimacao.js && node testes/teste-limpeza.js"
   },
   "engines": {
     "node": ">=18"

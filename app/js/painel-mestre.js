@@ -170,6 +170,7 @@ async function salvarCombateMestre() {
     salvandoCombate=false;
     if(mesaAtual===mesaIdDaOperacao){
       desenharCombateMestre();
+      globalThis.restaurarPaginaPainelMestre?.(mesaIdDaOperacao);
       if(erro)mensagem($('aviso-mesa'),eStatusOffline(erro)?'Sem conexão com o servidor. Alterações guardadas neste aparelho e aguardam sincronização.':erro.message,eStatusOffline(erro)?'aviso':'erro');
     }
     if(salvarOutraMesa)salvarCombateMestre();
@@ -382,45 +383,56 @@ function desenharCombateMestre(){
   const raiz=$('bloco-combate-mestre');if(!raiz||!combateMestre)return;
   const lista=$('combate-lista');lista.replaceChildren();
   for(const p of combateMestre.participantes){
-    const li=document.createElement('li');li.className='combate-participante'+(p.id===combateMestre.turnoAtual?' turno-atual':'')+(p.entradaTardia?' entrada-tardia':'');
+    const li=document.createElement('li');li.className='combate-participante '+(p.tipo==='personagem'?'personagem':'criatura')+(p.id===combateMestre.turnoAtual?' turno-atual':'')+(p.entradaTardia?' entrada-tardia':'');
+    const fichaDoPersonagem=p.tipo==='personagem'&&p.fichaId?(resumoFichasMestre||[]).find(f=>String(f.id)===String(p.fichaId)):null;
+    const criaturaDoCatalogo=p.tipo==='criatura'?(window.BESTIARIO_AB||[]).find(c=>String(c.id)===String(p.criaturaId)):null;
+    const categoriaAmeaca=criaturaDoCatalogo?.categoria??p.categoria;
+    const pontosAmeaca=criaturaDoCatalogo?.pontos??p.pontos;
+    const resumoCabecalho=p.tipo==='personagem'&&fichaDoPersonagem?[
+      ['PV',fichaDoPersonagem.pv?.atual+'/'+fichaDoPersonagem.pv?.maximo],['SA',fichaDoPersonagem.sa?.atual+'/'+fichaDoPersonagem.sa?.maximo],['BI',fichaDoPersonagem.bi?.atual+'/'+fichaDoPersonagem.bi?.maximo]
+    ]:[
+      ...(p.tipo==='criatura'?[['Ameaça',String(categoriaAmeaca||'—')+(pontosAmeaca!==undefined&&pontosAmeaca!==null?' ('+pontosAmeaca+')':'')]]:[]),
+      ['PV',p.pvAtual!==undefined&&p.pvAtual!==null?p.pvAtual+'/'+p.pvMaximo:undefined],['Defesa',p.defesa],['Iniciativa',iniciativaDefinida(p)?p.iniciativa:'—']
+    ].filter(x=>x[1]!==undefined);
+    const {card:cartao,corpo:conteudoCard}=criarCartaoMestreExpansivel({
+      nome:p.nome,subtitulo:(p.tipo==='criatura'?'Criatura':'Personagem'+(fichaDoPersonagem?' · '+fichaDoPersonagem.jogador:'')+rotuloMorteMestre(fichaDoPersonagem))+(p.entradaTardia?' · entrou após o início':''),
+      classe:'combate-card-compartilhado '+(p.id===combateMestre.turnoAtual?'turno-atual':'') ,
+      aberto:Boolean(combateMestre.combateAtivo&&p.id===combateMestre.turnoAtual),resumo:resumoCabecalho,chaveEstado:'combate:'+String(p.id)
+    });
     const identidade=document.createElement('div');identidade.className='combate-identidade';
     const nome=document.createElement('strong');nome.textContent=p.nome;
-    const fichaDoPersonagem=p.tipo==='personagem'&&p.fichaId?(resumoFichasMestre||[]).find(f=>f.id===p.fichaId):null;
-    const tipo=document.createElement('span');tipo.className='dica';tipo.textContent=(p.tipo==='criatura'?'Criatura':'Personagem'+(fichaDoPersonagem?' · '+fichaDoPersonagem.jogador:''))+(p.entradaTardia?' · entrou após o início':'');
+    const tipo=document.createElement('span');tipo.className='dica';tipo.textContent=p.tipo==='criatura'?'Criatura':'Personagem';
     identidade.append(nome,tipo);
     const total=document.createElement('input');total.type='number';total.inputMode='numeric';total.min='-50';total.max='99';total.step='1';
     total.value=iniciativaDefinida(p)?String(p.iniciativa):'';total.placeholder='Init.';total.className='combate-iniciativa';
     total.setAttribute('aria-label','Total de Iniciativa de '+p.nome);total.addEventListener('change',()=>definirIniciativaCombate(p.id,total.value));
     const remover=document.createElement('button');remover.type='button';remover.className='botao pequeno perigo';remover.textContent='Remover';remover.addEventListener('click',()=>removerParticipanteCombate(p.id));
-    li.append(identidade,total);
+    conteudoCard.append(identidade,total);
     // Só criaturas têm "Rolar iniciativa", e só no modo Automático (mesmos critérios da Ficha).
     if(p.tipo==='criatura'&&modoAuto()){
       const rolar=document.createElement('button');rolar.type='button';rolar.className='botao pequeno primario';rolar.textContent='Rolar';
       rolar.title='Rolar 1d20 + Iniciativa da criatura ('+p.bonusIniciativa+')';rolar.setAttribute('aria-label','Rolar iniciativa de '+p.nome);
-      rolar.addEventListener('click',()=>rolarIniciativaCriatura(p.id));li.append(rolar);
+      rolar.addEventListener('click',()=>rolarIniciativaCriatura(p.id));conteudoCard.append(rolar);
     }
-    li.append(remover);
+    conteudoCard.append(remover);
     if(p.tipo==='personagem'&&p.fichaId){
-      const fichaVinculada=(resumoFichasMestre||[]).find(f=>f.id===p.fichaId);
+      const fichaVinculada=(resumoFichasMestre||[]).find(f=>String(f.id)===String(p.fichaId));
       if(fichaVinculada){
-        const recursosFicha=document.createElement('p');recursosFicha.className='dica';
-        recursosFicha.textContent='Ficha · PV '+fichaVinculada.pv.atual+'/'+fichaVinculada.pv.maximo+
-          ' · SA '+fichaVinculada.sa.atual+'/'+fichaVinculada.sa.maximo+
-          ' · BI '+fichaVinculada.bi.atual+'/'+fichaVinculada.bi.maximo+
-          ' · Defesa '+fichaVinculada.defesa;
-        li.append(recursosFicha);
+        const recursosFicha=document.createElement('div');recursosFicha.className='combate-ficha-personagem';
+        preencherResumoOperacionalFicha(recursosFicha,fichaVinculada);
+        conteudoCard.append(recursosFicha);
       }
     }
     if(p.tipo==='criatura'&&p.pvMaximo!==undefined){
-      li.append(crControlePv(p)); // − PV + (criatura-ui.js)
+      conteudoCard.append(crControlePv(p)); // − PV + (criatura-ui.js)
       if(p.perseguidor&&p.fase==='perseguicao'){
         if(p.aguardandoRetorno){
           const atordoado=document.createElement('p');atordoado.className='mensagem aviso';
           atordoado.textContent=p.rodadasAtordoado>0?'Atordoado pela regra de Perseguição · '+p.rodadasAtordoado+' rodada(s) restante(s). Não recebe Dano nesse período.':'Atordoado · aguardando seu próximo turno para recuperar todos os PV de Perseguição.';
-          li.append(atordoado);
+          conteudoCard.append(atordoado);
         }
         const regra=document.createElement('p');regra.className='dica';regra.textContent='Durante a perseguição: não pode sofrer Morte Instantânea normalmente nem fica Vulnerável. Efeito direto de Morte Instantânea reduz PV de Perseguição a 0.';
-        li.append(regra);
+        conteudoCard.append(regra);
         const distancia=document.createElement('section');distancia.className='regua-perseguidor';
         const tituloDistancia=document.createElement('strong');tituloDistancia.textContent='Proximidade do perseguidor';
         const valorDistancia=Number.isInteger(p.proximidadePerseguidor)?p.proximidadePerseguidor:5;
@@ -436,14 +448,14 @@ function desenharCombateMestre(){
         const controles=document.createElement('div');controles.className='regua-controles';
         const aproximar=document.createElement('button');aproximar.type='button';aproximar.className='botao pequeno perigo';aproximar.textContent='− Aproximar';aproximar.disabled=valorDistancia===0;aproximar.addEventListener('click',()=>ajustarProximidadePerseguidor(p.id,-1));
         const afastar=document.createElement('button');afastar.type='button';afastar.className='botao pequeno';afastar.textContent='+ Afastar';afastar.disabled=valorDistancia===10;afastar.addEventListener('click',()=>ajustarProximidadePerseguidor(p.id,1));
-        controles.append(aproximar,afastar);distancia.append(tituloDistancia,legenda,trilho,estadoDistancia,controles);li.append(distancia);
+        controles.append(aproximar,afastar);distancia.append(tituloDistancia,legenda,trilho,estadoDistancia,controles);conteudoCard.append(distancia);
         const avancar=document.createElement('button');avancar.type='button';avancar.className='botao pequeno';avancar.textContent='Declarar Forma de Combate';
         avancar.disabled=!Number.isInteger(p.pvCombateMaximo)||p.pvCombateMaximo<1;
         avancar.addEventListener('click',()=>{if(!confirm('Encerrar a Fase de Perseguição e iniciar a Forma de Combate com '+p.pvCombateMaximo+' PV?'))return;p.fase='combate';p.pvAtual=p.pvCombateMaximo;p.pvMaximo=p.pvCombateMaximo;p.rodadasAtordoado=0;p.aguardandoRetorno=false;p.rodadaInicioAtordoado=null;salvarCombateMestre();});
-        li.append(avancar);
+        conteudoCard.append(avancar);
       }
     }
-    if(p.tipo==='criatura'){const mini=typeof miniFichaCriatura==='function'?miniFichaCriatura(p):null;if(mini)li.append(mini);}
+    if(p.tipo==='criatura'){const mini=typeof miniFichaCriatura==='function'?miniFichaCriatura(p):null;if(mini)conteudoCard.append(mini);}
     const condicoes=document.createElement('div');condicoes.className='combate-condicoes';
     for(const condicao of (p.condicoes||[])){
       const tag=document.createElement('div');tag.className='condicao-combate';
@@ -497,7 +509,7 @@ function desenharCombateMestre(){
     const esq=document.createElement('div');esq.className='cond-esq';esq.append(seletor,passo,adicionar);
     const dir=document.createElement('div');dir.className='cond-dir';dir.append(observacao);
     grade.append(esq,dir);
-    condicoes.append(grade,manualInput,detRef);li.append(condicoes);lista.append(li);
+    condicoes.append(grade,manualInput,detRef);conteudoCard.append(condicoes);li.append(cartao);lista.append(li);
   }
   $('combate-rodada').textContent=String(combateMestre.rodada);
   $('combate-status').textContent=combateMestre.combateAtivo?'Combate em andamento':'Preparação';
@@ -548,7 +560,7 @@ function montarPainelCombateMestre(){
   }
   if(combateMestre)desenharCombateMestre();
 }
-globalThis.renderizarMesa=function(){const ativo=document.activeElement,raiz=$('conteudo-mesa');if(ativo&&raiz&&raiz.contains(ativo)&&['INPUT','TEXTAREA','SELECT'].includes(ativo.tagName)){estado.redesenharMesa=true;return;}renderizarMesaBase();if(estado.tela==='mesa'&&estado.mesaAtual?.papel==='mestre'){montarResumoFichasMestre();montarPainelCombateMestre();}}
+globalThis.renderizarMesa=function(){const ativo=document.activeElement,raiz=$('conteudo-mesa');if(ativo&&raiz&&raiz.contains(ativo)&&['INPUT','TEXTAREA','SELECT'].includes(ativo.tagName)){estado.redesenharMesa=true;return;}renderizarMesaBase();if(estado.tela==='mesa'&&estado.mesaAtual?.papel==='mestre'){if(typeof organizarPainelMestre==='function')organizarPainelMestre();montarResumoFichasMestre();montarPainelCombateMestre();}}
 const fontesEventosFicha = new WeakSet();
 function observarEventosFicha() {
   const fonte = estado.fonte;
@@ -596,84 +608,121 @@ function definirModoPainel(modo) {
   if (combateMestre) desenharCombateMestre();
   const sortear = $('encontro-sortear'); if (sortear) sortear.hidden = !modoAuto();
 }
+
+/* Marca curta de Morte no cabeçalho do cartão (o texto completo e o botão Reverter ficam no corpo). */
+function rotuloMorteMestre(ficha) {
+  if (!ficha || !ficha.morte) return '';
+  return ' · ' + (ficha.morte.definitiva ? '† Morte definitiva' : ficha.morte.total > 1 ? '† Morte ×' + ficha.morte.total : '† Morte');
+}
+/* Cartão operacional compartilhado: usado na página Fichas e em Combate. */
+const estadoExpansaoCartoesMestre = new Map();
+function criarCartaoMestreExpansivel({nome,subtitulo='',classe='',aberto=false,resumo=[],chaveEstado=''}) {
+  const card=document.createElement('details');
+  card.className='ficha-mestre-card '+classe;
+  const chave=String(chaveEstado||'');
+  if(chave && estadoExpansaoCartoesMestre.has(chave))card.open=estadoExpansaoCartoesMestre.get(chave);
+  else {card.open=Boolean(aberto);if(chave)estadoExpansaoCartoesMestre.set(chave,card.open);}
+  if(chave)card.addEventListener('toggle',()=>estadoExpansaoCartoesMestre.set(chave,card.open));
+  const cabecalho=document.createElement('summary');cabecalho.className='ficha-mestre-cabecalho';
+  const identificacao=document.createElement('span');identificacao.className='ficha-mestre-identificacao';
+  const titulo=document.createElement('strong');titulo.textContent=nome||'Sem nome';
+  identificacao.append(titulo);
+  if(subtitulo){const meta=document.createElement('small');meta.textContent=subtitulo;identificacao.append(meta);}
+  const recursos=document.createElement('span');recursos.className='ficha-mestre-recursos';
+  for(const [rotulo,valor] of resumo){
+    const item=document.createElement('span');item.className='ficha-mestre-recurso';
+    const label=document.createElement('small');label.textContent=rotulo;
+    const val=document.createElement('strong');val.textContent=String(valor??'—');
+    item.append(label,val);recursos.append(item);
+  }
+  const seta=document.createElement('span');seta.className='ficha-mestre-seta';seta.textContent='⌄';
+  cabecalho.append(identificacao,recursos,seta);
+  const corpo=document.createElement('div');corpo.className='ficha-mestre-corpo';
+  card.append(cabecalho,corpo);
+  return {card,corpo};
+}
+function preencherResumoOperacionalFicha(corpo,ficha) {
+  const grade=document.createElement('div');grade.className='ficha-mestre-grade';
+  const passivos=ficha.periciasPassivas||{};
+  const indicadores=[
+    ['PV',ficha.pv?.atual+'/'+ficha.pv?.maximo],['SA',ficha.sa?.atual+'/'+ficha.sa?.maximo],
+    ['BI',ficha.bi?.atual+'/'+ficha.bi?.maximo],['Defesa',ficha.defesa],
+    ['Iniciativa',ficha.iniciativa],['Percepção',passivos.percepcao],
+    ['Fortitude',passivos.fortitude],['Reflexos',passivos.reflexos],['Vontade',passivos.vontade]
+  ];
+  for(const [rotulo,valor] of indicadores){
+    const item=document.createElement('div');item.className='ficha-mestre-indicador';
+    const label=document.createElement('span');label.textContent=rotulo;
+    const val=document.createElement('strong');val.textContent=valor===undefined||valor===null?'—':String(valor);
+    item.append(label,val);grade.append(item);
+  }
+  const cond=document.createElement('div');cond.className='ficha-mestre-condicoes';
+  const titulo=document.createElement('strong');titulo.textContent='Condições';
+  const lista=document.createElement('span');const condicoes=Array.isArray(ficha.condicoes)?ficha.condicoes:[];
+  lista.textContent=condicoes.length?condicoes.join(', '):'Nenhuma';
+  cond.append(titulo,lista);corpo.append(grade,cond);
+  if(ficha.morte){
+    const aviso=document.createElement('p');aviso.className='dica';
+    aviso.textContent=(ficha.morte.definitiva?'MORTE DEFINITIVA. ':'')
+      +(ficha.morte.total>1?ficha.morte.total+' Mortes somadas; reverter recupera tudo de uma vez. ':'')
+      +(ficha.morte.nivel1?'Morte registrada: −2 em Testes de Atributo, Perícia e Ataque até subir de Nível.':'Morte registrada: a personagem perdeu 1 Nível.');
+    const bt=document.createElement('button');bt.type='button';bt.className='botao pequeno';bt.textContent='Reverter Morte';
+    bt.addEventListener('click',async()=>{
+      if(!confirm('Reverter a Morte de '+ficha.personagem+'? O Nível e os benefícios perdidos voltam.'))return;
+      bt.disabled=true;
+      try{await apiFichas('/fichas/'+encodeURIComponent(ficha.id)+'/reverter-morte','POST',{modo:'mestre'});await carregarResumoFichasMestre();}
+      catch(e){mensagem($('aviso-mesa'),e.message||'Não foi possível reverter a Morte.','erro');bt.disabled=false;}
+    });
+    corpo.append(aviso,bt);
+  }
+}
 function montarResumoFichasMestre() {
   const eMestre = estado.mesaAtual?.papel === 'mestre' && estado.tela === 'mesa';
+  const paginaFichas = $('conteudo-mesa')?.querySelector(':scope > section.painel-pagina[data-painel="fichas"] .secao-corpo');
   let barra = $('barra-personagens-mestre');
-  if (!eMestre) { barra?.remove(); return; }
+  if (!eMestre || !paginaFichas) { if (!eMestre) barra?.remove(); return; }
   if (!barra) {
     barra = document.createElement('section');
     barra.id = 'barra-personagens-mestre';
     barra.className = 'barra-personagens';
-    barra.setAttribute('aria-label', 'Personagens da Mesa');
-    const fila = document.createElement('div'); fila.id = 'personagens-fila'; fila.className = 'personagens-fila';
-    const painel = document.createElement('div'); painel.id = 'personagem-resumo'; painel.className = 'personagem-resumo'; painel.hidden = true;
-    // Manual/Auto: mesmos critérios da Ficha (Manual esconde os roladores; Auto mostra). O ajuste é o mesmo da Ficha.
-    const modo = document.createElement('div'); modo.id = 'modo-painel'; modo.className = 'modo-painel'; modo.setAttribute('role', 'group'); modo.setAttribute('aria-label', 'Modo de rolagem');
-    for (const [id, valor, rotulo, dica] of [['modo-painel-manual', 'manual', 'Manual', 'Manual: você e os Jogadores rolam os dados na mesa; o Painel só registra os valores.'],
-      ['modo-painel-auto', 'automatico', 'Auto', 'Auto: o Painel rola os dados das criaturas e do sorteio de encontros.']]) {
-      const bt = document.createElement('button'); bt.type = 'button'; bt.id = id; bt.className = 'botao pequeno'; bt.textContent = rotulo; bt.title = dica;
-      bt.addEventListener('click', () => definirModoPainel(valor)); modo.append(bt);
+    barra.setAttribute('aria-label', 'Resumo das Fichas Ativas da Mesa');
+    const topo = document.createElement('div'); topo.className = 'barra-linha';
+    const modo = document.createElement('div'); modo.id = 'modo-painel'; modo.className = 'modo-painel';
+    modo.setAttribute('role', 'group'); modo.setAttribute('aria-label', 'Modo de rolagem');
+    for (const [id, valor, rotulo, dica] of [
+      ['modo-painel-manual', 'manual', 'Manual', 'Manual: você e os Jogadores rolam os dados na mesa; o Painel só registra os valores.'],
+      ['modo-painel-auto', 'automatico', 'Auto', 'Auto: o Painel rola os dados das criaturas e do sorteio de encontros.']
+    ]) {
+      const bt = document.createElement('button'); bt.type = 'button'; bt.id = id; bt.className = 'botao pequeno';
+      bt.textContent = rotulo; bt.title = dica; bt.addEventListener('click', () => definirModoPainel(valor)); modo.append(bt);
     }
-    const linha = document.createElement('div'); linha.className = 'barra-linha'; linha.append(fila, modo);
-    barra.append(linha, painel);
-    $('conteudo-mesa').before(barra);
-  }
+    const titulo = document.createElement('strong'); titulo.className = 'resumo-fichas-titulo'; titulo.textContent = 'Personagens da Mesa';
+    topo.append(titulo, modo);
+    const fila = document.createElement('div'); fila.id = 'personagens-fila'; fila.className = 'personagens-fichas-lista';
+    barra.append(topo, fila);
+    paginaFichas.append(barra);
+  } else if (barra.parentElement !== paginaFichas) paginaFichas.append(barra);
   for (const [id, valor] of [['modo-painel-manual', 'manual'], ['modo-painel-auto', 'automatico']]) {
     const bt = $(id); const on = (valor === 'automatico') === modoAuto();
-    bt.classList.toggle('ativo', on); bt.setAttribute('aria-pressed', String(on));
+    if (bt) { bt.classList.toggle('ativo', on); bt.setAttribute('aria-pressed', String(on)); }
   }
   const fila = $('personagens-fila');
+  if (!fila) return;
   const rolagem = fila.scrollLeft;
   fila.replaceChildren();
   if (!resumoFichasMestre.length) {
-    const vazio = document.createElement('span'); vazio.className = 'dica'; vazio.textContent = 'Personagens da Mesa: nenhuma Ficha Ativa aprovada ainda.';
-    fila.append(vazio);
+    const vazio = document.createElement('p'); vazio.className = 'dica';
+    vazio.textContent = 'Nenhuma Ficha Ativa aprovada nesta Mesa ainda.';
+    fila.append(vazio); return;
   }
-  for (const ficha of resumoFichasMestre) {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'personagem-chip' + (personagemAbertoMestre === ficha.id ? ' ativo' : '');
-    chip.setAttribute('aria-expanded', String(personagemAbertoMestre === ficha.id));
-    const n = document.createElement('strong'); n.textContent = ficha.personagem;
-    const j = document.createElement('span'); j.textContent = ficha.jogador;
-    chip.append(n, j);
-    if (ficha.morte) { const m = document.createElement('em'); m.className = 'chip-morte'; m.textContent = ficha.morte.definitiva ? '† Morte definitiva' : ficha.morte.total > 1 ? '† Morte ×' + ficha.morte.total : '† Morte'; chip.append(m); }
-    chip.addEventListener('click', () => { personagemAbertoMestre = personagemAbertoMestre === ficha.id ? null : ficha.id; montarResumoFichasMestre(); });
-    fila.append(chip);
+  for(const ficha of resumoFichasMestre){
+    const {card,corpo}=criarCartaoMestreExpansivel({
+      nome:ficha.personagem,subtitulo:'Jogador: '+ficha.jogador+rotuloMorteMestre(ficha),
+      resumo:[['PV',ficha.pv?.atual+'/'+ficha.pv?.maximo],['SA',ficha.sa?.atual+'/'+ficha.sa?.maximo],['BI',ficha.bi?.atual+'/'+ficha.bi?.maximo]],
+      chaveEstado:'ficha:'+String(ficha.id)
+    });
+    preencherResumoOperacionalFicha(corpo,ficha);
+    fila.append(card);
   }
   fila.scrollLeft = rolagem;
-  const painel = $('personagem-resumo');
-  const ficha = resumoFichasMestre.find(f => f.id === personagemAbertoMestre);
-  painel.hidden = !ficha;
-  painel.replaceChildren();
-  if (!ficha) { if (personagemAbertoMestre) personagemAbertoMestre = null; return; }
-  const linha = (rotulo, valor) => { const d = document.createElement('div'); const r = document.createElement('span'); r.className = 'dica'; r.textContent = rotulo; const v = document.createElement('strong'); v.textContent = valor; d.append(r, v); return d; };
-  const passivos = ficha.periciasPassivas || {};
-  const grade = document.createElement('div'); grade.className = "resumo-grade-mestre";
-  grade.append(
-    linha('PV', ficha.pv.atual + '/' + ficha.pv.maximo), linha('SA', ficha.sa.atual + '/' + ficha.sa.maximo), linha('BI', ficha.bi.atual + '/' + ficha.bi.maximo),
-    linha('Defesa', String(ficha.defesa)), linha('Iniciativa', String(ficha.iniciativa)),
-    linha('Percepção', String(passivos.percepcao ?? '—')), linha('Fortitude', String(passivos.fortitude ?? '—')),
-    linha('Reflexos', String(passivos.reflexos ?? '—')), linha('Vontade', String(passivos.vontade ?? '—')));
-  const titulo = document.createElement('p'); titulo.className = 'resumo-titulo';
-  const tn = document.createElement('strong'); tn.textContent = ficha.personagem; titulo.append(tn, ' · Jogador: ' + ficha.jogador);
-  const cond = document.createElement('p'); cond.className = 'dica';
-  cond.textContent = 'Condições — ' + (Array.isArray(ficha.condicoes) && ficha.condicoes.length ? ficha.condicoes.join(', ') : 'Nenhuma') + ' · Somente leitura.';
-  painel.append(titulo, grade, cond);
-  // Morte registrada na Ficha: o Mestre pode desfazer (corrige qualquer erro, sem precisar ver o resto da Ficha).
-  if (ficha.morte) {
-    const aviso = document.createElement('p'); aviso.className = 'dica';
-    aviso.textContent = (ficha.morte.definitiva ? 'MORTE DEFINITIVA (segunda Morte seguida no Nível 1). ' : '')
-      + (ficha.morte.total > 1 ? ficha.morte.total + ' Mortes somadas; reverter recupera tudo de uma vez. ' : '')
-      + (ficha.morte.nivel1 ? 'Morte registrada: −2 em Testes de Atributo, Perícia e Ataque até subir de Nível.' : 'Morte registrada: a personagem perdeu 1 Nível.');
-    const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'btn-reverter-morte-mestre'; bt.className = 'botao pequeno';
-    bt.textContent = 'Reverter Morte';
-    bt.addEventListener('click', async () => {
-      if (!confirm('Reverter a Morte de ' + ficha.personagem + '? O Nível e os benefícios perdidos voltam.')) return;
-      bt.disabled = true;
-      try { await apiFichas('/fichas/' + encodeURIComponent(ficha.id) + '/reverter-morte', 'POST', { modo: 'mestre' }); await carregarResumoFichasMestre(); }
-      catch (e) { mensagem($('aviso-mesa'), e.message || 'Não foi possível reverter a Morte.', 'erro'); bt.disabled = false; }
-    });
-    painel.append(aviso, bt);
-  }
 }

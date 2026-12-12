@@ -1,0 +1,305 @@
+/* O carimbo de arquivo pertence às telas temáticas de Mesa, não ao Laboratório. */
+:root[data-area="lab"] .marca::after { content:none; }
+
+/* Identidades visuais por área. Tokens e decoração apenas. */
+:root[data-tema-global="amoled"] {
+  --fundo:#000; --painel:#080808; --painel-2:#111; --borda:#303030;
+  --texto:#f5f5f5; --suave:#b8b8b8; --acento:#f2f2f2; --acento-fundo:#e5e5e5;
+  --acento-escuro:#111; --aviso:#ffd166; --erro:#ff806f; --ok:#70d99a;
+  --campo:#050505; --barra-verde:#23864c; --barra-amarela:#8a6a10; --barra-laranja:#b65b19; --barra-vermelha:#b3261e; --barra-texto:#fff;
+  --perigo:#ff806f; --perigo-fundo:#4a1717; --categoria-protecao:#79a9d4; --categoria-consumivel:#71c48b;
+  --categoria-expansao:#d8b76b; --categoria-municao:#d8b76b; --sombra:rgba(0,0,0,.85);
+}
+:root[data-area="lab"][data-tema="rpd"] {
+  --fundo:#101923; --painel:#182633; --painel-2:#223746; --borda:#40596a; --texto:#e4edf4; --suave:#a8bac8;
+  --acento:#78b7e5; --acento-fundo:#315f83; --acento-escuro:#fff; --aviso:#e7b85c; --erro:#f08072; --ok:#70c58a;
+  --campo:#0b131b; --barra-verde:#327d4b; --barra-amarela:#8d7424; --barra-laranja:#b16225; --barra-vermelha:#b43c36; --barra-texto:#fff;
+  --perigo:#ff9a8e; --perigo-fundo:#5b2428; --categoria-protecao:#78b7e5; --categoria-consumivel:#70c58a; --categoria-expansao:#d2b36d; --categoria-municao:#d2b36d; --sombra:rgba(0,0,0,.5);
+}
+:root[data-area="lab"][data-tema="umbrella"] {
+  --trilho-progresso:#d5dce1; --seletor-hover:rgba(32,43,51,.07);
+  --fundo:#edf0f2; --painel:#fff; --painel-2:#e2e7eb; --borda:#b9c4cc; --texto:#202b33; --suave:#596873;
+  --acento:#b32632; --acento-fundo:#a51f2b; --acento-escuro:#fff; --aviso:#8a5a00; --erro:#a52b32; --ok:#247844;
+  --campo:#f7f8f9; --barra-verde:#287c43; --barra-amarela:#947112; --barra-laranja:#b65a18; --barra-vermelha:#a51f2b; --barra-texto:#fff;
+  --perigo:#a51f2b; --perigo-fundo:#f4dfe1; --categoria-protecao:#456e9a; --categoria-consumivel:#287c43; --categoria-expansao:#98752c; --categoria-municao:#98752c; --sombra:rgba(20,30,40,.18);
+}
+:root[data-area="mestre"][data-tema="re0"] {
+  --fundo:#111716; --painel:#1b2524; --painel-2:#273432; --borda:#455653; --texto:#e1e9e5; --suave:#a9b8b1;
+  --acento:#c6a66d; --acento-fundo:#80643b; --acento-escuro:#fff7e8; --aviso:#e5bd69; --erro:#e17d6d; --ok:#72bf91;
+  --campo:#0c1110; --barra-verde:#397e53; --barra-amarela:#8b7430; --barra-laranja:#aa6531; --barra-vermelha:#ad3935; --barra-texto:#fff;
+  --perigo:#f18d7c; --perigo-fundo:#512b28; --categoria-protecao:#86a8b4; --categoria-consumivel:#72bf91; --categoria-expansao:#c6a66d; --categoria-municao:#c6a66d; --sombra:rgba(0,0,0,.65);
+}
+:root[data-area="mestre"][data-tema="re1"] {
+  --fundo:#101710; --painel:#1a251a; --painel-2:#263326; --borda:#405440; --texto:#e4eddf; --suave:#a8b99f;
+  --acento:#8cb878; --acento-fundo:#3f6b42; --acento-escuro:#fff; --aviso:#d7b75b; --erro:#e47d69; --ok:#70bd83;
+  --campo:#0b110b; --barra-verde:#347b45; --barra-amarela:#88752a; --barra-laranja:#b16226; --barra-vermelha:#a9362e; --barra-texto:#fff;
+  --perigo:#f18b78; --perigo-fundo:#512622; --categoria-protecao:#7d9ebc; --categoria-consumivel:#70bd83; --categoria-expansao:#c2a35c; --categoria-municao:#c2a35c; --sombra:rgba(0,0,0,.65);
+}
+:root[data-area="mestre"][data-tema="re2"] {
+  --fundo:#101820; --painel:#192630; --painel-2:#263743; --borda:#425866; --texto:#e6edf1; --suave:#aabac4;
+  --acento:#e98a86; --acento-fundo:#873b40; --acento-escuro:#fff; --aviso:#d7b45c; --erro:#f08073; --ok:#70bd8b;
+  --campo:#0b1218; --barra-verde:#347b4b; --barra-amarela:#8a742a; --barra-laranja:#b1622b; --barra-vermelha:#a93632; --barra-texto:#fff;
+  --perigo:#f18b78; --perigo-fundo:#51252a; --categoria-protecao:#7da9c6; --categoria-consumivel:#70bd8b; --categoria-expansao:#c2a35c; --categoria-municao:#c2a35c; --sombra:rgba(0,0,0,.65);
+}
+:root[data-area="mestre"][data-tema="re4"] {
+  --fundo:#111820; --painel:#1b2934; --painel-2:#293b49; --borda:#465e6d; --texto:#e5edf2; --suave:#adbdc7;
+  --acento:#c6a06a; --acento-fundo:#80613a; --acento-escuro:#fff; --aviso:#e0b85c; --erro:#e47d69; --ok:#70bd8b;
+  --campo:#0b1218; --barra-verde:#347b4b; --barra-amarela:#8a742a; --barra-laranja:#b1622b; --barra-vermelha:#a93632; --barra-texto:#fff;
+  --perigo:#f18b78; --perigo-fundo:#512b24; --categoria-protecao:#7da9c6; --categoria-consumivel:#70bd8b; --categoria-expansao:#c6a06a; --categoria-municao:#c6a06a; --sombra:rgba(0,0,0,.65);
+}
+:root[data-area="mestre"][data-tema="re5"] {
+  --fundo:#211a12; --painel:#30251a; --painel-2:#403222; --borda:#665039; --texto:#f2e8d8; --suave:#c5b296;
+  --acento:#e1a34e; --acento-fundo:#a65d25; --acento-escuro:#fff; --aviso:#eac45f; --erro:#e77b61; --ok:#82bf77;
+  --campo:#18120d; --barra-verde:#477b39; --barra-amarela:#8b742a; --barra-laranja:#b26223; --barra-vermelha:#a9362e; --barra-texto:#fff;
+  --perigo:#ff967c; --perigo-fundo:#5b2d20; --categoria-protecao:#8caac2; --categoria-consumivel:#82bf77; --categoria-expansao:#e1a34e; --categoria-municao:#e1a34e; --sombra:rgba(0,0,0,.65);
+}
+:root[data-area="mestre"][data-tema="re6"] {
+  --fundo:#141522; --painel:#202235; --painel-2:#2d3047; --borda:#4b4d69; --texto:#e9e9f2; --suave:#b3b5ca;
+  --acento:#b99ce5; --acento-fundo:#68518e; --acento-escuro:#fff; --aviso:#e4bd67; --erro:#e67d80; --ok:#75c49b;
+  --campo:#0e0f19; --barra-verde:#347b50; --barra-amarela:#88752e; --barra-laranja:#b1622f; --barra-vermelha:#a9363a; --barra-texto:#fff;
+  --perigo:#f18c8f; --perigo-fundo:#512b3d; --categoria-protecao:#8299c7; --categoria-consumivel:#75c49b; --categoria-expansao:#c1a3d9; --categoria-municao:#c1a3d9; --sombra:rgba(0,0,0,.68);
+}
+:root[data-area="mestre"][data-tema="re7"] {
+  --fundo:#0d1518; --painel:#152226; --painel-2:#203137; --borda:#394e53; --texto:#e0e9e8; --suave:#9eafad;
+  --acento:#69aeb0; --acento-fundo:#326c70; --acento-escuro:#fff; --aviso:#d7b85d; --erro:#d9776a; --ok:#72bd91;
+  --campo:#080f12; --barra-verde:#327a4b; --barra-amarela:#89752b; --barra-laranja:#b16228; --barra-vermelha:#a8322e; --barra-texto:#fff;
+  --perigo:#ed8878; --perigo-fundo:#4d2526; --categoria-protecao:#77a8b8; --categoria-consumivel:#72bd91; --categoria-expansao:#c2a35c; --categoria-municao:#c2a35c; --sombra:rgba(0,0,0,.7);
+}
+:root[data-area="mestre"][data-tema="re8"] {
+  --fundo:#1c1814; --painel:#29231c; --painel-2:#393027; --borda:#5b4d3c; --texto:#f0e8dc; --suave:#c0b29e;
+  --acento:#c8a66c; --acento-fundo:#86633d; --acento-escuro:#fff; --aviso:#e5c26b; --erro:#d97969; --ok:#82bd8c;
+  --campo:#12100d; --barra-verde:#3c7d4b; --barra-amarela:#88752d; --barra-laranja:#ac652c; --barra-vermelha:#a93a32; --barra-texto:#fff;
+  --perigo:#f08c7b; --perigo-fundo:#512b25; --categoria-protecao:#8ba8bd; --categoria-consumivel:#82bd8c; --categoria-expansao:#c8a66c; --categoria-municao:#c8a66c; --sombra:rgba(0,0,0,.7);
+}
+:root[data-area="mestre"][data-tema="re9"] {
+  --fundo:#141316; --painel:#211f24; --painel-2:#302d34; --borda:#514c56; --texto:#eeeaf0; --suave:#b9b1bd;
+  --acento:#b9a2cf; --acento-fundo:#705a80; --acento-escuro:#fff; --aviso:#e2bd70; --erro:#d98285; --ok:#7abd9a;
+  --campo:#0c0b0e; --barra-verde:#347a4d; --barra-amarela:#89752d; --barra-laranja:#ac652c; --barra-vermelha:#a93a3c; --barra-texto:#fff;
+  --perigo:#f08b90; --perigo-fundo:#512b40; --categoria-protecao:#9a9fc5; --categoria-consumivel:#7abd9a; --categoria-expansao:#b9a2cf; --categoria-municao:#b9a2cf; --sombra:rgba(0,0,0,.72);
+}
+:root[data-area="jogador"][data-tema="jill"] {
+  --fundo:#101c2b; --painel:#192b40; --painel-2:#253c55; --borda:#405c78; --texto:#e6eff8; --suave:#aabed1;
+  --acento:#69adee; --acento-fundo:#315f91; --acento-escuro:#fff; --aviso:#e6bd65; --erro:#f0807c; --ok:#71c58c;
+  --campo:#0b1420; --barra-verde:#347b4b; --barra-amarela:#8a742a; --barra-laranja:#b1622b; --barra-vermelha:#a93632; --barra-texto:#fff;
+  --perigo:#f18b84; --perigo-fundo:#54272d; --categoria-protecao:#75a9db; --categoria-consumivel:#71c58c; --categoria-expansao:#c7a768; --categoria-municao:#c7a768; --sombra:rgba(0,0,0,.65);
+}
+:root[data-area="jogador"][data-tema="leon"] {
+  --fundo:#1b1422; --painel:#281e33; --painel-2:#382a46; --borda:#574468; --texto:#eee7f4; --suave:#bcb0c8;
+  --acento:#c09be2; --acento-fundo:#70518f; --acento-escuro:#fff; --aviso:#e5bd67; --erro:#e77e87; --ok:#75c49b;
+  --campo:#100c16; --barra-verde:#347b50; --barra-amarela:#88752e; --barra-laranja:#b1622f; --barra-vermelha:#a9363a; --barra-texto:#fff;
+  --perigo:#f18c95; --perigo-fundo:#512b42; --categoria-protecao:#8f9fce; --categoria-consumivel:#75c49b; --categoria-expansao:#bda1d6; --categoria-municao:#bda1d6; --sombra:rgba(0,0,0,.68);
+}
+:root[data-area="jogador"][data-tema="claire"] {
+  --fundo:#241416; --painel:#351d21; --painel-2:#47282e; --borda:#70434a; --texto:#f4e8e9; --suave:#c9aeb1;
+  --acento:#f08088; --acento-fundo:#a83e4a; --acento-escuro:#fff; --aviso:#e6bd65; --erro:#ff8b83; --ok:#75c49b;
+  --campo:#150b0d; --barra-verde:#347b50; --barra-amarela:#88752e; --barra-laranja:#b1622f; --barra-vermelha:#a9363a; --barra-texto:#fff;
+  --perigo:#ff9690; --perigo-fundo:#57262d; --categoria-protecao:#8da8ca; --categoria-consumivel:#75c49b; --categoria-expansao:#d6a16c; --categoria-municao:#d6a16c; --sombra:rgba(0,0,0,.68);
+}
+:root[data-area="jogador"][data-tema="chris"] {
+  --fundo:#101d17; --painel:#1a2c22; --painel-2:#263b2e; --borda:#405e4a; --texto:#e5efe7; --suave:#aabdaf;
+  --acento:#70bd8a; --acento-fundo:#376b4c; --acento-escuro:#fff; --aviso:#e4bd65; --erro:#e67e72; --ok:#70c58c;
+  --campo:#0b130e; --barra-verde:#347b4b; --barra-amarela:#8a742a; --barra-laranja:#b1622b; --barra-vermelha:#a93632; --barra-texto:#fff;
+  --perigo:#f18b80; --perigo-fundo:#512b27; --categoria-protecao:#83a9c2; --categoria-consumivel:#70c58c; --categoria-expansao:#c5a66a; --categoria-municao:#c5a66a; --sombra:rgba(0,0,0,.68);
+}
+:root[data-area="jogador"][data-tema="grace"] {
+  --fundo:#211d12; --painel:#302a1a; --painel-2:#413923; --borda:#655a3b; --texto:#f0ebdc; --suave:#c4b994;
+  --acento:#e1c45f; --acento-fundo:#8d732b; --acento-escuro:#fff; --aviso:#edcb68; --erro:#e57d68; --ok:#79bf8c;
+  --campo:#151209; --barra-verde:#347b4b; --barra-amarela:#8a742a; --barra-laranja:#b1622b; --barra-vermelha:#a93632; --barra-texto:#fff;
+  --perigo:#f18b7c; --perigo-fundo:#4e2b22; --categoria-protecao:#8da6bd; --categoria-consumivel:#79bf8c; --categoria-expansao:#e1c45f; --categoria-municao:#e1c45f; --sombra:rgba(0,0,0,.68);
+}
+/* Dossiês usam as cores da folha tema-dossie.css; apenas diferenciam o contexto. */
+:root[data-area="mestre"][data-tema="dossie-mestre"],
+:root[data-area="jogador"][data-tema="dossie-jogador"] {
+  color-scheme: light;
+  --fundo:#eee7d7; --painel:#f8f2e5; --painel-2:#e5dac5; --borda:#b7aa92;
+  --texto:#252725; --suave:#5f594f; --acento:#8f2e36; --acento-fundo:#8f2e36; --acento-escuro:#fff7e8;
+  --aviso:#805b18; --erro:#a52b32; --ok:#39784a; --campo:#fff9ec;
+  --barra-verde:#39784a; --barra-amarela:#94711b; --barra-laranja:#b85b24; --barra-vermelha:#a51f2b; --barra-texto:#fff;
+  --perigo:#a52b32; --perigo-fundo:#f1dfe0; --categoria-protecao:#547b9b; --categoria-consumivel:#39784a;
+  --categoria-expansao:#98742f; --categoria-municao:#98742f; --sombra:rgba(44,32,24,.14);
+  --trilho-progresso:#d8cebc; --seletor-hover:rgba(143,46,54,.07);
+}
+:root[data-area="jogador"][data-tema="dossie-jogador"] body {
+  background-color:var(--fundo);
+  background-image:repeating-linear-gradient(0deg,rgba(80,65,45,.025) 0 1px,transparent 0 30px);
+}
+:root[data-area] input, :root[data-area] select, :root[data-area] textarea { background-color:var(--campo); }
+:root[data-area] .botao.primario { background:var(--acento-fundo); border-color:var(--acento-fundo); color:var(--acento-escuro); }
+:root[data-area] .botao.primario:hover { filter:brightness(1.12); }
+:root[data-area] .ponto.on { background:var(--ok); }
+:root[data-area] .bc-texto { color:var(--barra-texto); }
+:root[data-area] .barra-contagem[data-cor="verde"] .bc-fundo { background:var(--barra-verde); }
+:root[data-area] .barra-contagem[data-cor="amarela"] .bc-fundo { background:var(--barra-amarela); }
+:root[data-area] .barra-contagem[data-cor="laranja"] .bc-fundo { background:var(--barra-laranja); }
+:root[data-area] .barra-contagem[data-cor="vermelha"] .bc-fundo { background:var(--barra-vermelha); }
+:root[data-area] .bloco-protecao { border-left-color:var(--categoria-protecao); }
+:root[data-area] .bloco-consumivel { border-left-color:var(--categoria-consumivel); }
+:root[data-area] .bloco-expansao, :root[data-area] .bloco-municao, :root[data-area] .bloco-moedas { border-left-color:var(--categoria-expansao); }
+:root[data-area] .bloco.excede { border-color:var(--perigo); background:var(--perigo-fundo); }
+:root[data-area] .painel-combate { border-color:var(--borda); }
+:root[data-area] .regua-perseguidor { background:var(--painel-2); border-color:var(--borda); }
+:root[data-area] .regua-trilho { border-color:var(--borda); box-shadow:inset 0 1px 2px var(--sombra); }
+:root[data-area] .exame-fundo { background:var(--sombra); }
+:root[data-area] .balao { box-shadow:0 6px 20px var(--sombra); }
+:root[data-area] .botao, :root[data-area] .bc-botao, :root[data-area] .personagem-chip {
+  box-shadow:0 3px 0 var(--sombra), inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .12s ease,box-shadow .12s ease,filter .12s ease;
+}
+:root[data-area] .botao:active, :root[data-area] .bc-botao:active, :root[data-area] .personagem-chip:active {
+  transform:translateY(2px); box-shadow:0 1px 0 var(--sombra),inset 0 2px 4px rgba(0,0,0,.22);
+}
+:root[data-area] :focus-visible { outline:2px solid var(--acento); outline-offset:2px; }
+@media (prefers-reduced-motion:reduce) {
+  :root[data-area] .botao, :root[data-area] .bc-botao, :root[data-area] .personagem-chip { transition:none; }
+  :root[data-area] .botao:active, :root[data-area] .bc-botao:active, :root[data-area] .personagem-chip:active { transform:none; }
+}
+
+/* O modo AMOLED é uma sobreposição universal e deve vencer qualquer paleta de área. */
+:root[data-area][data-tema-global="amoled"] {
+  --trilho-progresso:#181818; --seletor-hover:rgba(255,255,255,.08);
+  --fundo:#000; --painel:#080808; --painel-2:#111; --borda:#303030;
+  --texto:#f5f5f5; --suave:#b8b8b8; --acento:#f2f2f2; --acento-fundo:#e5e5e5;
+  --acento-escuro:#111; --aviso:#ffd166; --erro:#ff806f; --ok:#70d99a;
+  --campo:#050505; --barra-verde:#23864c; --barra-amarela:#8a6a10; --barra-laranja:#b65b19; --barra-vermelha:#b3261e;
+  --barra-texto:#fff; --perigo:#ff806f; --perigo-fundo:#4a1717; --categoria-protecao:#79a9d4;
+  --categoria-consumivel:#71c48b; --categoria-expansao:#d8b76b; --categoria-municao:#d8b76b; --sombra:rgba(0,0,0,.85);
+}
+
+
+/* Navegação compacta por ícones — mantém os rótulos textuais na árvore acessível. */
+@media (max-width: 699px) {
+  #ficha-barra-inferior .atalho,
+  #painel-barra-inferior .atalho {
+    font-size: 0;
+    line-height: 1;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #ficha-barra-inferior .atalho::before,
+  #painel-barra-inferior .atalho::before {
+    font-family: system-ui, sans-serif;
+    font-size: 1.2rem;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  #ficha-barra-inferior #atalho-identificacao::before { content: "♙"; }
+  #ficha-barra-inferior #atalho-atributos::before { content: "◈"; }
+  #ficha-barra-inferior #atalho-combate::before { content: "⚔"; }
+  #ficha-barra-inferior #atalho-inventario::before { content: "▣"; }
+
+  #painel-barra-inferior #atalho-painel-convite::before { content: "✉"; }
+  #painel-barra-inferior #atalho-painel-config::before { content: "⚙"; }
+  #painel-barra-inferior #atalho-painel-fichas::before { content: "▤"; }
+  #painel-barra-inferior #atalho-painel-nivel::before { content: "↑"; }
+  #painel-barra-inferior #atalho-painel-bau::before { content: "▣"; }
+  #painel-barra-inferior #atalho-painel-perseguidor::before { content: "◉"; }
+  #painel-barra-inferior #atalho-painel-combate::before { content: "⚔"; }
+  #painel-barra-inferior #atalho-painel-itens::before { content: "◈"; }
+  #painel-barra-inferior #atalho-painel-conteudo::before { content: "▧"; }
+  #painel-barra-inferior #atalho-painel-backup::before { content: "⤓"; }
+  #painel-barra-inferior #atalho-painel-limpeza::before { content: "⌫"; }
+}
+@media (min-width: 700px) {
+  #ficha-barra-inferior .atalho::before { margin-right: 6px; }
+  #ficha-barra-inferior #atalho-identificacao::before { content: "♙"; }
+  #ficha-barra-inferior #atalho-atributos::before { content: "◈"; }
+  #ficha-barra-inferior #atalho-combate::before { content: "⚔"; }
+  #ficha-barra-inferior #atalho-inventario::before { content: "▣"; }
+}
+
+
+
+/* Ações perigosas: usar o token de perigo, mais claro, sobre o fundo secundário dos botões. */
+:root[data-area] .botao.perigo { color: var(--perigo); }
+
+
+/* Arquivo do Mestre: identidade editorial do PDF (papel marfim, filete rubro e selo Umbrella). */
+:root[data-area="mestre"][data-tema="dossie-mestre"] {
+  color-scheme: light;
+  --fundo:#f4f1e9; --painel:#fbfaf6; --painel-2:#ebe7dd; --borda:#c9bfb0;
+  --texto:#201d1a; --suave:#625c55; --acento:#b51f35; --acento-fundo:#b51f35; --acento-escuro:#fffaf5;
+  --aviso:#805b18; --erro:#a51f2b; --ok:#34764b; --campo:#fffefa;
+  --barra-verde:#39784a; --barra-amarela:#94711b; --barra-laranja:#b85b24; --barra-vermelha:#a51f2b; --barra-texto:#fff;
+  --perigo:#a51f2b; --perigo-fundo:#f1dfe0; --categoria-protecao:#547b9b; --categoria-consumivel:#39784a;
+  --categoria-expansao:#98742f; --categoria-municao:#98742f; --sombra:rgba(44,32,24,.14);
+  --trilho-progresso:#e4dfd5; --seletor-hover:rgba(181,31,53,.07);
+}
+:root[data-area="mestre"][data-tema="dossie-mestre"] body {
+  background-color:var(--fundo);
+  background-image:repeating-linear-gradient(0deg,rgba(80,65,45,.025) 0 1px,transparent 1px 30px);
+}
+:root[data-area="mestre"][data-tema="dossie-mestre"] .cartao,
+:root[data-area="mestre"][data-tema="dossie-mestre"] .secao,
+:root[data-area="mestre"][data-tema="dossie-mestre"] .cartao-ataque,
+:root[data-area="mestre"][data-tema="dossie-mestre"] .item-arsenal {
+  background:var(--painel); border-color:var(--borda); border-left-color:var(--acento);
+  box-shadow:0 2px 0 rgba(60,42,30,.08);
+}
+:root[data-area="mestre"][data-tema="dossie-mestre"] .barra-personagens,
+:root[data-area="mestre"][data-tema="dossie-mestre"] .barra-superior,
+:root[data-area="mestre"][data-tema="dossie-mestre"] .barra-inferior {
+  background:rgba(251,250,246,.96); border-color:var(--borda);
+}
+:root[data-area="mestre"][data-tema="dossie-mestre"] h1,
+:root[data-area="mestre"][data-tema="dossie-mestre"] h2,
+:root[data-area="mestre"][data-tema="dossie-mestre"] h3 { color:var(--texto); }
+:root[data-area="mestre"][data-tema="dossie-mestre"] h2 { border-bottom-color:var(--acento); }
+:root[data-area="mestre"][data-tema="dossie-mestre"] .botao:not(.primario) {
+  color:var(--texto); border-color:var(--borda); background:var(--painel);
+}
+:root[data-area="mestre"][data-tema="dossie-mestre"] .tm-aparencia {
+  background:var(--painel); border-color:var(--borda);
+}
+
+
+/* A opção universal AMOLED prevalece inclusive sobre o tema editorial do Mestre. */
+:root[data-area="mestre"][data-tema="dossie-mestre"][data-tema-global="amoled"] {
+  color-scheme:dark;
+  --fundo:#000; --painel:#080808; --painel-2:#111; --borda:#303030;
+  --texto:#f5f5f5; --suave:#b8b8b8; --acento:#f2f2f2; --acento-fundo:#e5e5e5; --acento-escuro:#111;
+  --aviso:#ffd166; --erro:#ff806f; --ok:#70d99a; --campo:#050505;
+  --barra-verde:#23864c; --barra-amarela:#8a6a10; --barra-laranja:#b65b19; --barra-vermelha:#b3261e; --barra-texto:#fff;
+  --perigo:#ff806f; --perigo-fundo:#4a1717; --categoria-protecao:#79a9d4; --categoria-consumivel:#71c48b;
+  --categoria-expansao:#d8b76b; --categoria-municao:#d8b76b; --sombra:rgba(0,0,0,.85);
+}
+:root[data-area="mestre"][data-tema="dossie-mestre"][data-tema-global="amoled"] body { background:#000; background-image:none; }
+:root[data-area="mestre"][data-tema="dossie-mestre"][data-tema-global="amoled"] .cartao,
+:root[data-area="mestre"][data-tema="dossie-mestre"][data-tema-global="amoled"] .secao,
+:root[data-area="mestre"][data-tema="dossie-mestre"][data-tema-global="amoled"] .cartao-ataque,
+:root[data-area="mestre"][data-tema="dossie-mestre"][data-tema-global="amoled"] .item-arsenal { background:var(--painel); }
+
+
+/* Preto AMOLED é uma sobreposição universal: deve prevalecer sobre qualquer paleta de área. */
+:root[data-tema-global="amoled"][data-area] {
+  color-scheme: dark;
+  --fundo:#000; --painel:#080808; --painel-2:#111; --borda:#303030;
+  --texto:#f5f5f5; --suave:#b8b8b8; --acento:#f2f2f2; --acento-fundo:#e5e5e5;
+  --acento-escuro:#111; --aviso:#ffd166; --erro:#ff806f; --ok:#70d99a;
+  --campo:#050505; --barra-verde:#23864c; --barra-amarela:#8a6a10; --barra-laranja:#b65b19; --barra-vermelha:#b3261e; --barra-texto:#fff;
+  --perigo:#ff806f; --perigo-fundo:#4a1717; --categoria-protecao:#79a9d4; --categoria-consumivel:#71c48b;
+  --categoria-expansao:#d8b76b; --categoria-municao:#d8b76b; --sombra:rgba(0,0,0,.85);
+  --trilho-progresso:#242424; --seletor-hover:rgba(255,255,255,.08);
+}
+:root[data-tema-global="amoled"][data-area] body {
+  background-color:#000;
+  background-image:none;
+}
+
+
+/* Mesa no celular: ações no topo, Aparência em faixa própria e identificação abaixo. */
+@media (max-width: 699px) {
+  #tela-mesa > .topo { display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; gap:8px; }
+  #tela-mesa > .topo > .topo-acoes { order:0; grid-column:1; grid-row:1; justify-content:flex-end; width:100%; }
+  #tela-mesa > .topo > .tm-aparencia { order:1; grid-column:1; grid-row:2; width:100%; box-sizing:border-box; margin:0; }
+  #tela-mesa > .topo > div:not(.topo-acoes):not(.tm-aparencia) { order:2; grid-column:1; grid-row:3; min-width:0; }
+}
+
+
+/* Identificação textual do Laboratório. */
+.marca-laboratorio{display:flex;align-items:center;gap:11px;min-width:0}
+:root[data-area="lab"] .topo .marca-laboratorio h1{margin:0}
+:root[data-area="lab"] .topo .marca-laboratorio .subtitulo{margin-top:3px}

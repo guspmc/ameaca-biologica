@@ -2,6 +2,12 @@
 
 Resumo, em linguagem simples, do que entrou em cada versão do Laboratório. Os detalhes técnicos (arquivos, funções, regras) ficam no `CLAUDE.md`.
 
+## v0.20
+- **Nova identidade visual** (entregue pelo ChatGPT e auditada): cada tela tem seus temas e o **seletor "Aparência"** fica no topo da tela aberta. Laboratório: RPD e Umbrella. Painel do Mestre: Arquivo do Mestre (padrão) e nove temas da série Resident Evil. Ficha: Arquivo do Jogador (padrão) e cinco temas de personagens. **Preto AMOLED** vale para tudo. A escolha fica salva no aparelho.
+- **Painel do Mestre em páginas**: cada um dos 11 destinos abre uma página própria pela barra de baixo, e o Painel lembra a página em que você estava (também ao recarregar). As Personagens da Mesa viraram cartões que abrem e fecham, na página Fichas e no Combate.
+- **Ficha**: cabeçalho de "registro de personagem", Atributos e Perícias já abertos, símbolos na barra de baixo e ícones de Condições na barra de cima.
+- Correções da auditoria: vão no topo das páginas do Painel no celular, "undefined" em cartão de personagem sem Ficha, marca "† Morte" nos cartões e contraste de alguns textos.
+
 ## v0.19
 - **Perseguidor**: nova seção no Painel do Mestre (entre Baú e Combate) para escolher o Perseguidor (Tirano T-103 ou Nemesis T-Type), ver a ficha simplificada (Fase de Perseguição e Forma de Combate) e controlar os **Marcadores de Som**. Uma barra de uma linha, fixa acima da barra de atalhos, mostra a Perseguição (−1 e +1 nas pontas, nome no centro, cores de vazia a vermelha).
 - **Barra de Bio-Infecção** na Ficha: uma linha logo abaixo da barra de PV/SA/BI; vira "Infectado(a)" no máximo.

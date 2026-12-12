@@ -240,6 +240,7 @@ async function salvarConteudoMestre() {
     salvandoConteudoMestre = false;
     if (estado.mesaId === mesaIdDaOperacao) {
       desenharConteudoMestre();
+      globalThis.restaurarPaginaPainelMestre?.(mesaIdDaOperacao);
       if (erro) {
         mensagem($('conteudo-msg'), erro.status === 409 ? erro.message : 'Não foi possível sincronizar. As alterações permanecem guardadas neste aparelho.', erro.status === 409 ? 'erro' : 'aviso');
         if (erro.status === 409 && $('conteudo-conflito')) $('conteudo-conflito').hidden = false;

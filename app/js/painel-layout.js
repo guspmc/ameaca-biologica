@@ -1,9 +1,8 @@
 'use strict';
 /*
- * Layout do Painel do Mestre: cada cartão vira um dropdown (<details>), "Convidar jogadores" fica no topo
- * (com Pedidos de entrada e Jogadores dentro) e a barra inferior leva a cada seção.
- * Roda depois de cada desenho da Mesa (MutationObserver) e é idempotente: só mexe no que ainda está solto.
- * Os cartões são apenas MOVIDOS (ids e eventos continuam valendo).
+ * Navegação por páginas do Painel do Mestre.
+ * Cada destino abre uma página independente; a barra não funciona como índice de rolagem.
+ * Os cartões originais são apenas movidos: IDs, campos, eventos e lógica permanecem.
  */
 // A ordem aqui é a ordem na tela e na barra inferior (decisão do dono, v0.18: do mais usado ao mais raro).
 const SECOES_PAINEL = [
@@ -19,11 +18,13 @@ const SECOES_PAINEL = [
   { chave: 'backup', titulo: 'Backup da Mesa', curto: 'Backup' },
   { chave: 'limpeza', titulo: 'Limpeza da Mesa', curto: 'Limpeza' },
 ];
-const CHAVE_SECOES_ABERTAS = 'ab-painel-abertas';
-let secoesAbertasPainel = (() => {
-  try { return JSON.parse(localStorage.getItem(CHAVE_SECOES_ABERTAS)) || {}; } catch { return {}; }
-})();
-function guardarSecoesAbertas() { try { localStorage.setItem(CHAVE_SECOES_ABERTAS, JSON.stringify(secoesAbertasPainel)); } catch {} }
+const CHAVE_PAGINA_PAINEL = 'ab-painel-pagina:';
+let paginaPainelAtiva = 'convite';
+function chavePaginaPainel() { return CHAVE_PAGINA_PAINEL + String(estado.mesaId || ''); }
+function guardarPaginaPainel(chave) {
+  paginaPainelAtiva = chave;
+  try { localStorage.setItem(chavePaginaPainel(), chave); } catch {}
+}
 
 // Descobre a que seção um elemento solto pertence.
 function chaveDoCartaoPainel(el) {
@@ -48,18 +49,24 @@ function chaveDoCartaoPainel(el) {
 }
 
 function criarSecaoPainel(def) {
-  const det = document.createElement('details');
-  det.className = 'secao-painel';
-  det.dataset.painel = def.chave;
-  det.open = secoesAbertasPainel[def.chave] === true || (def.chave === 'convite' && secoesAbertasPainel.convite === undefined); // o convite começa aberto na primeira vez
-  const sum = document.createElement('summary');
-  const t = document.createElement('span'); t.textContent = def.titulo;
-  const sel = document.createElement('span'); sel.className = 'secao-selo'; sel.hidden = true;
-  sum.append(t, sel);
-  const corpo = document.createElement('div'); corpo.className = 'secao-corpo';
-  det.append(sum, corpo);
-  det.addEventListener('toggle', () => { secoesAbertasPainel[def.chave] = det.open; guardarSecoesAbertas(); });
-  return det;
+  const pagina = document.createElement('section');
+  pagina.className = 'painel-pagina';
+  pagina.dataset.painel = def.chave;
+  pagina.hidden = true;
+  pagina.setAttribute('aria-labelledby', 'titulo-painel-' + def.chave);
+  const cabecalho = document.createElement('header');
+  cabecalho.className = 'painel-pagina-cabecalho';
+  const titulo = document.createElement('h2');
+  titulo.id = 'titulo-painel-' + def.chave;
+  titulo.textContent = def.titulo;
+  const selo = document.createElement('span');
+  selo.className = 'secao-selo';
+  selo.hidden = true;
+  cabecalho.append(titulo, selo);
+  const corpo = document.createElement('div');
+  corpo.className = 'secao-corpo';
+  pagina.append(cabecalho, corpo);
+  return pagina;
 }
 
 let organizandoPainel = false;
@@ -77,15 +84,16 @@ function organizarPainelMestre() {
   observadorPainel?.disconnect();
   try {
     raiz.classList.add('painel-mestre');
-    const soltos = [...raiz.children].filter((el) => !el.classList.contains('secao-painel'));
+    const soltos = [...raiz.children].filter((el) => !el.classList.contains('painel-pagina'));
     const itens = soltos.map((el) => ({ el, chave: chaveDoCartaoPainel(el) }));
     itens.sort((a, b) => (a.chave?.startsWith('sub:') ? 1 : 0) - (b.chave?.startsWith('sub:') ? 1 : 0));
-    const secao = (chave) => raiz.querySelector(':scope > details[data-painel="' + chave + '"]') || (() => {
+    const secao = (chave) => raiz.querySelector(':scope > section.painel-pagina[data-painel="' + chave + '"]') || (() => {
       const def = SECOES_PAINEL.find((x) => x.chave === chave); const det = criarSecaoPainel(def); raiz.append(det); return det;
     })();
     for (const { el, chave } of itens) {
       if (chave === 'remover') { el.remove(); continue; }
-      if (!chave || chave === 'aviso' || chave === 'encerrar') continue;
+      if (chave === 'encerrar') { secao('limpeza').querySelector('.secao-corpo').append(el); continue; }
+      if (!chave || chave === 'aviso') continue;
       if (chave.startsWith('sub:')) {
         const corpo = secao('convite').querySelector('.secao-corpo');
         corpo.querySelector(':scope > [data-sub="' + chave + '"]')?.remove();
@@ -103,17 +111,20 @@ function organizarPainelMestre() {
     }
     // Ordem final: aviso, seções na ordem definida, "Encerrar Mesa".
     const aviso = [...raiz.children].filter((e) => e.tagName === 'P');
-    const secoes = SECOES_PAINEL.map((d) => raiz.querySelector(':scope > details[data-painel="' + d.chave + '"]')).filter(Boolean);
+    const secoes = SECOES_PAINEL.map((d) => raiz.querySelector(':scope > section.painel-pagina[data-painel="' + d.chave + '"]')).filter(Boolean);
     const encerrar = [...raiz.children].filter((e) => e.tagName === 'BUTTON');
     const desejada = [...aviso, ...secoes, ...encerrar];
     const atual = [...raiz.children];
     if (desejada.length !== atual.length || desejada.some((e, i) => e !== atual[i])) raiz.append(...desejada);
     // Selo de pedidos de entrada pendentes no Convite.
-    const convite = raiz.querySelector(':scope > details[data-painel="convite"]');
+    const convite = raiz.querySelector(':scope > section.painel-pagina[data-painel="convite"]');
     if (convite) {
       const n = convite.querySelector('[data-sub="sub:0:pedidos"] li')?.parentElement.children.length || 0;
-      const selo = convite.querySelector('summary .secao-selo');
-      selo.hidden = !n; selo.textContent = n ? n + (n === 1 ? ' pedido' : ' pedidos') : '';
+      const selo = convite.querySelector('.painel-pagina-cabecalho .secao-selo');
+      if (selo) {
+        selo.hidden = !n;
+        selo.textContent = n ? n + (n === 1 ? ' pedido' : ' pedidos') : '';
+      }
     }
     montarBarraInferiorPainel();
   } finally {
@@ -122,55 +133,72 @@ function organizarPainelMestre() {
   }
 }
 
-/* ---------- Barra inferior ---------- */
+/* ---------- Navegação persistente entre páginas ---------- */
 function montarBarraInferiorPainel() {
+  const raiz = $('conteudo-mesa');
   let barra = $('painel-barra-inferior');
-  const presentes = SECOES_PAINEL.filter((d) => $('conteudo-mesa').querySelector(':scope > details[data-painel="' + d.chave + '"]'));
+  const presentes = SECOES_PAINEL.filter((d) => raiz.querySelector(':scope > section.painel-pagina[data-painel="' + d.chave + '"]'));
   if (!barra) {
     barra = document.createElement('nav');
-    barra.id = 'painel-barra-inferior'; barra.className = 'barra-inferior barra-painel'; barra.setAttribute('aria-label', 'Seções do Painel do Mestre');
+    barra.id = 'painel-barra-inferior';
+    barra.className = 'barra-inferior barra-painel';
+    barra.setAttribute('aria-label', 'Navegação do Painel do Mestre');
     $('tela-mesa').append(barra);
   }
-  if (barra.children.length !== presentes.length) {
+  if (barra.children.length !== presentes.length || presentes.some((d, i) => barra.children[i]?.dataset.pagina !== d.chave)) {
     barra.replaceChildren(...presentes.map((d) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'atalho'; b.id = 'atalho-painel-' + d.chave; b.textContent = d.curto; b.title = d.titulo;
+      b.type = 'button';
+      b.className = 'atalho';
+      b.dataset.pagina = d.chave;
+      b.id = 'atalho-painel-' + d.chave;
+      b.textContent = d.curto;
+      b.title = d.titulo;
+      b.setAttribute('aria-label', d.titulo);
       b.addEventListener('click', () => abrirSecaoPainel(d.chave));
       return b;
     }));
   }
-  atualizarAtalhoPainel();
-  if (typeof pgPosicionarBarra === 'function') pgPosicionarBarra(); // a barra de Perseguição fica logo acima desta
+
+  // O estado no próprio nó sobrevive a redesenhos do conteúdo da Mesa (inclusive após salvar Combate/Conteúdo).
+  const paginaNoPainel = raiz.dataset.painelMesaId === String(estado.mesaId || '') ? raiz.dataset.painelAtivo : '';
+  try { paginaPainelAtiva = presentes.some((d) => d.chave === paginaNoPainel) ? paginaNoPainel : (localStorage.getItem(chavePaginaPainel()) || 'convite'); }
+  catch { paginaPainelAtiva = presentes.some((d) => d.chave === paginaNoPainel) ? paginaNoPainel : 'convite'; }
+  if (!presentes.some((d) => d.chave === paginaPainelAtiva)) paginaPainelAtiva = presentes[0]?.chave || 'convite';
+  exibirPaginaPainel(paginaPainelAtiva, false);
+  if (typeof pgPosicionarBarra === 'function') pgPosicionarBarra();
 }
-function abrirSecaoPainel(chave) {
-  const det = $('conteudo-mesa')?.querySelector(':scope > details[data-painel="' + chave + '"]');
-  if (!det) return;
-  if (!det.open) det.open = true;
-  det.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-// O atalho destacado acompanha a seção que está na tela.
-function atualizarAtalhoPainel() {
-  const barra = $('painel-barra-inferior');
-  if (!barra) return;
-  let ativo = null;
-  for (const d of SECOES_PAINEL) {
-    const det = $('conteudo-mesa').querySelector(':scope > details[data-painel="' + d.chave + '"]');
-    if (det && det.getBoundingClientRect().top <= 150) ativo = d.chave;
-  }
-  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-    const ult = [...$('conteudo-mesa').querySelectorAll(':scope > details')].pop(); if (ult) ativo = ult.dataset.painel;
-  }
-  barra.querySelectorAll('.atalho').forEach((b) => {
-    const on = b.id === 'atalho-painel-' + ativo;
-    b.classList.toggle('ativo', on);
-    if (on) { const alvo = b.offsetLeft - (barra.clientWidth - b.offsetWidth) / 2; barra.scrollLeft = alvo; }
+function exibirPaginaPainel(chave, rolar = true) {
+  const raiz = $('conteudo-mesa');
+  const paginas = [...raiz.querySelectorAll(':scope > section.painel-pagina')];
+  if (!paginas.some((p) => p.dataset.painel === chave)) return;
+  paginas.forEach((pagina) => {
+    const ativa = pagina.dataset.painel === chave;
+    pagina.hidden = !ativa;
+    pagina.setAttribute('aria-hidden', String(!ativa));
   });
+  const barra = $('painel-barra-inferior');
+  document.querySelectorAll('#painel-barra-inferior .atalho').forEach((b) => {
+    const ativa = b.dataset.pagina === chave;
+    b.classList.toggle('ativo', ativa);
+    if (ativa) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+    if (ativa && b.closest('#painel-barra-inferior')) {
+      const alvo = b.offsetLeft - (barra.clientWidth - b.offsetWidth) / 2;
+      barra.scrollTo({ left: Math.max(0, alvo), behavior: 'smooth' });
+    }
+  });
+  raiz.dataset.painelMesaId = String(estado.mesaId || '');
+  raiz.dataset.painelAtivo = chave;
+  guardarPaginaPainel(chave);
+  if (rolar) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const titulo = raiz.querySelector('[data-painel="' + chave + '"] .painel-pagina-cabecalho h2');
+    titulo?.setAttribute('tabindex', '-1');
+    titulo?.focus({ preventScroll: true });
+  }
 }
-let quadroAtalhoPainel = 0;
-window.addEventListener('scroll', () => {
-  if (quadroAtalhoPainel || !$('painel-barra-inferior')) return;
-  quadroAtalhoPainel = requestAnimationFrame(() => { quadroAtalhoPainel = 0; atualizarAtalhoPainel(); });
-}, { passive: true });
+function abrirSecaoPainel(chave) { exibirPaginaPainel(chave, true); }
 
 let observadorPainel = null;
 if (typeof MutationObserver !== 'undefined') {
@@ -181,3 +209,33 @@ if (typeof MutationObserver !== 'undefined') {
   });
   document.addEventListener('DOMContentLoaded', () => { const r = $('conteudo-mesa'); if (r) observadorPainel.observe(r, { childList: true }); });
 }
+
+
+// Última camada do ciclo de renderização: os módulos de Combate e Conteúdo
+// acrescentam cartões depois do render base. Organize somente quando todos terminarem.
+const renderizarMesaComLayoutOriginal = window.renderizarMesa;
+window.renderizarMesa = function (...args) {
+  const raiz = $('conteudo-mesa');
+  const mesaId = String(estado.mesaId || '');
+  const paginaAntes = raiz?.dataset.painelMesaId === mesaId ? raiz.dataset.painelAtivo : '';
+  const resultado = renderizarMesaComLayoutOriginal.apply(this, args);
+  if (estado.tela === 'mesa' && estado.mesaAtual?.papel === 'mestre') {
+    if (paginaAntes && SECOES_PAINEL.some((d) => d.chave === paginaAntes)) {
+      raiz.dataset.painelMesaId = mesaId;
+      raiz.dataset.painelAtivo = paginaAntes;
+      guardarPaginaPainel(paginaAntes);
+    }
+    organizarPainelMestre();
+  }
+  return resultado;
+};
+
+globalThis.restaurarPaginaPainelMestre = function (mesaId = estado.mesaId) {
+  const raiz = $('conteudo-mesa');
+  if (!raiz || estado.tela !== 'mesa' || estado.mesaAtual?.papel !== 'mestre' || String(estado.mesaId || '') !== String(mesaId || '')) return;
+  const pagina = raiz.dataset.painelMesaId === String(mesaId || '') ? raiz.dataset.painelAtivo : '';
+  const salva = (() => { try { return localStorage.getItem(chavePaginaPainel()); } catch { return ''; } })();
+  const chave = SECOES_PAINEL.some((d) => d.chave === pagina) ? pagina : (SECOES_PAINEL.some((d) => d.chave === salva) ? salva : 'convite');
+  organizarPainelMestre();
+  exibirPaginaPainel(chave, false);
+};

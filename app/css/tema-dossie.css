@@ -10,13 +10,47 @@
   --borda: #3b3226;
   --texto: #eadfc8;
   --suave: #a89d86;
-  --acento: #e0584a;          /* vermelho-carimbo (texto e contornos) */
+  --acento: #e86a5b;          /* vermelho-carimbo (texto e contornos) */
   --acento-fundo: #b3382c;    /* vermelho-carimbo (fundos de botão/carimbo) */
   --acento-escuro: #fff3e2;   /* texto sobre o vermelho */
   --aviso: #e6b23c;
   --erro: #ff9066;
+  --ok: #6fbf73;
+  --barra-verde: #2f7d3a;
+  --barra-amarela: #80630f;
+  --barra-laranja: #ad5115;
+  --barra-vermelha: #b3261e;
+  --barra-texto: #fff3e2;
+  --perigo: #ffb08f;
+  --perigo-fundo: #7a2e00;
+  --campo: #0e0c09;
+  --categoria-protecao: #6a8caf;
+  --categoria-consumivel: #6aaf7c;
+  --categoria-expansao: #b59a5a;
+  --categoria-municao: #b59a5a;
+  --sombra: rgba(0, 0, 0, 0.55);
+  --trilho-progresso: #262017;
+  --seletor-hover: rgba(255, 255, 255, 0.08);
   --raio: 4px;
   --mono: ui-monospace, "Cascadia Mono", "Courier New", Courier, monospace;
+}
+
+/* Barras de Bio-Infecção e Perseguição: consomem os tokens da paleta ativa. */
+.barra-contagem[data-cor="verde"] .bc-fundo { background: var(--barra-verde, #2f7d3a); }
+.barra-contagem[data-cor="amarela"] .bc-fundo { background: var(--barra-amarela, #a98a1c); }
+.barra-contagem[data-cor="laranja"] .bc-fundo { background: var(--barra-laranja, #c0611b); }
+.barra-contagem[data-cor="vermelha"] .bc-fundo { background: var(--barra-vermelha, #b3261e); }
+.barra-contagem .bc-texto { color: var(--barra-texto, #fff3e2); }
+
+/* Foco de teclado consistente em controles e atalhos interativos. */
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+/* Respeita a preferência do sistema por movimento reduzido. */
+@media (prefers-reduced-motion: reduce) {
+  .bc-fundo, .regua-trilho { transition: none !important; }
 }
 
 body {
@@ -41,11 +75,11 @@ label { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.04em; te
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }
 input, select, textarea, .botao, .grau-label, .cond-label, .hab-label, .stat-linha, .indicador, .municao-item, .ajuste { border-radius: var(--raio); }
-input, select, textarea { background: #0e0c09; }
+input, select, textarea { background: var(--campo); }
 
 .botao { font-family: var(--mono); font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .botao.primario { background: var(--acento-fundo); border-color: var(--acento-fundo); color: var(--acento-escuro); }
-.botao.primario:hover { background: #c9443a; }
+.botao.primario:hover { filter: brightness(1.12); }
 .botao.perigo { color: var(--erro); border-color: var(--erro); }
 .equipamento-inicial .botao, .mesa-item { text-transform: none; letter-spacing: 0; font-family: inherit; }
 
@@ -70,7 +104,7 @@ input, select, textarea { background: #0e0c09; }
 .barra-inferior .atalho { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.7rem; border-radius: 2px; }
 .barra-inferior .atalho.ativo { color: var(--acento); background: var(--painel-2); box-shadow: inset 0 -2px 0 var(--acento); }
 .indicador .ind-label { letter-spacing: 0; font-size: 0.64rem; }
-.ponto.on { background: #6fbf73; } /* online = verde, para não confundir com o vermelho de destaque */
+.ponto.on { background: var(--ok); } /* online = verde, para não confundir com o vermelho de destaque */
 textarea { width: 100%; padding: 12px 14px; font: inherit; color: var(--texto); border: 1px solid var(--borda); }
 
 /* ---------- Ficha compacta ---------- */
@@ -101,8 +135,11 @@ textarea { width: 100%; padding: 12px 14px; font: inherit; color: var(--texto); 
 
 /* ---------- Telas largas ---------- */
 .ficha-colunas { display: block; }
+@media (min-width: 700px) {
+  #app:has(#tela-mesa:not([hidden])) { max-width: 760px; }
+}
 @media (min-width: 980px) {
-  #app:has(.editor-ficha), #app:has(#tela-lab:not([hidden])) { max-width: 1120px; }
+  #app:has(.editor-ficha), #app:has(#tela-lab:not([hidden])), #app:has(#tela-mesa:not([hidden])) { max-width: 1120px; }
   .barra-superior, .barra-inferior { padding-left: calc(50% - 560px); padding-right: calc(50% - 560px); }
   .ficha-colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
   .editor-ficha { padding-top: calc(env(safe-area-inset-top, 0px) + 100px); }
@@ -129,13 +166,13 @@ textarea { width: 100%; padding: 12px 14px; font: inherit; color: var(--texto); 
 .bloco-sub { color: var(--suave); font-family: var(--mono); font-size: 0.72rem; }
 .bloco-esp { color: var(--suave); font-family: var(--mono); font-size: 0.68rem; text-align: right; }
 .bloco-arma { border-left: 4px solid var(--acento); }
-.bloco-protecao { border-left: 4px solid #6a8caf; }
-.bloco-consumivel { border-left: 4px solid #6aaf7c; }
-.bloco-expansao { border-left: 4px solid #b59a5a; }
+.bloco-protecao { border-left: 4px solid var(--categoria-protecao); }
+.bloco-consumivel { border-left: 4px solid var(--categoria-consumivel); }
+.bloco-expansao { border-left: 4px solid var(--categoria-expansao); }
 .bloco-livre { border-left: 4px dashed var(--suave); }
-.bloco-municao, .bloco-moedas { border-left: 4px solid #b59a5a; background: transparent; }
+.bloco-municao, .bloco-moedas { border-left: 4px solid var(--categoria-municao); background: transparent; }
 .bloco.selecionado { outline: 2px solid var(--acento); }
-.bloco.excede { border-color: #e0584a; background: rgba(224, 88, 74, 0.18); }
+.bloco.excede { border-color: var(--perigo); background: var(--perigo-fundo); }
 .bloco-vazio { align-items: center; justify-content: center; border-style: dashed; background: transparent; color: var(--suave); font-size: 1.6rem; }
 .bloco-vazio:hover, .bloco-vazio:focus-visible { color: var(--acento); border-color: var(--acento); }
 .sem-espaco { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
@@ -147,7 +184,7 @@ textarea { width: 100%; padding: 12px 14px; font: inherit; color: var(--texto); 
 .seletor-abas { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
 .seletor-lista { list-style: none; margin: 0; padding: 0; max-height: 42vh; overflow-y: auto; }
 .seletor-item { display: flex; gap: 8px; align-items: baseline; width: 100%; padding: 8px; text-align: left; background: transparent; color: inherit; border: 0; border-bottom: 1px solid var(--borda, #333); font: inherit; cursor: pointer; }
-.seletor-item:hover:not(:disabled), .seletor-item:focus-visible { background: rgba(224, 88, 74, 0.12); }
+.seletor-item:hover:not(:disabled), .seletor-item:focus-visible { background: var(--seletor-hover); }
 .seletor-item:disabled { opacity: 0.4; cursor: not-allowed; }
 .si-nome { flex: 1; }
 .si-detalhe, .si-esp { color: var(--suave); font-family: var(--mono); font-size: 0.72rem; white-space: nowrap; }
@@ -201,8 +238,8 @@ details.recolher[open] > summary { border-bottom: 1px solid var(--borda, #333); 
 .exame-fundo { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.7); }
 .exame { width: min(26rem, 100%); max-height: 90vh; overflow-y: auto; padding: 14px; background: var(--painel, #1b1b1b); border: 1px solid var(--acento); border-radius: 6px; }
 .exame-imagem { display: block; max-width: 100%; max-height: 40vh; margin: 10px auto; border-radius: 4px; }
-progress { appearance: none; -webkit-appearance: none; border: 0; border-radius: 2px; background: #2a2a2a; }
-progress::-webkit-progress-bar { background: #2a2a2a; border-radius: 2px; }
+progress { appearance: none; -webkit-appearance: none; border: 0; border-radius: 2px; background: var(--trilho-progresso, var(--painel-2)); }
+progress::-webkit-progress-bar { background: var(--trilho-progresso, var(--painel-2)); border-radius: 2px; }
 progress::-webkit-progress-value { background: var(--acento); border-radius: 2px; }
 progress::-moz-progress-bar { background: var(--acento); }
 
@@ -211,3 +248,988 @@ progress::-moz-progress-bar { background: var(--acento); }
 .barra-painel { padding-left: 8px; padding-right: 8px; }
 @media (min-width: 980px) { .barra-inferior.barra-painel { display: flex; padding-left: 8px; padding-right: 8px; } }
 .secao-painel > summary { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.05em; font-size: .85rem; }
+
+/* Seletor visual contextual, montado por temas.js. */
+.tm-aparencia { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:8px 0 12px; padding:8px 10px; border:1px solid var(--borda); border-radius:var(--raio); background:var(--painel); }
+.tm-aparencia-label { margin:0; color:var(--suave); font:700 .72rem var(--mono); letter-spacing:.08em; text-transform:uppercase; }
+.tm-aparencia-select { flex:1 1 190px; min-width:0; min-height:44px; padding:8px 10px; border:1px solid var(--borda); border-radius:var(--raio); color:var(--texto); background:var(--campo); font:inherit; }
+#tela-login .tm-aparencia { justify-content:center; margin:12px auto 0; max-width:360px; }
+#tela-login .tm-aparencia-select { flex-basis:100%; }
+#tela-mesa .tm-aparencia { margin:8px 0 12px; }
+
+
+/* Alto contraste do sistema: preserva limites, seleção e foco sem depender da paleta. */
+@media (forced-colors: active) {
+  .tm-aparencia,
+  .tm-aparencia-select,
+  button,
+  .botao,
+  .bloco,
+  .seletor-item {
+    border-color: ButtonText;
+  }
+
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 3px;
+  }
+
+  :root[data-area] .botao:disabled,
+  :root[data-area] button:disabled,
+  :root[data-area] .seletor-item:disabled,
+  :root[data-area] .bloco:disabled,
+  :root[data-area] .hab-label:has(input:disabled),
+  :root[data-area] .pericia-linha input:disabled + *,
+  :root[data-area] .atributo-linha input:disabled,
+  :root[data-area] .editor-ficha [inert],
+  :root[data-area] .cartao.desativado {
+    color: GrayText;
+    border-color: GrayText;
+    opacity: 1;
+    forced-color-adjust: auto;
+  }
+
+  :root[data-area] .bloco.selecionado,
+  :root[data-area] .botao.ativo {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+
+/* Contraste do indicador de conectividade Offline ativo. */
+#pilula-offline.ativa { color: var(--fundo); }
+
+
+/* Botões com resposta tátil discreta: profundidade em repouso e pressão ao acionar. */
+:root[data-area] .botao,
+:root[data-area] .bc-botao {
+  box-shadow: 0 2px 0 var(--borda), 0 3px 6px var(--sombra);
+  transform: translateY(0);
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+:root[data-area] .botao:active:not(:disabled),
+:root[data-area] .bc-botao:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--borda), 0 1px 2px var(--sombra);
+}
+:root[data-area] .botao:disabled,
+:root[data-area] .bc-botao:disabled {
+  transform: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-area] .botao,
+  :root[data-area] .bc-botao { transition: none; }
+}
+@media (forced-colors: active) {
+  :root[data-area] .botao,
+  :root[data-area] .bc-botao { box-shadow: none; }
+}
+
+
+/* Estados da mini-ficha de Criatura: cores semânticas seguem a paleta ativa. */
+:root[data-area] .cr-etiqueta { border: 1px solid var(--borda); }
+:root[data-area] .cr-vulneravel {
+  color: var(--perigo);
+  background: var(--perigo-fundo);
+  border-color: var(--perigo);
+}
+:root[data-area] .cr-derrotada {
+  color: var(--texto);
+  background: var(--painel-2);
+  border-color: var(--borda);
+}
+
+
+/* Metadados da mini-ficha: usar cor suave real, sem reduzir opacidade do texto. */
+:root[data-area] .cr-chip small,
+:root[data-area] .cr-teste small,
+:root[data-area] .cr-titulo {
+  color: var(--suave);
+  opacity: 1;
+}
+
+
+/* Safe area inferior: mantém os atalhos acima da área do indicador de início. */
+.barra-inferior {
+  padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+}
+.painel-mestre.com-barra-perseguicao {
+  padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
+}
+
+
+/* Formulários do Mestre: uma coluna em celulares estreitos evita campos comprimidos. */
+@media (max-width: 430px) {
+  .form-encontro-mestre {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .form-encontro-mestre > .campo-celula {
+    grid-column: 1 / -1;
+  }
+}
+
+
+/* Alvos de toque confortáveis nas ferramentas narrativas do Mestre. */
+@media (max-width: 700px) {
+  .menu-conteudo-mestre .botao {
+    min-height: 44px;
+  }
+  .registro-mestre .botao {
+    min-height: 44px;
+  }
+}
+
+
+/* Controles de combate, criaturas e Perseguidor: alvos de toque em telas móveis. */
+@media (max-width: 700px) {
+  :root[data-area="mestre"] .condicao-combate .botao,
+  :root[data-area="mestre"] .cr-botoes .botao,
+  :root[data-area="mestre"] .cr-pv .botao,
+  :root[data-area="mestre"] .regua-controles .botao,
+  :root[data-area="mestre"] .barra-perseguicao .bc-botao {
+    min-height: 44px;
+  }
+}
+
+
+/* Seletor do Laboratório e da criação de Mesa em linha própria no cabeçalho. */
+#tela-lab > .topo,
+#tela-criar > .topo {
+  flex-wrap: wrap;
+}
+#tela-lab > .topo > .tm-aparencia,
+#tela-criar > .topo > .tm-aparencia {
+  flex: 1 1 100%;
+  order: 3;
+  min-width: 0;
+}
+
+
+/* O seletor da Ficha ocupa a largura inteira do cabeçalho, como uma faixa integrada. */
+.editor-ficha .editor-topo > .tm-aparencia {
+  box-sizing:border-box; flex:1 1 100%; width:100%; min-width:0;
+}
+.editor-ficha .editor-topo > .tm-aparencia .tm-aparencia-select {
+  flex:1 1 auto; min-width:0; width:100%;
+}
+/* Marca contextual ao lado do seletor do Laboratório. */
+.tm-aparencia-marca {
+  display:block; flex:0 0 34px; width:34px; height:34px; object-fit:contain;
+}
+.tm-aparencia-marca[hidden] { display:none; }
+#tela-login .tm-aparencia-marca { width:30px; height:30px; }
+#tela-login .tm-aparencia { align-items:center; }
+
+/* Ícones compactos na barra persistente da Ficha. */
+#ficha-barra-superior > .indicador {position:relative;}
+#ficha-barra-superior > .indicador .ind-label {font-size:0;line-height:1;min-height:1.15em;}
+#ficha-barra-superior > .indicador .ind-label::before {font-size:1.05rem;display:inline-block;line-height:1;}
+#ficha-barra-superior > .indicador:nth-child(1) .ind-label::before {content:"♥";}
+#ficha-barra-superior > .indicador:nth-child(2) .ind-label::before {content:"ϟ";}
+#ficha-barra-superior > .indicador:nth-child(3) .ind-label::before {content:"🧬";}
+#ficha-barra-superior > .indicador .ajuste {min-width:30px;}
+#ficha-barra-superior {flex-wrap:wrap;}
+.tm-condicoes-ativas {display:flex;align-items:center;justify-content:center;gap:5px;flex:1 0 100%;min-height:18px;padding:0 4px 2px;}
+.tm-condicao-icone {display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border:1px solid var(--perigo);border-radius:4px;color:var(--perigo);background:var(--perigo-fundo);font-size:12px;line-height:1;font-weight:700;cursor:help;}
+
+/* Resumo do Mestre: indicadores acompanhados de ícones. */
+.resumo-grade-mestre > div {position:relative;}
+.resumo-grade-mestre > div > span.dica {display:block;font-size:0;line-height:1;min-height:1.1em;}
+.resumo-grade-mestre > div > span.dica::before {display:inline-block;font-size:1rem;line-height:1.1;}
+.resumo-grade-mestre > div:nth-child(1) > span.dica::before {content:"♥";}
+.resumo-grade-mestre > div:nth-child(2) > span.dica::before {content:"ϟ";}
+.resumo-grade-mestre > div:nth-child(3) > span.dica::before {content:"🧬";}
+.resumo-grade-mestre > div:nth-child(4) > span.dica::before {content:"🛡";}
+.resumo-grade-mestre > div:nth-child(5) > span.dica::before {content:"◴";}
+.resumo-grade-mestre > div:nth-child(6) > span.dica::before {content:"◉";}
+.resumo-grade-mestre > div:nth-child(7) > span.dica::before {content:"💪";}
+.resumo-grade-mestre > div:nth-child(8) > span.dica::before {content:"➤";}
+.resumo-grade-mestre > div:nth-child(9) > span.dica::before {content:"🧠";}
+
+/* Cinco testes da Criatura recebem os mesmos símbolos. */
+.cr-testes .cr-teste:nth-child(n+5):nth-child(-n+9) small {font-size:0;}
+.cr-testes .cr-teste:nth-child(n+5):nth-child(-n+9) small::before {font-size:.95rem;}
+.cr-testes .cr-teste:nth-child(5) small::before {content:"◴";}
+.cr-testes .cr-teste:nth-child(6) small::before {content:"💪";}
+.cr-testes .cr-teste:nth-child(7) small::before {content:"➤";}
+.cr-testes .cr-teste:nth-child(8) small::before {content:"🧠";}
+.cr-testes .cr-teste:nth-child(9) small::before {content:"◉";}
+
+/* Periculosidade oficial do Arquivo do Mestre. */
+.cr-chip[data-periculosidade] {display:inline-flex;align-items:center;gap:5px;}
+.cr-chip[data-periculosidade]::before {font-size:1rem;line-height:1;}
+.cr-chip[data-periculosidade="comum"]::before {content:"●";}
+.cr-chip[data-periculosidade="perigosa"]::before {content:"⚠";}
+.cr-chip[data-periculosidade="elite"]::before {content:"☠";}
+.cr-chip[data-periculosidade="chefe"]::before {content:"♛";}
+.cr-chip[data-periculosidade="perseguidor"]::before {content:"☣";}
+
+/* PV e Defesa da Criatura: ícones no resumo e no controle de PV. */
+.cr-pv > strong::before {content:"♥";display:inline-block;margin-right:5px;}
+.cr-resumo .cr-chip:nth-child(4) small {font-size:0;}
+.cr-resumo .cr-chip:nth-child(4) small::before {content:"🛡";font-size:.95rem;}
+
+
+/* ---------- Ficha do Jogador · reformulação visual estrutural / Combate ---------- */
+/* A ordem visual prioriza armas à distância, sem alterar seleção, dados ou ações. */
+#secao-combate > h3 {
+  margin: 4px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--borda);
+  font-size: .78rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+#secao-combate .ataques-bloco { display: grid; gap: 14px; }
+#secao-combate .ataques {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#secao-combate .campo-ataque {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  gap: 7px;
+}
+#secao-combate #ataque-distancia { order: 1; }
+#secao-combate #ataque-corpo { order: 2; }
+#secao-combate .campo-ataque-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+#secao-combate .campo-ataque-topo h4 {
+  margin: 0;
+  color: var(--suave);
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+#secao-combate .campo-ataque-topo .sel-arma {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 7px 34px 7px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  background: var(--painel-2);
+  color: var(--texto);
+  font: inherit;
+}
+#secao-combate .cartao-ataque {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: var(--painel-2);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--borda) 65%, transparent);
+}
+#secao-combate #ataque-distancia .cartao-ataque {
+  border-color: color-mix(in srgb, var(--acento) 52%, var(--borda));
+  background: var(--painel);
+}
+#secao-combate .cartao-ataque .item-topo {
+  align-items: flex-start;
+  gap: 8px;
+}
+#secao-combate .cartao-ataque .item-topo strong {
+  min-width: 0;
+  font-size: 1.12rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+#secao-combate .cartao-ataque .item-topo .etiqueta {
+  flex: none;
+}
+#secao-combate .combate-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+#secao-combate .combate-stats .stat-linha {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  background: var(--fundo);
+}
+#secao-combate .combate-stats .stat-linha span {
+  color: var(--suave);
+  font-size: .65rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+#secao-combate .combate-stats .stat-linha strong {
+  color: var(--texto);
+  font-size: 1.08rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+#secao-combate .cartao-ataque > .dica {
+  margin: -4px 0 0;
+  line-height: 1.4;
+}
+#secao-combate .opcoes-ataque {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding-top: 2px;
+}
+#secao-combate .opcoes-ataque .cond-label {
+  flex: 1 1 auto;
+  min-height: 38px;
+  justify-content: center;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: var(--fundo);
+  font-size: .78rem;
+}
+#secao-combate .acoes-ataque {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0;
+}
+#secao-combate .acoes-ataque .botao {
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 10px;
+  white-space: normal;
+  line-height: 1.2;
+}
+#secao-combate .acoes-ataque .botao.primario {
+  grid-column: 1 / -1;
+  min-height: 48px;
+  font-weight: 800;
+}
+#secao-combate .acoes-ataque .botao.recarregar {
+  grid-column: auto;
+}
+#secao-combate .resultado-rolagem {
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--fundo);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#secao-combate .escolha-municao {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--fundo);
+}
+#secao-combate .escolha-municao .dica {
+  grid-column: 1 / -1;
+}
+#secao-combate .escolha-municao .botao {
+  min-height: 40px;
+  white-space: normal;
+}
+#secao-combate .manobras {
+  display: grid;
+  gap: 9px;
+}
+#secao-combate .manobra {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--borda);
+}
+#secao-combate .manobra > div { min-width: 0; }
+#secao-combate .manobra .botao { flex: none; min-height: 38px; }
+#secao-combate .condicoes {
+  display: grid;
+  gap: 10px;
+}
+#secao-combate .cond-adicionar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 7px;
+}
+#secao-combate .cond-adicionar select {
+  min-width: 0;
+  min-height: 42px;
+}
+#secao-combate .cond-adicionar .botao {
+  min-height: 42px;
+}
+#secao-combate .cond-lista {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#secao-combate .cond-lista .cond-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  background: var(--painel-2);
+}
+#secao-combate .cond-lista .cond-item > div { min-width: 0; }
+#secao-combate .cond-lista .cond-item .botao { flex: none; min-height: 36px; }
+
+@media (min-width: 700px) {
+  #secao-combate .combate-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #secao-combate .cartao-ataque { padding: 18px; }
+  #secao-combate .acoes-ataque {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  #secao-combate .acoes-ataque .botao.primario {
+    flex: 1 1 100%;
+  }
+  #secao-combate .acoes-ataque .botao:not(.primario) {
+    flex: 1 1 9rem;
+  }
+}
+@media (max-width: 360px) {
+  #secao-combate .cartao-ataque { padding: 11px; }
+  #secao-combate .combate-stats .stat-linha { padding: 7px; }
+  #secao-combate .acoes-ataque { grid-template-columns: minmax(0, 1fr); }
+  #secao-combate .acoes-ataque .botao.primario { grid-column: auto; }
+}
+
+
+/* Ficha do Jogador · cartões de estado e reanimação
+   Mantém os controles em seus pontos originais; apenas aproxima a linguagem visual do protótipo. */
+.editor-ficha .resumo-ficha {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: var(--painel);
+}
+.editor-ficha .resumo-ficha > h3 {
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--borda);
+  font-size: .76rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.editor-ficha .resumo-ficha .resumo-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.editor-ficha .resumo-ficha .resumo-cel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  background: var(--fundo);
+}
+.editor-ficha .resumo-ficha .resumo-rot {
+  color: var(--suave);
+  font-size: .64rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.editor-ficha .resumo-ficha .resumo-valor {
+  font-size: 1.08rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.editor-ficha .resumo-ficha .resumo-subtitulo {
+  margin: 2px 0 0;
+  color: var(--suave);
+  font-size: .68rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.editor-ficha .resumo-ficha .resumo-pericias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.editor-ficha #secao-reanimacao {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--perigo);
+  border-radius: 14px;
+  background: var(--perigo-fundo);
+}
+.editor-ficha #secao-reanimacao > h3 {
+  margin: 0;
+  font-size: .78rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.editor-ficha #secao-reanimacao > p { margin: 0; }
+.editor-ficha #secao-reanimacao .rea-contagem,
+.editor-ficha #secao-reanimacao .rea-registro {
+  padding: 10px;
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  background: var(--painel);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.editor-ficha #secao-reanimacao .rea-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.editor-ficha #secao-reanimacao .rea-slot {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  background: var(--painel);
+  text-align: center;
+}
+.editor-ficha #secao-reanimacao .rea-ord,
+.editor-ficha #secao-reanimacao .rea-res {
+  color: var(--suave);
+  font-size: .65rem;
+}
+.editor-ficha #secao-reanimacao .rea-valor {
+  font-size: 1.15rem;
+  font-family: var(--mono);
+}
+.editor-ficha #secao-reanimacao .rea-slot.sucesso { border-color: var(--sucesso, var(--acento)); }
+.editor-ficha #secao-reanimacao .rea-slot.falha { border-color: var(--perigo); }
+.editor-ficha #secao-reanimacao .rea-slot.vez { box-shadow: inset 0 0 0 1px var(--acento); }
+.editor-ficha #secao-reanimacao .rea-ajuda { line-height: 1.4; }
+.editor-ficha #secao-reanimacao .rea-botoes,
+.editor-ficha #secao-reanimacao .rea-extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.editor-ficha #secao-reanimacao .rea-botoes .botao,
+.editor-ficha #secao-reanimacao .rea-extras .botao { flex: 1 1 9rem; min-height: 44px; }
+@media (min-width: 700px) {
+  .editor-ficha .resumo-ficha .resumo-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 360px) {
+  .editor-ficha .resumo-ficha,
+  .editor-ficha #secao-reanimacao { padding: 11px; }
+  .editor-ficha #secao-reanimacao .rea-slots { gap: 3px; }
+  .editor-ficha #secao-reanimacao .rea-slot { padding: 7px 2px; }
+  .editor-ficha #secao-reanimacao .rea-res { font-size: .58rem; }
+}
+
+
+/* Ficha do Jogador · Identificação, Atributos/Perícias e Inventário
+   Tratamento visual apenas: todos os campos, IDs, agrupamentos e ações permanecem intactos. */
+.editor-ficha #secao-identificacao,
+.editor-ficha #secao-atributos,
+.editor-ficha #secao-inventario {
+  min-width: 0;
+}
+.editor-ficha #secao-identificacao .campos-identificacao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+.editor-ficha #secao-identificacao .campos-identificacao > label {
+  margin-top: 7px;
+  color: var(--suave);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.editor-ficha #secao-identificacao .campos-identificacao input,
+.editor-ficha #secao-identificacao .campos-identificacao select,
+.editor-ficha #secao-identificacao .campos-identificacao textarea,
+.editor-ficha #secao-inventario > textarea {
+  width: 100%;
+  min-width: 0;
+  border-radius: 9px;
+}
+.editor-ficha #secao-identificacao #fi-historia {
+  min-height: 105px;
+  resize: vertical;
+}
+.editor-ficha #secao-atributos .atributo-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 10px;
+  padding: 10px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--painel);
+}
+.editor-ficha #secao-atributos .atributo-nome {
+  font-weight: 800;
+}
+.editor-ficha #secao-atributos .atributo-dica {
+  grid-column: 1 / -1;
+  color: var(--suave);
+  font-size: .7rem;
+  line-height: 1.35;
+}
+.editor-ficha #secao-atributos .atributo-linha .stepper {
+  gap: 5px;
+}
+.editor-ficha #secao-atributos .atributo-linha .stepper-valor {
+  min-width: 2rem;
+  font-size: 1.15rem;
+  font-weight: 850;
+  text-align: center;
+}
+.editor-ficha #secao-atributos .pericia-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px 10px;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--borda);
+}
+.editor-ficha #secao-atributos .pericia-linha:last-child { border-bottom: 0; }
+.editor-ficha #secao-atributos .per-nome { min-width: 0; font-weight: 650; }
+.editor-ficha #secao-atributos .per-val {
+  min-width: 2.2rem;
+  font-family: var(--mono);
+  font-weight: 800;
+  text-align: right;
+}
+.editor-ficha #secao-atributos .grau-opcoes {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.editor-ficha #secao-atributos .grau-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 5px;
+  border: 1px solid var(--borda);
+  border-radius: 7px;
+  background: var(--fundo);
+  font-size: .7rem;
+  text-align: center;
+}
+.editor-ficha #secao-atributos .grau-label.ativo {
+  border-color: var(--acento);
+  background: var(--acento-fundo);
+  font-weight: 800;
+}
+.editor-ficha #secao-atributos .grau-label input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.editor-ficha #secao-atributos .grau-label:has(input:focus-visible) {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+.editor-ficha #secao-atributos .hab-label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  background: var(--painel);
+}
+.editor-ficha #secao-atributos .hab-label .hab-desc {
+  grid-column: 2 / -1;
+  color: var(--suave);
+  font-size: .76rem;
+  line-height: 1.4;
+}
+.editor-ficha #secao-atributos .hab-label.ativo {
+  border-color: var(--acento);
+  background: var(--acento-fundo);
+}
+.editor-ficha #secao-atributos .grupo-habilidades {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+}
+.editor-ficha #secao-atributos .grupo-habilidades > h4 {
+  margin: 4px 0;
+  color: var(--suave);
+  font-size: .68rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.editor-ficha #secao-inventario > h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--borda);
+}
+.editor-ficha #secao-inventario .equipamento-inicial {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--painel);
+}
+.editor-ficha #secao-inventario .equipamento-inicial > p { margin: 0; }
+.editor-ficha #secao-inventario .equipamento-inicial .botao {
+  min-height: 42px;
+  text-align: left;
+  white-space: normal;
+}
+.editor-ficha #secao-inventario > label {
+  display: block;
+  margin: 12px 0 6px;
+  color: var(--suave);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.editor-ficha #secao-inventario #fi-anotacoes {
+  width: 100%;
+  min-height: 100px;
+  resize: vertical;
+}
+@media (min-width: 700px) {
+  /* Mantém os campos de Identificação em uma coluna: cada rótulo permanece
+     imediatamente associado ao seu controle, inclusive nos campos condicionais. */
+  .editor-ficha #secao-atributos .pericia-linha {
+    grid-template-columns: minmax(0, 1fr) auto minmax(9rem, .9fr);
+  }
+  .editor-ficha #secao-atributos .grau-opcoes { grid-column: auto; }
+}
+@media (max-width: 360px) {
+  .editor-ficha #secao-atributos .atributo-linha,
+  .editor-ficha #secao-atributos .pericia-linha { padding: 8px; }
+  .editor-ficha #secao-atributos .grau-label { font-size: .64rem; }
+}
+
+
+/* Navegação inferior da Ficha: ícones decorativos com rótulos sempre visíveis. */
+.barra-inferior .atalho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 48px;
+}
+.barra-inferior .atalho-icone {
+  font-size: 1.12rem;
+  line-height: 1;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+.barra-inferior .atalho-texto {
+  font-size: .62rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .barra-inferior .atalho-texto { font-size: .56rem; }
+}
+
+
+/* Ficha do Jogador · cabeçalho editorial inspirado no protótipo congelado.
+   Conteúdo derivado dos dados já exibidos; não cria estado nem altera campos. */
+.editor-ficha .ficha-identidade {
+  margin: 8px 0 14px;
+  padding: 10px 0 15px;
+  border-bottom: 1px solid var(--borda);
+  min-width: 0;
+}
+.editor-ficha .ficha-identidade-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 0 9px;
+  border-bottom: 1px solid var(--borda);
+}
+.editor-ficha .ficha-identidade-marca {
+  color: var(--texto);
+  font: 800 .72rem/1 ui-serif, Georgia, serif;
+  letter-spacing: .06em;
+}
+.editor-ficha .ficha-identidade-edicao {
+  color: var(--suave);
+  font: 700 .62rem/1.3 var(--mono);
+  letter-spacing: .04em;
+  text-align: right;
+}
+.editor-ficha .ficha-identidade-corpo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 13px;
+}
+.editor-ficha .ficha-identidade-capitulo {
+  margin: 0 0 5px;
+  color: var(--acento);
+  font: 800 .6rem/1.3 var(--mono);
+  letter-spacing: .12em;
+}
+.editor-ficha .ficha-identidade-nome {
+  margin: 0;
+  color: var(--texto);
+  font: 800 clamp(1.55rem, 4vw, 2.05rem)/1 ui-serif, Georgia, serif;
+  letter-spacing: -.035em;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.editor-ficha .ficha-identidade-meta {
+  margin: 7px 0 0;
+  color: var(--suave);
+  font: 700 .62rem/1.5 var(--mono);
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.editor-ficha .ficha-identidade-selo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 62px;
+  min-height: 48px;
+  padding: 5px;
+  border: 2px solid var(--acento);
+  color: var(--acento);
+  font: 800 .58rem/1.05 var(--mono);
+  letter-spacing: .07em;
+  text-align: center;
+  white-space: pre-line;
+  transform: rotate(-5deg);
+  opacity: .88;
+}
+@media (max-width: 360px) {
+  .editor-ficha .ficha-identidade-edicao { font-size: .56rem; }
+  .editor-ficha .ficha-identidade-selo { min-width: 54px; min-height: 43px; font-size: .52rem; }
+}
+
+
+/* Atributos em cartões e Perícias em grade, mantendo controles originais. */
+.editor-ficha #secao-atributos .atributos-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.editor-ficha #secao-atributos .atributos-grade .atributo-linha {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  min-height: 100%;
+  padding: 10px;
+  border-radius: 3px;
+  background: var(--painel-2);
+  box-shadow: inset 0 -3px 0 var(--acento-fundo);
+}
+.editor-ficha #secao-atributos .atributos-grade .atributo-linha .stepper {
+  justify-content: space-between;
+}
+.editor-ficha #secao-atributos .atributos-grade .atributo-linha .atributo-dica {
+  font-size: .62rem;
+}
+.editor-ficha #secao-atributos .pericias-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 8px;
+}
+.editor-ficha #secao-atributos .pericias-grade .pericia-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--borda);
+  border-radius: 3px;
+  background: var(--painel);
+}
+.editor-ficha #secao-atributos .pericias-grade .per-nome {
+  font-size: .75rem;
+  overflow-wrap: anywhere;
+}
+.editor-ficha #secao-atributos .pericias-grade .per-val {
+  min-width: 1.8rem;
+  font-size: .78rem;
+}
+.editor-ficha #secao-atributos .pericias-grade .grau-opcoes {
+  grid-column: 1 / -1;
+  gap: 3px;
+}
+.editor-ficha #secao-atributos .pericias-grade .grau-label {
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 2px;
+  font-size: .62rem;
+}
+@media (min-width: 700px) {
+  .editor-ficha #secao-atributos .pericias-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 390px) {
+  .editor-ficha #secao-atributos .pericias-grade { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+/* Perseguidor no Painel do Mestre: manter rótulos textuais, sem pictogramas decorativos. */
+:root[data-area="mestre"] #cartao-perseguidor-mestre .cr-pv > strong::before {
+  content: none !important;
+  display: none !important;
+}
+:root[data-area="mestre"] #cartao-perseguidor-mestre .cr-resumo .cr-chip:nth-child(4) small::before {
+  content: none !important;
+  display: none !important;
+}
+:root[data-area="mestre"] #cartao-perseguidor-mestre .cr-testes .cr-teste small::before {
+  content: none !important;
+  display: none !important;
+}
+:root[data-area="mestre"] #cartao-perseguidor-mestre .cr-chip[data-periculosidade]::before {
+  content: none !important;
+  display: none !important;
+}
+:root[data-area="mestre"] #cartao-perseguidor-mestre .cr-resumo .cr-chip:nth-child(4) small,
+:root[data-area="mestre"] #cartao-perseguidor-mestre .cr-testes .cr-teste:nth-child(n+5):nth-child(-n+9) small{
+  font-size:inherit!important
+}

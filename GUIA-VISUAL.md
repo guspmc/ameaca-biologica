@@ -1,5 +1,8 @@
 # Guia para o ChatGPT · identidade visual e temas (beta)
 
+> **Atualização (v0.20, dezembro/2026):** o beta visual foi entregue com uma arquitetura **por área** (não um tema único). O que vale hoje: `<html data-area="lab|mestre|jogador" data-tema="<id>" [data-tema-global="amoled"]>`; temas em `app/css/tema-identidades.css` e `app/css/tema-mestre.css`; seletor em `app/js/temas.js`; preferências `ab-tema-lab`, `ab-tema-mestre`, `ab-tema-jogador` e `ab-tema-global` (AMOLED). Leia também `docs/IDENTIDADE-VISUAL-MESTRE.md` e `docs/PAINEL-MESTRE-NAVEGACAO.md` e o `RELATORIO-VISUAL.md`. As seções 4, 5.3, 5.4, 7, 8 e o Anexo A abaixo continuam valendo (tokens, contraste, `id`/`class` que o JavaScript usa); as seções 5.1, 5.5 e 5.6 descrevem o desenho original e estão **superadas** pela arquitetura por área.
+
+
 Este documento é o **contrato** da última rodada antes do beta. Leia inteiro antes de mexer em qualquer arquivo. Quem recebe o trabalho (o Claude, que mantém o código) vai conferir cada item abaixo antes do merge.
 
 ## 1. O que se espera

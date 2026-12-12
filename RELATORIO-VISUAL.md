@@ -297,3 +297,86 @@ Trabalho restrito à identidade visual. Nenhuma regra, mecânica, estrutura de d
 - Confirmadas as duas marcas vetoriais locais simplificadas (RPD e Umbrella), sem dependência de rede. O carimbo de dossiê permanece oculto no Laboratório.
 - A auditoria foi estática: não foi possível validar nesta rodada a persistência real no navegador, a atualização visual em cada tela nem a experiência tátil em dispositivos. Esses itens seguem para a bateria final.
 - Nenhuma correção foi necessária. Apenas este relatório foi atualizado; CSS, JavaScript funcional, dados, mecânicas e Service Worker permaneceram inalterados (cache `ab-lab-v51`).
+
+
+## Identidade visual inicial do Painel do Mestre — rodada 67
+- Portada para a branch de trabalho a arquitetura de temas já desenvolvida em `visual/temas`, sem copiar alterações de layout/markup da Ficha do Jogador.
+- Integradas as paletas do Mestre: Arquivo do Mestre (padrão claro), Resident Evil 0, 1, 2/3 Remake, 4 Remake, 5, 6, 7, 8/Village e 9/Requiem; Preto AMOLED permanece universal.
+- Criada folha isolada `tema-mestre.css` para a identidade do Painel e o posicionamento do seletor Aparência no cabeçalho da página ativa.
+- O seletor acompanha a navegação entre páginas. Preferências continuam locais por área/aparelho.
+- Adicionados recursos locais RPD/Umbrella e atualizados índice/cache do Service Worker para `ab-lab-v39`.
+- Auditoria estática dos tokens principais: menor contraste verificado 4,98:1 (Resident Evil 5), acima do alvo AA de 4,5:1.
+- Não foram alteradas regras, dados, servidor, permissões, formulários ou cálculos. Renderização, navegação visual, instalação PWA e modo offline ainda não foram testados em navegador/dispositivo.
+
+
+## Auditoria estática da identidade do Mestre — rodada 68
+- Conferidos os 11 destinos da navegação e os 11 símbolos móveis correspondentes; todos os seletores CSS existem.
+- O seletor Aparência agora acompanha o cabeçalho da página ativa ao navegar entre páginas; corrigido o posicionamento que ainda procurava o botão de encerramento no modelo antigo.
+- Sintaxe JS válida em `temas.js` e `painel-layout.js`; CSS de identidade com chaves balanceadas; `manifest.webmanifest` válido.
+- Os 29 recursos do pré-cache do Service Worker existem no repositório; cache `ab-lab-v39`.
+- Branch `jill/painel-mestre-layout`: 5 commits à frente e 0 atrás de `main`. Nenhuma alteração em `main`.
+- Comparação desta rodada: as alterações de identidade não modificaram os módulos funcionais do Painel, as Fichas, as regras, os dados ou o servidor.
+- A integração futura com `visual/temas` tem instrução explícita para resolver os arquivos compartilhados por diff, preservando tanto as alterações da Ficha quanto as do Painel.
+- Esta é auditoria estática. Renderização visual, interação real, foco/toque, instalação PWA e funcionamento offline permanecem pendentes da validação final no navegador/dispositivos.
+
+
+## Refinamento do resumo operacional e das ameaças — rodada 69
+- O resumo de Personagens do Painel do Mestre agora apresenta ícones junto aos valores de PV, SA, BI, Defesa, Iniciativa e perícias passivas, com hierarquia compacta e números tabulares.
+- Condições ativas no resumo passam a ser etiquetas com símbolo e nome, preservando o modo somente leitura.
+- A classificação visual das Criaturas lê o valor estruturado do campo Ameaça e reconhece apenas as categorias oficiais: Comum, Perigosa, Elite, Chefe e Perseguidor. A distinção visual é aplicada por categoria, sem inferir pela Função ou pelo nome.
+- A auditoria não alterou dados, regras, cálculos, permissões ou conteúdo da projeção autorizada do Mestre.
+- Cache do Service Worker atualizado para `ab-lab-v40`.
+- Validação de execução em navegador/dispositivo continua reservada à bateria final; esta rodada será submetida a verificações estáticas de sintaxe, seletores, integridade de arquivos e contraste.
+
+
+## Correção da sobreposição Preto AMOLED — rodada 70
+- A auditoria de cascata identificou que a regra AMOLED original tinha menor especificidade que as paletas por área; o seletor aparecia, mas parte das cores da paleta ativa prevalecia.
+- Corrigida a cascata com uma regra universal ao final de `tema-identidades.css`, com especificidade equivalente/suficiente para substituir os tokens de Laboratório, Mestre e Jogador; o fundo do corpo também passa a preto absoluto, sem textura.
+- Cache do Service Worker atualizado para `ab-lab-v41`.
+
+
+## Preparação da bateria automatizada da branch — rodada 71
+- A branch `jill/painel-mestre-layout` foi adicionada ao gatilho de push do workflow `Testes`, que executa `npm test` com Node.js 22. Isso permite validar esta branch sem abrir PR ou tocar na `main`.
+- Auditoria estática: sintaxe válida nos 20 scripts carregados por `index.html) e nos 17 scripts de teste; manifesto e bestiário JSON válidos; 29 recursos do pré-cache presentes; 24 criaturas e apenas as cinco categorias oficiais de Periculosidade.
+- Todas as dez paletas do Mestre foram conferidas: contraste mínimo de texto principal 14,17:1, secundário 5,85:1 e texto de botão primário 4,98:1. A regra AMOLED universal foi verificada no fim da cascata.
+- A execução de `npm test` será conferida no resultado do workflow disparado por este commit. A validação visual em navegador, desktop, smartphone, instalação PWA e Offline/Local continua sendo uma etapa distinta.
+
+
+## Ajuste fino da categoria oficial no bestiário — rodada 72
+- O campo Ameaça apresenta a categoria junto à pontuação (por exemplo, `Comum (1)` e `Perigosa (2)`). O classificador agora reconhece o prefixo exato da categoria oficial e tolera o sufixo de pontos, sem usar a Função ou o nome da Criatura.
+- Cache do Service Worker atualizado para `ab-lab-v42`.
+
+
+## Resultado da bateria automatizada — rodada 73
+- O workflow `Testes` executou `npm test` na branch `jill/painel-mestre-layout` com Node.js 22 e concluiu com sucesso após o ajuste final de classificação das categorias.
+- A execução anterior, imediatamente após habilitar o gatilho da branch, também concluiu com sucesso.
+- A branch está isolada, sem commits atrás de `main`; nenhuma alteração foi feita em `main` ou em `visual/temas`.
+- A implementação e a bateria automatizada estão concluídas. A avaliação visual manual em navegador desktop/smartphone, instalação PWA, navegação real e modo Offline/Local permanece como validação de aceitação do responsável pelo projeto.
+
+
+## Consolidação das branches e correções solicitadas
+- Integradas as mudanças da Ficha do Jogador de `visual/temas` à branch unificada `jill/painel-mestre-layout`.
+- Corrigido o observador de mutações do seletor de aparência: agora ignora alterações provocadas pelos próprios elementos visuais e só reage às mudanças de tela relevantes.
+- Removidas as marcas RPD/Umbrella aproximadas, seus SVGs e referências no CSS/Service Worker. O ícone próprio do aplicativo permanece inalterado.
+- Removida a marca d'água Umbrella do tema editorial do Mestre, pois dependia do SVG não fidedigno.
+- Cache atualizado para `ab-lab-v43`. Testes estáticos e CI serão registrados após a consolidação; teste visual no Edge continua pendente.
+
+
+## Correção da inicialização do Painel do Mestre (dezembro/2026)
+- Corrigida a busca do selo de pedidos: o código consultava `summary .secao-selo`, mas o selo é criado diretamente no cabeçalho `.painel-pagina-cabecalho`. A referência nula lançava exceção antes de montar a navegação inferior e deixava todas as páginas ocultas.
+- A atualização do selo agora é protegida por verificação de existência.
+- A organização das páginas é chamada explicitamente após a renderização da Mesa do Mestre, sem depender exclusivamente do MutationObserver.
+- Adicionado teste de regressão ao `npm test` para impedir o retorno do seletor incorreto e garantir a chamada explícita da organização.
+- A correção é de apresentação/navegação; não altera regras, dados, permissões nem APIs.
+- Teste visual no Edge e em dispositivos continua pendente após a execução da CI.
+
+
+## Auditoria de navegação e refinamento do Combate — dezembro/2026
+- Relato de aceitação manual: a navegação principal funcionou, mas adicionar Criatura no Combate e salvar Item em Conteúdo retornou a tela para Convite; F5 também não preservou Combate e Conteúdo. Baú e demais destinos se comportaram corretamente.
+- Reforçada a persistência da página ativa em `#conteudo-mesa.dataset.painelAtivo`, além da chave local por Mesa. A montagem da barra prioriza o estado no próprio elemento raiz durante redesenhos e usa o armazenamento local como persistência entre recargas.
+- Auditado o roteamento dos 11 destinos, com cobertura automatizada para os cartões dinâmicos de Baú, Perseguidor, Combate, Conteúdo, Backup e Limpeza e para os destinos Convite, Mesa, Fichas, Nível e Itens.
+- Resumos operacionais e condições no Painel do Mestre passam a usar somente rótulos textuais, sem pictogramas misturados. Personagens adicionados ao Combate recebem cartões e etiquetas no mesmo padrão visual das Criaturas, limitados aos dados operacionais já autorizados.
+- Corrigida a barra inferior da Ficha: os símbolos são renderizados uma única vez por CSS; o HTML conserva somente os rótulos acessíveis. Atributos usa o símbolo ◈.
+- No celular, o cabeçalho da Mesa passa a ordenar Instalar App/Voltar, Aparência em largura total e, abaixo, nome e identificação da Mesa.
+- Cache do Service Worker atualizado para `ab-lab-v45`. Testes automatizados e estáticos serão executados nesta rodada. A validação real de todos os 11 destinos, F5, desktop, smartphone e PWA permanece necessária no Edge/celular.
+- Nenhuma regra de RPG, cálculo, API, permissão, dado de Ficha ou conteúdo do servidor foi alterado.

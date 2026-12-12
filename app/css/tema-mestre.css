@@ -1,0 +1,356 @@
+/* Identidade visual do Painel do Mestre: apresentação apenas. */
+.tm-aparencia{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;margin:0;padding:6px 8px;border:1px solid var(--borda);border-radius:9px;background:var(--painel)}
+.tm-aparencia-label{margin:0;color:var(--suave);font:800 .65rem/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+.tm-aparencia-select{flex:1 1 190px;min-width:0;min-height:42px;padding:7px 10px;border:1px solid var(--borda);border-radius:7px;color:var(--texto);background:var(--campo);font:600 .82rem/1.2 system-ui,sans-serif}
+:root[data-area="mestre"] .painel-mestre{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+:root[data-area="mestre"] .painel-pagina{min-width:0;margin:0 0 16px;animation:painelPaginaEntrada .18s ease-out}
+@keyframes painelPaginaEntrada{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:none}}
+:root[data-area="mestre"] .painel-pagina-cabecalho{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 16px;padding:4px 2px 13px;border-bottom:1px solid var(--borda)}
+:root[data-area="mestre"] .painel-pagina-cabecalho h2{flex:1 1 220px;min-width:0;margin:0;padding:0;border:0;color:var(--texto);font:800 clamp(1.35rem,3vw,1.85rem)/1.08 system-ui,sans-serif;letter-spacing:-.035em;text-transform:none;overflow-wrap:anywhere}
+:root[data-area="mestre"] .painel-pagina-cabecalho h2::before{content:"UMB // ARQUIVO DO MESTRE";display:block;margin:0 0 7px;color:var(--acento);font:800 .62rem/1.3 var(--mono);letter-spacing:.13em}
+:root[data-area="mestre"] .painel-pagina-cabecalho .tm-aparencia{flex:0 1 290px}
+:root[data-area="mestre"] .secao-corpo{min-width:0}
+:root[data-area="mestre"] .secao-corpo > .cartao:not(.sub-cartao){border:0;padding:0;margin:0;background:transparent;box-shadow:none}
+:root[data-area="mestre"] .secao-corpo > .cartao-principal > h2:first-child{display:none}
+:root[data-area="mestre"] .secao-corpo > .sub-cartao{margin:10px 0 0}
+:root[data-area="mestre"] .painel-pagina .cartao,:root[data-area="mestre"] .painel-pagina .secao,:root[data-area="mestre"] .painel-pagina .cartao-ataque,:root[data-area="mestre"] .painel-pagina .item-arsenal{min-width:0;border:1px solid var(--borda);border-left:3px solid var(--acento);border-radius:11px;background:var(--painel);box-shadow:0 3px 12px var(--sombra)}
+:root[data-area="mestre"] .painel-pagina h3{color:var(--texto);letter-spacing:-.01em}
+:root[data-area="mestre"] .painel-pagina .dica,:root[data-area="mestre"] .painel-pagina .subtitulo{color:var(--suave)}
+:root[data-area="mestre"] .painel-pagina input,:root[data-area="mestre"] .painel-pagina select,:root[data-area="mestre"] .painel-pagina textarea{color:var(--texto);border-color:var(--borda);background:var(--campo)}
+:root[data-area="mestre"] .painel-pagina .botao{min-height:40px;border-radius:8px;font-family:system-ui,sans-serif;font-weight:750;letter-spacing:0;text-transform:none}
+:root[data-area="mestre"] .painel-pagina .botao.primario{background:var(--acento-fundo);border-color:var(--acento-fundo);color:var(--acento-escuro)}
+:root[data-area="mestre"] .painel-pagina .botao.perigo{color:var(--perigo);border-color:var(--perigo)}
+:root[data-area="mestre"] #painel-barra-inferior{z-index:45;display:flex;align-items:stretch;justify-content:flex-start;gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--borda);background:var(--painel);box-shadow:0 -8px 24px var(--sombra);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+:root[data-area="mestre"] #painel-barra-inferior .atalho{display:flex;flex:1 0 auto;align-items:center;justify-content:center;min-width:52px;min-height:46px;padding:8px 10px;border:1px solid transparent;border-radius:8px;color:var(--suave);background:transparent;font:750 .68rem/1.15 system-ui,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap}
+:root[data-area="mestre"] #painel-barra-inferior .atalho.ativo{color:var(--acento-escuro);border-color:var(--acento-fundo);background:var(--acento-fundo);box-shadow:0 2px 0 var(--sombra),inset 0 1px 0 rgba(255,255,255,.12)}
+:root[data-area="mestre"] #painel-barra-inferior .atalho:active{transform:translateY(1px)}
+:root[data-area="mestre"] .barra-personagens,:root[data-area="mestre"] .personagens-fila{border-color:var(--borda);background:var(--painel)}
+:root[data-area="mestre"] .personagem-chip{border-color:var(--borda);background:var(--painel-2);color:var(--texto)}
+:root[data-area="mestre"] .personagem-chip.ativo{border-color:var(--acento);box-shadow:inset 0 -2px 0 var(--acento)}
+:root[data-area="mestre"] .personagem-resumo,:root[data-area="mestre"] .resumo-grade-mestre > *{border-color:var(--borda);background:var(--painel)}
+:root[data-area="mestre"] .painel-combate{border-color:var(--borda);background:var(--painel)}
+:root[data-area="mestre"] .combate-participante.turno-atual{background:var(--painel-2);box-shadow:inset 3px 0 0 var(--acento)}
+:root[data-area="mestre"] .tm-condicao-icone{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border:1px solid var(--perigo);border-radius:4px;color:var(--perigo);background:var(--perigo-fundo);font-size:12px;line-height:1;font-weight:700;cursor:help}
+:root[data-area="mestre"] .painel-pagina :focus-visible,:root[data-area="mestre"] #painel-barra-inferior :focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+@media(max-width:699px){:root[data-area="mestre"] .painel-pagina-cabecalho{align-items:stretch;flex-direction:column}:root[data-area="mestre"] .painel-pagina-cabecalho h2{flex:0 0 auto}:root[data-area="mestre"] .painel-pagina-cabecalho .tm-aparencia{flex:1 1 auto;width:100%}:root[data-area="mestre"] #painel-barra-inferior{overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}:root[data-area="mestre"] #painel-barra-inferior .atalho{flex:0 0 48px;min-width:48px;padding:8px 6px;font-size:0}:root[data-area="mestre"] #painel-barra-inferior .atalho::before{font:1.15rem/1 system-ui,sans-serif;letter-spacing:0}:root[data-area="mestre"] #atalho-painel-convite::before{content:"✉"}:root[data-area="mestre"] #atalho-painel-config::before{content:"⚙"}:root[data-area="mestre"] #atalho-painel-fichas::before{content:"▤"}:root[data-area="mestre"] #atalho-painel-nivel::before{content:"↑"}:root[data-area="mestre"] #atalho-painel-bau::before{content:"▣"}:root[data-area="mestre"] #atalho-painel-perseguidor::before{content:"◉"}:root[data-area="mestre"] #atalho-painel-combate::before{content:"⚔"}:root[data-area="mestre"] #atalho-painel-itens::before{content:"◈"}:root[data-area="mestre"] #atalho-painel-conteudo::before{content:"▧"}:root[data-area="mestre"] #atalho-painel-backup::before{content:"⤓"}:root[data-area="mestre"] #atalho-painel-limpeza::before{content:"⌫"}}
+@media(min-width:700px){:root[data-area="mestre"] #painel-barra-inferior{justify-content:center;overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){:root[data-area="mestre"] .painel-pagina{animation:none}}
+
+
+/* Resumo operacional: leitura rápida por ícones, sem expor campos adicionais da Ficha. */
+:root[data-area="mestre"] .resumo-grade-mestre .resumo-indicador{gap:5px;min-width:0;padding:7px 8px}
+:root[data-area="mestre"] .resumo-rotulo{display:flex;align-items:center;gap:5px;color:var(--suave);font-size:.68rem;line-height:1.2}
+:root[data-area="mestre"] .resumo-icone{display:inline-flex;align-items:center;justify-content:center;flex:0 0 18px;width:18px;height:18px;border:1px solid var(--borda);border-radius:5px;color:var(--acento);font-size:.82rem;font-weight:800}
+:root[data-area="mestre"] .resumo-indicador > strong{font-size:1.02rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+:root[data-area="mestre"] .resumo-condicoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid var(--borda)}
+:root[data-area="mestre"] .resumo-condicoes-titulo{font:800 .68rem/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--suave)}
+:root[data-area="mestre"] .resumo-condicoes-lista{display:flex;align-items:center;gap:5px;flex:1 1 220px;flex-wrap:wrap}
+:root[data-area="mestre"] .resumo-condicao{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border:1px solid var(--borda);border-radius:6px;background:var(--painel-2);color:var(--texto);font-size:.75rem}
+:root[data-area="mestre"] .resumo-condicao-icone{color:var(--perigo);font-weight:800}
+:root[data-area="mestre"] .resumo-condicao-vazia,:root[data-area="mestre"] .resumo-condicoes-nota{color:var(--suave);font-size:.72rem}
+:root[data-area="mestre"] .cr-resumo .cr-chip[data-periculosidade]{border-left-width:3px;font-weight:700}
+:root[data-area="mestre"] .cr-resumo .cr-chip[data-periculosidade="comum"]{border-left-color:var(--suave)}
+:root[data-area="mestre"] .cr-resumo .cr-chip[data-periculosidade="perigosa"]{border-left-color:var(--aviso)}
+:root[data-area="mestre"] .cr-resumo .cr-chip[data-periculosidade="elite"]{border-left-color:var(--categoria-expansao)}
+:root[data-area="mestre"] .cr-resumo .cr-chip[data-periculosidade="chefe"]{border-left-color:var(--perigo)}
+:root[data-area="mestre"] .cr-resumo .cr-chip[data-periculosidade="perseguidor"]{border:1px dashed var(--perigo);border-left:3px solid var(--perigo);background:var(--perigo-fundo)}
+@media(max-width:430px){:root[data-area="mestre"] .resumo-grade-mestre{grid-template-columns:repeat(3,minmax(0,1fr))}:root[data-area="mestre"] .resumo-condicoes{align-items:flex-start}}
+
+
+/* Combate: Personagens e Criaturas usam a mesma linguagem de cartão e etiquetas textuais. */
+:root[data-area="mestre"] .combate-participante {
+  margin:9px 0; padding:12px; border:1px solid var(--borda); border-left:3px solid var(--acento);
+  border-radius:11px; background:var(--painel); box-shadow:0 3px 12px var(--sombra);
+}
+:root[data-area="mestre"] .combate-participante.turno-atual {
+  border-color:var(--acento); background:var(--painel-2); box-shadow:inset 3px 0 0 var(--acento),0 3px 12px var(--sombra);
+}
+:root[data-area="mestre"] .combate-ficha-personagem { grid-column:1 / -1; padding-top:2px; }
+:root[data-area="mestre"] .combate-ficha-personagem .cr-resumo { gap:6px; }
+:root[data-area="mestre"] .combate-ficha-personagem .cr-chip { flex:0 1 auto; }
+:root[data-area="mestre"] .resumo-icone,
+:root[data-area="mestre"] .resumo-condicao-icone { display:none !important; }
+
+
+/* Combate: Personagens e Criaturas compartilham o mesmo cartão interno. */
+:root[data-area="mestre"] .combate-participante .combate-ficha-detalhes {
+  box-sizing:border-box; width:100%; min-width:0; padding:10px; border:1px solid var(--borda);
+  border-radius:9px; background:var(--painel-2); box-shadow:inset 0 1px 0 var(--sombra);
+}
+:root[data-area="mestre"] .combate-participante .combate-ficha-detalhes .cr-resumo { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+:root[data-area="mestre"] .combate-participante .combate-ficha-detalhes .cr-chip { display:inline-flex; align-items:baseline; gap:4px; }
+:root[data-area="mestre"] .combate-participante .combate-ficha-detalhes .cr-chip small { display:inline; }
+/* No cartão de combate, toda informação visual é acompanhada por rótulo textual. */
+:root[data-area="mestre"] .combate-participante .resumo-icone,
+:root[data-area="mestre"] .combate-participante .resumo-condicao-icone,
+:root[data-area="mestre"] .combate-participante .tm-condicao-icone { display:none !important; }
+
+
+/* Cards expansíveis de Personagens: padrão editorial inspirado no protótipo congelado. */
+:root[data-area="mestre"] .barra-personagens{display:block;margin:0 0 14px;padding:0;border:0;background:transparent}
+:root[data-area="mestre"] .barra-personagens > .barra-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+:root[data-area="mestre"] .resumo-fichas-titulo{font-size:.95rem;font-weight:850;color:var(--texto)}
+:root[data-area="mestre"] .personagens-fichas-lista{display:grid;grid-template-columns:1fr;gap:9px}
+:root[data-area="mestre"] .ficha-mestre-card{min-width:0;overflow:hidden;border:1px solid var(--borda);border-radius:11px;background:var(--painel);box-shadow:0 3px 12px var(--sombra)}
+:root[data-area="mestre"] .ficha-mestre-cabecalho{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;cursor:pointer;list-style:none}
+:root[data-area="mestre"] .ficha-mestre-cabecalho::-webkit-details-marker{display:none}
+:root[data-area="mestre"] .ficha-mestre-identificacao{display:flex;flex:1 1 150px;flex-direction:column;gap:3px;min-width:0}
+:root[data-area="mestre"] .ficha-mestre-identificacao strong{overflow:hidden;color:var(--texto);font-size:.9rem;text-overflow:ellipsis}
+:root[data-area="mestre"] .ficha-mestre-identificacao small{color:var(--suave);font-size:.72rem}
+:root[data-area="mestre"] .ficha-mestre-recursos{display:flex;flex:0 1 auto;gap:5px}
+:root[data-area="mestre"] .ficha-mestre-recurso{display:grid;min-width:48px;gap:2px;padding:5px 7px;border:1px solid var(--borda);border-radius:7px;background:var(--painel-2);text-align:center}
+:root[data-area="mestre"] .ficha-mestre-recurso small{color:var(--suave);font:800 .62rem/1.1 var(--mono)}
+:root[data-area="mestre"] .ficha-mestre-recurso strong{color:var(--texto);font-size:.76rem;font-variant-numeric:tabular-nums}
+:root[data-area="mestre"] .ficha-mestre-seta{color:var(--suave);transition:transform .18s}
+:root[data-area="mestre"] .ficha-mestre-card[open] .ficha-mestre-seta{transform:rotate(180deg)}
+:root[data-area="mestre"] .ficha-mestre-corpo{padding:0 12px 12px}
+:root[data-area="mestre"] .ficha-mestre-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+:root[data-area="mestre"] .ficha-mestre-indicador{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;padding:8px;border:1px solid var(--borda);border-radius:7px;background:var(--painel-2);font-size:.72rem}
+:root[data-area="mestre"] .ficha-mestre-indicador span{color:var(--suave)}
+:root[data-area="mestre"] .ficha-mestre-indicador strong{color:var(--texto);font-size:.82rem;font-variant-numeric:tabular-nums}
+:root[data-area="mestre"] .ficha-mestre-condicoes{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;padding-top:9px;border-top:1px solid var(--borda);font-size:.75rem}
+:root[data-area="mestre"] .ficha-mestre-condicoes strong{color:var(--suave)}
+@media(min-width:760px){:root[data-area="mestre"] .personagens-fichas-lista{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}}
+@media(max-width:430px){:root[data-area="mestre"] .ficha-mestre-cabecalho{flex-wrap:wrap}:root[data-area="mestre"] .ficha-mestre-recursos{order:3;flex:1 1 100%}:root[data-area="mestre"] .ficha-mestre-seta{margin-left:auto}:root[data-area="mestre"] .ficha-mestre-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Mesmo componente expansível em Fichas e Combate, com destaque do turno ativo. */
+:root[data-area="mestre"] .combate-participante{display:block;padding:0;border:0;background:transparent;box-shadow:none}
+:root[data-area="mestre"] .combate-card-compartilhado{width:100%}
+:root[data-area="mestre"] .combate-card-compartilhado[open]{border-color:var(--acento);box-shadow:0 0 0 2px color-mix(in srgb,var(--acento) 18%,transparent),0 5px 16px var(--sombra)}
+:root[data-area="mestre"] .combate-card-compartilhado.turno-atual .ficha-mestre-cabecalho{background:var(--painel-2)}
+:root[data-area="mestre"] .combate-card-compartilhado .ficha-mestre-corpo{display:grid;gap:10px}
+:root[data-area="mestre"] .combate-card-compartilhado .combate-identidade{display:none}
+:root[data-area="mestre"] .combate-card-compartilhado .combate-iniciativa{max-width:110px}
+:root[data-area="mestre"] .combate-card-compartilhado .combate-ficha-personagem{margin-top:4px}
+:root[data-area="mestre"] .combate-card-compartilhado .criatura-ficha{margin-top:4px}
+:root[data-area="mestre"] .combate-card-compartilhado .cr-pv{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+:root[data-area="mestre"] .combate-card-compartilhado .cr-pv strong{min-width:65px}
+:root[data-area="mestre"] .combate-card-compartilhado .cr-teste{font-size:.76rem}
+
+
+/* Abas horizontais e painéis internos no estilo do protótipo. */
+:root[data-area="mestre"] .menu-conteudo-mestre{display:flex;gap:6px;max-width:100%;overflow-x:auto;margin:0 0 14px;padding:5px;border:1px solid var(--borda);border-radius:10px;background:var(--painel-2);scrollbar-width:thin}
+:root[data-area="mestre"] .menu-conteudo-mestre [role="tab"]{flex:0 0 auto;min-height:38px;padding:8px 12px;border:1px solid transparent;border-radius:7px;color:var(--suave);background:transparent;font:750 .72rem/1.2 system-ui,sans-serif;white-space:nowrap}
+:root[data-area="mestre"] .menu-conteudo-mestre [role="tab"][aria-selected="true"]{border-color:var(--acento-fundo);color:var(--acento-escuro);background:var(--acento-fundo);box-shadow:0 2px 0 var(--sombra)}
+:root[data-area="mestre"] .menu-conteudo-mestre [role="tab"]:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+:root[data-area="mestre"] .subpainel-mestre{min-width:0;padding:14px;border:1px solid var(--borda);border-radius:11px;background:var(--painel);box-shadow:0 3px 12px var(--sombra)}
+:root[data-area="mestre"] .subpainel-mestre > h3{margin-top:0;padding-bottom:9px;border-bottom:1px solid var(--borda);font-size:1rem}
+:root[data-area="mestre"] .painel-combate{padding:15px;border-left:3px solid var(--acento);border-radius:12px}
+:root[data-area="mestre"] .combate-resumo{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:10px 12px;border:1px solid var(--borda);border-radius:8px;background:var(--painel-2)}
+:root[data-area="mestre"] .combate-lista{display:grid;gap:10px;margin:12px 0;padding:0;list-style:none}
+@media(min-width:900px){:root[data-area="mestre"] .menu-conteudo-mestre{position:sticky;top:8px;z-index:5}}
+
+
+/* Cabeçalho e cartões editoriais inspirados no Terminal do protótipo. */
+:root[data-area="mestre"] .ficha-mestre-card{border-left:3px solid var(--acento)}
+:root[data-area="mestre"] .ficha-mestre-card[open] .ficha-mestre-cabecalho{border-bottom:1px solid var(--borda);background:var(--painel-2)}
+:root[data-area="mestre"] .ficha-mestre-cabecalho:focus-visible{outline:2px solid var(--acento);outline-offset:-3px}
+
+/* Barras persistentes do Mestre: cabeçalho superior e navegação inferior. */
+#tela-mesa:not([hidden]) > .topo{position:sticky;top:0;z-index:45;align-items:center;min-height:64px;padding:10px 2px;border-bottom:1px solid var(--borda);background:var(--fundo)}
+#tela-mesa:not([hidden]) > .topo h1{margin:0;color:var(--texto);font-size:1.2rem;letter-spacing:-.03em}
+#tela-mesa:not([hidden]) > .topo .subtitulo{margin:4px 0 0;color:var(--suave);font-size:.72rem}
+
+/* Combate usa rótulos textuais; os pictogramas do tema geral não se aplicam aqui. */
+:root[data-area="mestre"] .combate-participante .resumo-grade-mestre > div > span.dica{font-size:.72rem;line-height:1.2}
+:root[data-area="mestre"] .combate-participante .resumo-grade-mestre > div > span.dica::before{content:none!important;display:none!important}
+:root[data-area="mestre"] .combate-participante .cr-testes .cr-teste small{font-size:.72rem}
+:root[data-area="mestre"] .combate-participante .cr-testes .cr-teste small::before{content:none!important;display:none!important}
+:root[data-area="mestre"] .combate-participante .cr-pv > strong::before{content:none!important;display:none!important}
+:root[data-area="mestre"] .combate-participante .cr-resumo .cr-chip:nth-child(4) small{font-size:.7rem}
+:root[data-area="mestre"] .combate-participante .cr-resumo .cr-chip:nth-child(4) small::before{content:none!important;display:none!important}
+:root[data-area="mestre"] .combate-participante .cr-chip[data-periculosidade]::before{content:none!important;display:none!important}
+
+
+/* Aproveitamento do miolo: fichas e participantes em colunas responsivas, sem tocar na navegação. */
+@media(min-width:760px){
+  :root[data-area="mestre"] .combate-lista{grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));align-items:start}
+  :root[data-area="mestre"] .combate-participante{min-width:0}
+  :root[data-area="mestre"] .combate-card-compartilhado .ficha-mestre-corpo{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  :root[data-area="mestre"] .combate-card-compartilhado .combate-ficha-personagem,
+  :root[data-area="mestre"] .combate-card-compartilhado .criatura-ficha,
+  :root[data-area="mestre"] .combate-card-compartilhado .combate-condicoes{grid-column:1/-1}
+}
+@media(max-width:759px){
+  :root[data-area="mestre"] .combate-lista{grid-template-columns:minmax(0,1fr)}
+  :root[data-area="mestre"] .combate-card-compartilhado .ficha-mestre-corpo{grid-template-columns:minmax(0,1fr)}
+}
+
+
+/* Organização do conteúdo interno das páginas: colunas só onde há espaço útil. */
+@media(min-width:760px){
+  :root[data-area="mestre"] .painel-pagina[data-painel="convite"] .secao-corpo{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start
+  }
+  :root[data-area="mestre"] .painel-pagina[data-painel="convite"] .secao-corpo > .cartao{
+    min-width:0;margin:0
+  }
+  :root[data-area="mestre"] .itens-categorias{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-items:start
+  }
+  :root[data-area="mestre"] #cartao-bau-mestre{
+    display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:12px;align-items:start
+  }
+  :root[data-area="mestre"] #cartao-bau-mestre > h2,
+  :root[data-area="mestre"] #cartao-bau-mestre > h3,
+  :root[data-area="mestre"] #cartao-bau-mestre > #bau-mestre-historico,
+  :root[data-area="mestre"] #cartao-bau-mestre > p{
+    grid-column:1/-1
+  }
+  :root[data-area="mestre"] #bau-mestre-lista{grid-column:1;min-width:0}
+  :root[data-area="mestre"] #bau-formulario{
+    grid-column:2;min-width:0;padding:12px;border:1px solid var(--borda);border-radius:10px;background:var(--painel-2)
+  }
+  :root[data-area="mestre"] #cartao-limpeza-mesa{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start
+  }
+  :root[data-area="mestre"] #cartao-limpeza-mesa > h2,
+  :root[data-area="mestre"] #cartao-limpeza-mesa > p,
+  :root[data-area="mestre"] #cartao-limpeza-mesa > .acoes{
+    grid-column:1/-1
+  }
+  :root[data-area="mestre"] #cartao-limpeza-mesa > .limpeza-linha{
+    min-width:0;margin:0;padding:12px;border:1px solid var(--borda);border-radius:10px;background:var(--painel-2)
+  }
+  :root[data-area="mestre"] #cartao-perseguidor-mestre{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start
+  }
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > h2,
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > p,
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > label,
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > select,
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > .pg-titulo,
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > .criatura-ficha{
+    grid-column:1/-1;min-width:0
+  }
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > .pg-marcadores{grid-column:1}
+  :root[data-area="mestre"] #cartao-perseguidor-mestre > .cr-botoes{grid-column:2;align-self:center}
+  :root[data-area="mestre"] #bestiario-lista{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start
+  }
+  :root[data-area="mestre"] #encontro-composicao-linhas{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
+  }
+}
+@media(max-width:759px){
+  :root[data-area="mestre"] .painel-pagina[data-painel="convite"] .secao-corpo{display:block}
+  :root[data-area="mestre"] #cartao-bau-mestre,
+  :root[data-area="mestre"] #cartao-limpeza-mesa,
+  :root[data-area="mestre"] #cartao-perseguidor-mestre{display:block}
+  :root[data-area="mestre"] #bau-formulario{margin-top:12px}
+  :root[data-area="mestre"] #encontro-composicao-linhas{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+}
+
+
+/* Acabamento visual — camada exclusivamente estética, preservando estrutura e navegação. */
+:root[data-area="mestre"] .painel-mestre{
+  color:var(--texto);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+:root[data-area="mestre"] .painel-pagina-cabecalho{
+  position:relative;
+  isolation:isolate;
+}
+:root[data-area="mestre"] .painel-pagina-cabecalho::after{
+  content:"";position:absolute;z-index:-1;left:0;bottom:-1px;width:clamp(64px,12vw,112px);
+  height:2px;background:var(--acento);opacity:.85
+}
+:root[data-area="mestre"] .painel-pagina .cartao,
+:root[data-area="mestre"] .painel-pagina .secao,
+:root[data-area="mestre"] .painel-pagina .cartao-ataque,
+:root[data-area="mestre"] .painel-pagina .item-arsenal,
+:root[data-area="mestre"] .subpainel-mestre{
+  transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease
+}
+:root[data-area="mestre"] .painel-pagina .cartao:hover,
+:root[data-area="mestre"] .painel-pagina .secao:hover,
+:root[data-area="mestre"] .painel-pagina .cartao-ataque:hover,
+:root[data-area="mestre"] .painel-pagina .item-arsenal:hover{
+  border-color:color-mix(in srgb,var(--acento) 48%,var(--borda));
+  box-shadow:0 5px 18px var(--sombra)
+}
+:root[data-area="mestre"] .painel-pagina h3{
+  font-weight:800;
+  line-height:1.25
+}
+:root[data-area="mestre"] .painel-pagina label{
+  color:var(--suave);
+  font-size:.76rem;
+  font-weight:750;
+  letter-spacing:.015em
+}
+:root[data-area="mestre"] .painel-pagina input:not([type="checkbox"]):not([type="radio"]),
+:root[data-area="mestre"] .painel-pagina select,
+:root[data-area="mestre"] .painel-pagina textarea{
+  min-height:40px;
+  border-radius:8px;
+  transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease
+}
+:root[data-area="mestre"] .painel-pagina textarea{min-height:88px;line-height:1.45}
+:root[data-area="mestre"] .painel-pagina input:focus,
+:root[data-area="mestre"] .painel-pagina select:focus,
+:root[data-area="mestre"] .painel-pagina textarea:focus{
+  border-color:var(--acento);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--acento) 18%,transparent);
+  outline:0
+}
+:root[data-area="mestre"] .painel-pagina .botao{
+  transition:transform .14s ease,filter .14s ease,box-shadow .14s ease;
+  box-shadow:0 1px 2px var(--sombra)
+}
+:root[data-area="mestre"] .painel-pagina .botao:hover{filter:brightness(1.09);box-shadow:0 3px 9px var(--sombra)}
+:root[data-area="mestre"] .painel-pagina .botao:active{transform:translateY(1px);filter:brightness(.97)}
+:root[data-area="mestre"] .painel-pagina .botao:disabled{filter:saturate(.45);box-shadow:none}
+:root[data-area="mestre"] .personagem-chip,
+:root[data-area="mestre"] .ficha-mestre-recurso,
+:root[data-area="mestre"] .ficha-mestre-indicador,
+:root[data-area="mestre"] .resumo-condicao{
+  transition:border-color .16s ease,background-color .16s ease
+}
+:root[data-area="mestre"] .ficha-mestre-card,
+:root[data-area="mestre"] .combate-card-compartilhado{
+  border-radius:13px;
+  box-shadow:0 4px 15px var(--sombra)
+}
+:root[data-area="mestre"] .ficha-mestre-card[open],
+:root[data-area="mestre"] .combate-card-compartilhado[open]{
+  border-color:var(--acento);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--acento) 24%,transparent),0 7px 20px var(--sombra)
+}
+:root[data-area="mestre"] .ficha-mestre-cabecalho{
+  min-height:58px;
+  padding:13px 14px
+}
+:root[data-area="mestre"] .ficha-mestre-seta{font-size:1rem}
+:root[data-area="mestre"] .combate-card-compartilhado.turno-atual{
+  border-color:var(--acento);
+  box-shadow:inset 3px 0 0 var(--acento),0 0 0 1px color-mix(in srgb,var(--acento) 24%,transparent),0 6px 18px var(--sombra)
+}
+:root[data-area="mestre"] .menu-conteudo-mestre{
+  box-shadow:0 2px 8px var(--sombra)
+}
+:root[data-area="mestre"] .menu-conteudo-mestre [role="tab"]{
+  transition:color .15s ease,background-color .15s ease,border-color .15s ease
+}
+:root[data-area="mestre"] #painel-barra-inferior{
+  border-top-color:color-mix(in srgb,var(--acento) 28%,var(--borda))
+}
+:root[data-area="mestre"] #painel-barra-inferior .atalho{
+  transition:color .15s ease,background-color .15s ease,border-color .15s ease,transform .12s ease
+}
+:root[data-area="mestre"] #painel-barra-inferior .atalho:not(.ativo):hover{
+  color:var(--texto);background:var(--painel-2);border-color:var(--borda)
+}
+:root[data-area="mestre"] .tm-aparencia{
+  box-shadow:0 2px 8px var(--sombra)
+}
+:root[data-area="mestre"] .tm-aparencia-select{cursor:pointer}
+@media(prefers-reduced-motion:reduce){
+  :root[data-area="mestre"] .painel-pagina *,
+  :root[data-area="mestre"] #painel-barra-inferior *{
+    transition:none!important;animation:none!important
+  }
+}
+
