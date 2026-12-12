@@ -71,6 +71,15 @@ O Mestre **não abre as Fichas** dos Jogadores. No Painel ele só vê, em modo s
 
 Para encerrar, feche a janela preta. Se a porta 3000 estiver ocupada, o servidor usa a 3001, e assim por diante até a 3010, e avisa qual ficou valendo. Abrir o `iniciar.bat` duas vezes não liga dois servidores: a segunda janela avisa e fecha.
 
+### Linux (computador do Mestre)
+
+1. Precisa do **Node.js 18 ou mais novo**. Se faltar, o `iniciar.sh` oferece instalar pelo gerenciador de pacotes da distribuição (apt, dnf, pacman ou zypper; pede a senha de administrador) ou mostra o site oficial. Algumas distribuições trazem uma versão antiga: nesse caso, instale o LTS pelo [nodejs.org](https://nodejs.org/pt/download).
+2. Baixe este projeto (**Code → Download ZIP**), extraia numa pasta e abra um terminal nela.
+3. Execute `bash iniciar.sh` (ou `./iniciar.sh`, se o arquivo estiver executável: `chmod +x iniciar.sh verificar-dependencias.sh`; o ZIP do GitHub não guarda essa permissão).
+4. O navegador abre o Laboratório (precisa do `xdg-open`, comum nos ambientes de desktop; sem ele, abra o endereço mostrado no terminal). Se os celulares não conectarem, libere a porta no firewall, por exemplo `sudo ufw allow 3000/tcp` (e as seguintes, se a 3000 estiver ocupada).
+
+Para encerrar, feche o terminal ou pressione **Ctrl+C**. O comportamento das portas é o mesmo do Windows.
+
 ### Linux e macOS
 
 Com o Node.js 18 ou mais novo instalado, na pasta do projeto:
@@ -126,6 +135,7 @@ Tudo fica no computador do Mestre, na pasta `servidor/dados/` (não vai para o G
 | `testes/` | Testes automáticos do servidor e das regras (`npm test`) |
 | `ferramentas/` | Utilitários (ex.: gerar os ícones) |
 | `iniciar.bat`, `verificar-dependencias.bat` | Iniciam o servidor no Windows e conferem o Node.js |
+| `iniciar.sh`, `verificar-dependencias.sh` | O mesmo no Linux |
 | `GUIA-RAPIDO.md` | Passo a passo para quem está começando |
 | `GUIA-VISUAL.md` | Regras para mexer só na aparência (identidade visual e temas) |
 | `CHANGELOG.md` | O que entrou em cada versão |
@@ -149,4 +159,4 @@ Tudo fica no computador do Mestre, na pasta `servidor/dados/` (não vai para o G
 
 ## Planos
 
-O ajuste visual e a **escolha de temas** (botão **Aparência**, v0.20) já entraram. A **v0.22 é o beta** (tag `v0.22-beta`): vale para jogar e testar; relate qualquer problema. Falta a **versão para Linux** e, se for viável, uma versão para **Android**.
+O ajuste visual e a **escolha de temas** (botão **Aparência**, v0.20) já entraram. A **v0.22 é o beta** (tag `v0.22-beta`): vale para jogar e testar; relate qualquer problema. A **versão para Linux** (`iniciar.sh`) já está disponível; falta avaliar uma versão para **Android**.

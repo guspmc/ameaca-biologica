@@ -2,6 +2,9 @@
 
 Resumo, em linguagem simples, do que entrou em cada versão do Laboratório. Os detalhes técnicos (arquivos, funções, regras) ficam no `CLAUDE.md`.
 
+## v0.23 — Linux (beta)
+- **Versão para Linux do servidor**: `iniciar.sh` e `verificar-dependencias.sh` fazem o mesmo que os `.bat` (conferem o Node.js 18+, oferecem instalar pelo gerenciador de pacotes, sobem o servidor numa porta livre e abrem o navegador com `xdg-open`). A mensagem do firewall agora é própria de cada sistema.
+
 ## v0.22 — BETA
 Primeira versão beta pública (tag `v0.22-beta`).
 - **Combate**: com o combate iniciado, o cartão de quem age agora expande sozinho e o de quem acabou de agir recolhe; os demais cartões ficam como estavam (se você abriu um à mão, ele continua aberto). Vale ao iniciar, em "Próximo turno", na virada de rodada e quando o turno muda por outro aparelho.

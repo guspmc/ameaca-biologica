@@ -21,6 +21,8 @@ Não precisa de internet para jogar, só do Wi-Fi da casa. Não precisa instalar
 1. Baixe o projeto no GitHub (**Code → Download ZIP**) e extraia numa pasta. Na primeira vez só.
 2. Dê **dois cliques em `iniciar.bat`**. Se faltar o Node.js, o próprio arquivo oferece instalar: responda **S** e aceite o pedido do Windows.
 3. Se o Windows perguntar sobre o **Firewall**, marque **Redes privadas** e clique em **Permitir**. Sem isso os celulares não conseguem entrar.
+
+> **No Linux:** abra um terminal na pasta e execute `bash iniciar.sh`. Ele confere o Node.js e abre o navegador. Se os celulares não entrarem, libere a porta no firewall (ex.: `sudo ufw allow 3000/tcp`).
 4. O navegador abre o **Laboratório**. A janela preta que ficou aberta **é o servidor: não feche durante a sessão**. Para encerrar o jogo, feche essa janela.
 
 ### 2. Entrar e criar a Mesa
@@ -136,6 +138,7 @@ No alto da Ficha (e do Painel) há dois botões, **Manual** e **Auto**:
 | O celular não abre o endereço | Confira se está no **mesmo Wi-Fi** do PC. Releia o passo do **Firewall** (Redes privadas). Se o PC tiver mais de um endereço, o Laboratório lista outros: toque em outro e tente de novo |
 | A janela preta diz que a porta 3000 está ocupada | Tudo bem: o servidor usa a 3001, 3002… A janela diz qual. O QR Code já usa a porta certa |
 | O Windows não encontra o Node.js | Deixe o `iniciar.bat` instalar, ou instale o **LTS** em nodejs.org e abra o `iniciar.bat` de novo |
+| No Linux o Node.js falta ou é antigo | Deixe o `iniciar.sh` instalar (ele pede a senha) ou instale o **LTS** em nodejs.org e execute `bash iniciar.sh` de novo |
 | "Sem conexão com o servidor" | O PC do Mestre dormiu, o Wi-Fi caiu ou a janela preta foi fechada. Religue e recarregue a página: ela volta para onde você estava |
 | Não aparece o botão **Instalar app** funcionando | Normal nos celulares: o endereço `http://192...` não é seguro para instalar. O app funciona igual, só sem ícone. No PC do Mestre, abra `http://localhost:3000` para instalar |
 | Esqueci a senha | Não há recuperação pela tela. Crie outro usuário (ou peça ao Mestre para ajustar o arquivo `servidor/dados/usuarios.json` com o servidor fechado) |

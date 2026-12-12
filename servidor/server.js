@@ -817,7 +817,11 @@ function anunciar() {
   } else {
     console.log('  Nenhuma rede encontrada: só este computador consegue acessar.');
   }
-  console.log('\n  Se o Windows perguntar sobre o Firewall, permita o acesso em "Redes privadas".\n');
+  console.log(process.platform === 'win32'
+    ? '\n  Se o Windows perguntar sobre o Firewall, permita o acesso em "Redes privadas".\n'
+    : process.platform === 'linux'
+      ? `\n  Se os celulares não conectarem, libere a porta no firewall (ex.: "sudo ufw allow ${PORTA}/tcp").\n`
+      : '\n  Se o firewall perguntar, permita o acesso à rede local.\n');
   abrirNavegador(`http://localhost:${PORTA}`);
 }
 
