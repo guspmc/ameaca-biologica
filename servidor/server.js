@@ -196,16 +196,61 @@ function lerCorpo(req, limite = 100_000) {
   });
 }
 
+// No Android (Termux 11+), os.networkInterfaces() pode falhar com "permissão negada".
+// Nesse caso usamos o endereço descoberto por `descobrirEnderecoAlternativo` (ou nenhum).
+let enderecoAlternativo = null;
+
 function enderecosLocais() {
   const lista = [];
-  for (const interfaces of Object.values(os.networkInterfaces())) {
-    for (const i of interfaces || []) {
-      if ((i.family === 'IPv4' || i.family === 4) && !i.internal) {
-        lista.push(`http://${i.address}:${PORTA}`);
+  try {
+    for (const interfaces of Object.values(os.networkInterfaces())) {
+      for (const i of interfaces || []) {
+        if ((i.family === 'IPv4' || i.family === 4) && !i.internal) {
+          lista.push(`http://${i.address}:${PORTA}`);
+        }
       }
     }
+  } catch {
+    if (enderecoAlternativo) lista.push(`http://${enderecoAlternativo}:${PORTA}`);
   }
   return lista;
+}
+
+// Plano B sem consultar as interfaces: um socket UDP "conectado" a um endereço de teste não envia
+// nada, mas faz o sistema escolher a rede padrão, e o socket revela o IP local dessa rede.
+// Se o celular for o ponto de acesso (hotspot), a rede padrão pode ser a de dados móveis; nesse
+// caso o Mestre confere o IP em Configurações do Android e o jogador digita o endereço.
+function descobrirEnderecoAlternativo() {
+  return new Promise((resolve) => {
+    let encerrado = false;
+    let socket = null;
+    const fim = (ip) => {
+      if (encerrado) return;
+      encerrado = true;
+      try { socket && socket.close(); } catch { /* já fechado */ }
+      resolve(ip);
+    };
+    try {
+      socket = require('dgram').createSocket('udp4');
+      socket.on('error', () => fim(null));
+      socket.connect(9, '192.0.2.1', () => {
+        let ip = null;
+        try { ip = socket.address().address; } catch { /* sem rede */ }
+        fim(ip && ip !== '0.0.0.0' && !ip.startsWith('127.') ? ip : null);
+      });
+      setTimeout(() => fim(null), 1500).unref();
+    } catch {
+      fim(null);
+    }
+  });
+}
+
+async function prepararEnderecos() {
+  try {
+    os.networkInterfaces();
+  } catch {
+    enderecoAlternativo = await descobrirEnderecoAlternativo();
+  }
 }
 
 function servirArquivo(req, res, url) {
@@ -787,13 +832,19 @@ function jaEhNossoServidor(porta) {
   });
 }
 
+// O Node do Termux se declara "android"; a variável TERMUX_VERSION cobre builds que dizem "linux".
+function ehAndroid() {
+  return process.platform === 'android' || !!process.env.TERMUX_VERSION;
+}
+
 // O iniciar.bat liga ABRIR_NAVEGADOR=1 para abrir o Laboratório na porta que realmente ficou valendo.
 function abrirNavegador(endereco) {
   if (process.env.ABRIR_NAVEGADOR !== '1') return;
   const [comando, argumentos] =
     process.platform === 'win32' ? ['cmd', ['/c', 'start', '', endereco]]
       : process.platform === 'darwin' ? ['open', [endereco]]
-        : ['xdg-open', [endereco]];
+        : ehAndroid() ? ['termux-open-url', [endereco]]
+          : ['xdg-open', [endereco]];
   try {
     const filho = spawn(comando, argumentos, { detached: true, stdio: 'ignore' });
     filho.on('error', () => {});
@@ -815,9 +866,13 @@ function anunciar() {
     console.log('  Jogadores (mesma rede Wi-Fi):');
     for (const e of enderecos) console.log(`    ${e}`);
   } else {
-    console.log('  Nenhuma rede encontrada: só este computador consegue acessar.');
+    console.log(ehAndroid()
+      ? '  Não foi possível descobrir o IP do celular. Veja-o em Configurações do Android > Wi-Fi\n  (toque na rede) e passe aos jogadores o endereço http://IP:' + PORTA
+      : '  Nenhuma rede encontrada: só este computador consegue acessar.');
   }
-  console.log(process.platform === 'win32'
+  console.log(ehAndroid()
+    ? '\n  Android: mantenha o Termux aberto (ou com a notificação ativa) e a tela de bateria sem restrições.\n'
+    : process.platform === 'win32'
     ? '\n  Se o Windows perguntar sobre o Firewall, permita o acesso em "Redes privadas".\n'
     : process.platform === 'linux'
       ? `\n  Se os celulares não conectarem, libere a porta no firewall (ex.: "sudo ufw allow ${PORTA}/tcp").\n`
@@ -828,9 +883,10 @@ function anunciar() {
 function ouvir(porta, restantes) {
   // Os dois avisos são registrados a cada tentativa e removidos juntos: um callback deixado
   // por uma tentativa que falhou dispararia depois, anunciando a porta errada.
-  const aoOuvir = () => {
+  const aoOuvir = async () => {
     servidor.removeListener('error', aoFalhar);
     PORTA = porta;
+    await prepararEnderecos();
     anunciar();
   };
   const aoFalhar = async (erro) => {

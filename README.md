@@ -80,6 +80,10 @@ Para encerrar, feche a janela preta. Se a porta 3000 estiver ocupada, o servidor
 
 Para encerrar, feche o terminal ou pressione **Ctrl+C**. O comportamento das portas é o mesmo do Windows.
 
+### Android (celular do Mestre, experimental)
+
+O servidor também roda num Android, dentro do app **Termux** (`bash iniciar-termux.sh`). Ainda **não foi testado em aparelho real**. Passo a passo em [`GUIA-ANDROID.md`](GUIA-ANDROID.md).
+
 ### Linux e macOS
 
 Com o Node.js 18 ou mais novo instalado, na pasta do projeto:
@@ -136,6 +140,7 @@ Tudo fica no computador do Mestre, na pasta `servidor/dados/` (não vai para o G
 | `ferramentas/` | Utilitários (ex.: gerar os ícones) |
 | `iniciar.bat`, `verificar-dependencias.bat` | Iniciam o servidor no Windows e conferem o Node.js |
 | `iniciar.sh`, `verificar-dependencias.sh` | O mesmo no Linux |
+| `iniciar-termux.sh`, `GUIA-ANDROID.md` | Servidor no Android (Termux), experimental |
 | `GUIA-RAPIDO.md` | Passo a passo para quem está começando |
 | `GUIA-VISUAL.md` | Regras para mexer só na aparência (identidade visual e temas) |
 | `CHANGELOG.md` | O que entrou em cada versão |
@@ -159,4 +164,4 @@ Tudo fica no computador do Mestre, na pasta `servidor/dados/` (não vai para o G
 
 ## Planos
 
-O ajuste visual e a **escolha de temas** (botão **Aparência**, v0.20) já entraram. A **v0.22 é o beta** (tag `v0.22-beta`): vale para jogar e testar; relate qualquer problema. A **versão para Linux** (`iniciar.sh`) já está disponível; falta avaliar uma versão para **Android**.
+O ajuste visual e a **escolha de temas** (botão **Aparência**, v0.20) já entraram. A **v0.22 é o beta** (tag `v0.22-beta`): vale para jogar e testar; relate qualquer problema. A **versão para Linux** (`iniciar.sh`) já está disponível, e há um caminho **experimental para Android** (Termux, ainda não testado em aparelho real). Um APK próprio com Node embutido fica como possibilidade futura.
