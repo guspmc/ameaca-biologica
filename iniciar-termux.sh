@@ -4,38 +4,58 @@
 # Uso (no Termux, dentro da pasta do projeto):  bash iniciar-termux.sh
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 
-versao_do_node() {
-  command -v node >/dev/null 2>&1 || return 1
-  local v
-  v="$(node --version 2>/dev/null)"
-  v="${v#v}"; v="${v%%.*}"
-  [[ "$v" =~ ^[0-9]+$ ]] || return 1
-  echo "$v"
-}
-
-node_ok() {
-  local v
-  v="$(versao_do_node)" || return 1
-  [ "$v" -ge 18 ]
+# Situação do Node.js: 0 = bom; 1 = não instalado; 2 = instalado, mas não executa (mostra o erro real);
+# 3 = versão antiga demais.
+situacao_node() {
+  local caminho saida v
+  caminho="$(command -v node 2>/dev/null)" || return 1
+  if ! saida="$(node --version 2>&1)"; then
+    echo " O Node.js está em $caminho, mas não executou. Mensagem do sistema:"
+    echo "   $saida"
+    return 2
+  fi
+  v="${saida#v}"; v="${v%%.*}"
+  if ! [[ "$v" =~ ^[0-9]+$ ]]; then
+    echo " Resposta inesperada de \"node --version\" ($caminho):"
+    echo "   $saida"
+    return 2
+  fi
+  if [ "$v" -lt 18 ]; then
+    echo " O Node.js em $caminho é antigo ($saida); é preciso a versão 18 ou mais nova."
+    return 3
+  fi
+  echo " Node.js $saida encontrado em $caminho."
+  return 0
 }
 
 # O Termux não usa sudo: o Node.js vem do próprio gerenciador de pacotes dele (pkg).
-if ! node_ok; then
+situacao_node; estado=$?
+if [ "$estado" -ne 0 ]; then
   echo
-  echo " O Node.js (versão 18 ou mais nova) não foi encontrado."
-  if command -v pkg >/dev/null 2>&1; then
-    read -r -p " Instalar agora com \"pkg install nodejs-lts\"? [s/N] " resposta
-    case "$resposta" in
-      s|S|sim|SIM)
-        pkg update -y && pkg install -y nodejs-lts ;;
-    esac
-  else
+  if ! command -v pkg >/dev/null 2>&1; then
     echo " Este script é para o app Termux (comando \"pkg\" não encontrado)."
     echo " No computador, use o iniciar.sh (Linux) ou o iniciar.bat (Windows)."
+    exit 1
   fi
-  if ! node_ok; then
+  if [ "$estado" -eq 2 ]; then
+    echo " Isso costuma acontecer quando os pacotes do Termux estão desatualizados"
+    echo " (o Node.js precisa de bibliotecas mais novas). A solução é atualizar tudo."
+    read -r -p " Rodar \"pkg upgrade\" e reinstalar o Node.js agora? [s/N] " resposta
+  else
+    read -r -p " Instalar agora com \"pkg install nodejs-lts\"? [s/N] " resposta
+  fi
+  case "$resposta" in
+    s|S|sim|SIM)
+      pkg update -y && pkg upgrade -y && pkg install -y nodejs-lts ;;
+  esac
+  hash -r
+  situacao_node; estado=$?
+  if [ "$estado" -ne 0 ]; then
     echo
-    echo " Sem o Node.js não dá para iniciar. Instale com:  pkg install nodejs-lts"
+    echo " Ainda não deu certo. Envie ao desenvolvedor as linhas acima e o resultado de:"
+    echo "   echo \$PREFIX; uname -m; pkg --version; node --version"
+    echo " Se o erro citar \"CANNOT LINK EXECUTABLE\" ou uma biblioteca (libicu...), tente:"
+    echo "   termux-change-repo   (escolha outro espelho) e depois   pkg upgrade -y"
     exit 1
   fi
 fi

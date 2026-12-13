@@ -45,6 +45,12 @@ O Android pode encerrar apps em segundo plano, principalmente com a tela apagada
 - Durante a partida, evite fechar o Termux pela lista de apps recentes.
 - Se o servidor cair, abra o Termux e rode `bash iniciar-termux.sh` de novo: os dados da Mesa ficam salvos em `servidor/dados/`.
 
+## Se o script insistir em pedir o Node.js
+O script agora mostra a mensagem real do sistema. Os casos mais comuns no Termux:
+- **"CANNOT LINK EXECUTABLE ... library libicu... not found"**: o Node.js está instalado, mas os pacotes do Termux estão desatualizados ou de espelhos diferentes. Rode `pkg update -y && pkg upgrade -y && pkg install -y nodejs-lts` (aceite manter os arquivos de configuração se perguntar). Se persistir, `termux-change-repo`, escolha outro espelho e repita o `pkg upgrade -y`.
+- **Instalou o Termux de uma origem e atualizou por outra** (por exemplo, Play Store e F-Droid): as assinaturas não combinam e os pacotes podem quebrar. Desinstale o Termux, instale por uma origem só e refaça a preparação.
+- Confira com `command -v node` e `node --version`. Se o Node responde aí mas o script não, envie as linhas que o script mostrou.
+
 ## Limites conhecidos
 - O celular do Mestre fica mais quente e gasta mais bateria; deixe-o carregando.
 - Os dados ficam no armazenamento interno do Termux. Use o **Backup da Mesa** (Painel do Mestre) para guardar uma cópia.
