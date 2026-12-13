@@ -5,6 +5,7 @@ Resumo, em linguagem simples, do que entrou em cada versão do Laboratório. Os 
 ## v0.24 — Android com Termux (experimental)
 - **Servidor no Android** pelo app Termux: `iniciar-termux.sh` (confere o Node.js, instala por `pkg` se o usuário aceitar, ativa o wake lock e sobe o servidor) e `GUIA-ANDROID.md` (passo a passo, hotspot, bateria). **Ainda não testado em aparelho real.**
 - O `iniciar-termux.sh` diferencia Node ausente, quebrado (mostra o erro real, ex.: biblioteca faltando) e antigo, e sugere `pkg upgrade`.
+- O `iniciar-termux.sh` percebe quando está fora da pasta do projeto (sem a pasta `servidor`) e oferece baixar o projeto por `git`.
 - O servidor não cai mais quando `os.networkInterfaces()` falha (Android 11+): descobre o IP por um socket UDP de teste, ou orienta o IP manual. No Android o navegador abre com `termux-open-url`, e a mensagem do firewall é própria.
 
 ## v0.23 — Linux (beta)

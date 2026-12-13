@@ -45,6 +45,9 @@ O Android pode encerrar apps em segundo plano, principalmente com a tela apagada
 - Durante a partida, evite fechar o Termux pela lista de apps recentes.
 - Se o servidor cair, abra o Termux e rode `bash iniciar-termux.sh` de novo: os dados da Mesa ficam salvos em `servidor/dados/`.
 
+## Se aparecer "Cannot find module ... servidor/server.js"
+O `iniciar-termux.sh` precisa ficar **dentro da pasta completa do projeto** (a que tem a pasta `servidor` ao lado). Copiar só o arquivo `.sh` para outra pasta (como Downloads) não funciona. Agora o script percebe isso e oferece baixar o projeto para `~/ameaca-biologica`. Para entrar nele depois, em qualquer sessão do Termux: `cd ~/ameaca-biologica && bash iniciar-termux.sh`.
+
 ## Se o script insistir em pedir o Node.js
 O script agora mostra a mensagem real do sistema. Os casos mais comuns no Termux:
 - **"CANNOT LINK EXECUTABLE ... library libicu... not found"**: o Node.js está instalado, mas os pacotes do Termux estão desatualizados ou de espelhos diferentes. Rode `pkg update -y && pkg upgrade -y && pkg install -y nodejs-lts` (aceite manter os arquivos de configuração se perguntar). Se persistir, `termux-change-repo`, escolha outro espelho e repita o `pkg upgrade -y`.
