@@ -2,7 +2,9 @@
 
 Resumo, em linguagem simples, do que entrou em cada versão do Laboratório. Os detalhes técnicos (arquivos, funções, regras) ficam no `CLAUDE.md`.
 
-## v0.24 — Android com Termux (experimental)
+## v0.24 — BETA 2: Linux e Android (Termux, testado em um Samsung)
+- **Barra inferior do Painel no celular**: os 6 ícones agora dividem a largura por igual (antes ficavam à esquerda, com espaço vazio à direita). `sw.js` v69.
+- Teste real no Android: o servidor só se manteve e aceitou outros aparelhos com as **notificações do Termux liberadas** e o **Termux fixado nos recentes**; o guia passou a pedir os dois.
 - **Servidor no Android** pelo app Termux: `iniciar-termux.sh` (confere o Node.js, instala por `pkg` se o usuário aceitar, ativa o wake lock e sobe o servidor) e `GUIA-ANDROID.md` (passo a passo, hotspot, bateria). **Ainda não testado em aparelho real.**
 - O `iniciar-termux.sh` diferencia Node ausente, quebrado (mostra o erro real, ex.: biblioteca faltando) e antigo, e sugere `pkg upgrade`.
 - O `iniciar-termux.sh` percebe quando está fora da pasta do projeto (sem a pasta `servidor`) e oferece baixar o projeto por `git`.

@@ -82,7 +82,7 @@ Para encerrar, feche o terminal ou pressione **Ctrl+C**. O comportamento das por
 
 ### Android (celular do Mestre, experimental)
 
-O servidor também roda num Android, dentro do app **Termux** (`bash iniciar-termux.sh`). Ainda **não foi testado em aparelho real**. Passo a passo em [`GUIA-ANDROID.md`](GUIA-ANDROID.md).
+O servidor também roda num Android, dentro do app **Termux** (`bash iniciar-termux.sh`). Testado em um Android real (Samsung): é preciso liberar as notificações do Termux e fixá-lo nos aplicativos recentes. Passo a passo em [`GUIA-ANDROID.md`](GUIA-ANDROID.md).
 
 ### Linux e macOS
 
@@ -164,4 +164,4 @@ Tudo fica no computador do Mestre, na pasta `servidor/dados/` (não vai para o G
 
 ## Planos
 
-O ajuste visual e a **escolha de temas** (botão **Aparência**, v0.20) já entraram. A **v0.22 é o beta** (tag `v0.22-beta`): vale para jogar e testar; relate qualquer problema. A **versão para Linux** (`iniciar.sh`) já está disponível, e há um caminho **experimental para Android** (Termux, ainda não testado em aparelho real). Um APK próprio com Node embutido fica como possibilidade futura.
+O ajuste visual e a **escolha de temas** (botão **Aparência**, v0.20) já entraram. A **v0.24 é o beta atual** (tag `v0.24-beta`; o primeiro beta foi a v0.22): vale para jogar e testar numa mesa real; relate qualquer problema. A **versão para Linux** (`iniciar.sh`) já está disponível, e o **Android** funciona como servidor pelo Termux (testado em um Samsung; veja o `GUIA-ANDROID.md`). Um APK próprio com Node embutido fica como possibilidade futura.

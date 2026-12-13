@@ -1,6 +1,6 @@
 # Servidor do Laboratório no Android (Termux)
 
-> **EXPERIMENTAL.** Esta forma de usar o Laboratório ainda **não foi testada em um aparelho Android real**. Ela foi montada a partir da documentação do Termux e testada apenas por simulação. Se algo não funcionar, anote a mensagem que aparece no Termux e avise.
+> **Testado em um Android real (Samsung):** o servidor sobe no Termux e outros dispositivos conseguem se conectar, desde que sejam seguidos os cuidados da seção "Para o servidor não ser desligado". Outras marcas de celular podem se comportar de forma diferente; se algo não funcionar, anote a mensagem que aparece no Termux e avise.
 
 O celular do Mestre pode ser o servidor da Mesa. O servidor roda dentro do **Termux**, um app gratuito que oferece um terminal Linux no Android. Os jogadores usam o app (PWA) normalmente, pelo navegador, e entram pelo endereço do celular do Mestre.
 
@@ -40,6 +40,8 @@ Os jogadores se conectam ao Wi-Fi do celular do Mestre. O endereço costuma ser 
 
 ## 6. Para o servidor não ser desligado
 O Android pode encerrar apps em segundo plano, principalmente com a tela apagada ou em economia de bateria:
+- **Permita as notificações do Termux** (Configurações → Apps → Termux → Notificações). Sem isso o Android pode derrubar o servidor ou impedir que outros aparelhos se conectem.
+- **Fixe o Termux nos aplicativos recentes** (abra a lista de recentes, toque no ícone do Termux e escolha "Manter aberto" / "Fixar"; o nome varia por marca). Este passo foi necessário no teste real para o servidor continuar no ar.
 - Configurações → Apps → Termux → Bateria → **Sem restrições** (o nome varia por marca).
 - Deixe a notificação do Termux ativa (o script ativa o "wake lock").
 - Durante a partida, evite fechar o Termux pela lista de apps recentes.

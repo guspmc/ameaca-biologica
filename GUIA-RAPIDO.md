@@ -24,7 +24,7 @@ Não precisa de internet para jogar, só do Wi-Fi da casa. Não precisa instalar
 
 > **No Linux:** abra um terminal na pasta e execute `bash iniciar.sh`. Ele confere o Node.js e abre o navegador. Se os celulares não entrarem, libere a porta no firewall (ex.: `sudo ufw allow 3000/tcp`).
 >
-> **No Android (experimental, não testado em aparelho real):** o celular do Mestre pode ser o servidor pelo app Termux. Veja o `GUIA-ANDROID.md`.
+> **No Android (Termux, testado em um aparelho):** o celular do Mestre pode ser o servidor pelo app Termux. Veja o `GUIA-ANDROID.md`.
 4. O navegador abre o **Laboratório**. A janela preta que ficou aberta **é o servidor: não feche durante a sessão**. Para encerrar o jogo, feche essa janela.
 
 ### 2. Entrar e criar a Mesa
