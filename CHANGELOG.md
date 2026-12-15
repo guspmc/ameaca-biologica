@@ -2,6 +2,12 @@
 
 Resumo, em linguagem simples, do que entrou em cada versão do Laboratório. Os detalhes técnicos (arquivos, funções, regras) ficam no `CLAUDE.md`.
 
+## v0.25 — Imagem da personagem
+- **Retrato na Ficha**: na seção **Identificação**, logo abaixo do nome, o Jogador pode **Anexar Imagem da Personagem**. O app corta no formato 9:16 (centro, até 360×640) e envia; tocar na imagem abre **Ver em tamanho maior**, **Trocar Imagem** e **Remover Imagem**. Recolhe junto com a Identificação e funciona também em Ficha Ativa e na subida de Nível.
+- **Mestre**: vê uma miniatura ao lado do nome da personagem (Fichas e Combate); tocar amplia. Só leitura. O servidor só mostra a imagem de Fichas Ativas ou pendentes.
+- **PDF** da Ficha inclui a imagem. O **arquivo `.json`** e o **Backup da Mesa** não levam imagens.
+- No servidor: arquivo à parte em `servidor/dados/retratos/<mesa>/<ficha>`, só PNG/JPEG/WebP conferidos pelo conteúdo, até 1,5 MB; só o dono (e o Mestre, leitura) baixa. Duplicar copia a imagem; excluir a Ficha ou encerrar a Mesa apaga; a Limpeza da Mesa não mexe nelas. `sw.js` v70.
+
 ## v0.24 — BETA 2: Linux e Android (Termux, testado em um Samsung)
 - **Barra inferior do Painel no celular**: os 6 ícones agora dividem a largura por igual (antes ficavam à esquerda, com espaço vazio à direita). `sw.js` v69.
 - Teste real no Android: o servidor só se manteve e aceitou outros aparelhos com as **notificações do Termux liberadas** e o **Termux fixado nos recentes**; o guia passou a pedir os dois.

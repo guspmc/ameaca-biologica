@@ -19,7 +19,7 @@ const erro = (status, mensagem) => ({ ok: false, status, erro: mensagem });
 
 const info_aprovado = (info, usuario) => info.aprovados.some((u) => mesmo(u, usuario));
 
-function criarFichas({ carregar, salvar, infoMesa }) {
+function criarFichas({ carregar, salvar, infoMesa, retratos }) {
   // fichas: { mesaId: { fichaId: ficha } }
   const fichas = carregar();
   const gravar = () => salvar(fichas);
@@ -43,6 +43,9 @@ function criarFichas({ carregar, salvar, infoMesa }) {
   function doJogador(mesaId, usuario) {
     return Object.values(porMesa(mesaId)).filter((f) => mesmo(f.usuario, usuario));
   }
+
+  // Retrato: a Ficha guarda só { versao, mime }; o arquivo fica em servidor/dados/retratos (ver retratos.js).
+  const versaoRetrato = (f) => (f && f.retrato && f.retrato.versao) || null;
 
   // "Foto" do Inventário: o aparelho devolve a que viu por último para o servidor saber se ficou velha.
   const impressaoInventario = (d) => JSON.stringify([d.itens, d.moedas, d.municoes]);
@@ -90,6 +93,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
         criadaEm: f.criadaEm,
         atualizadaEm: f.atualizadaEm,
         evolucao: !!f.substitui || !!f.base,
+        retrato: versaoRetrato(f),
         dados: f.dados,
       }));
       return { ok: true, status: 200, fichas: lista };
@@ -106,7 +110,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
         return { ok: true, status: 200, ficha: { id: f.id, usuario: f.usuario, personagem: f.dados.nome, estado: f.estado } };
       }
       if (!mesmo(f.usuario, usuario)) return erro(403, 'Esta ficha não é sua.');
-      return { ok: true, status: 200, ficha: { id: f.id, estado: f.estado, evolucao: !!f.substitui, ...(f.base ? { base: f.base } : {}), dados: f.dados } };
+      return { ok: true, status: 200, ficha: { id: f.id, estado: f.estado, evolucao: !!f.substitui, retrato: versaoRetrato(f), ...(f.base ? { base: f.base } : {}), dados: f.dados } };
     },
 
     // ---- Criação ----
@@ -177,6 +181,10 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       const id = crypto.randomBytes(8).toString('hex');
       const agora = new Date().toISOString();
       fichas[mesaId][id] = { id, usuario, estado: 'rascunho', criadaEm: agora, atualizadaEm: agora, dados, ...(evoluir ? { substitui: f.id, base: REGRAS.fotoBase(f.dados) } : {}) };
+      if (f.retrato && retratos) { // a cópia (ou a evolução) leva o mesmo retrato
+        const c = retratos.copiar(mesaId, f.id, id);
+        if (c) fichas[mesaId][id].retrato = { versao: Date.now(), mime: c.mime };
+      }
       gravar();
       return { ok: true, status: 201, id };
     },
@@ -500,8 +508,51 @@ function criarFichas({ carregar, salvar, infoMesa }) {
       if (f.estado === 'ativa') return erro(409, 'Desative a ficha antes de excluí-la.');
 
       delete fichas[mesaId][fichaId];
+      if (retratos) retratos.apagar(mesaId, fichaId);
       gravar();
       return { ok: true, status: 200, id: fichaId };
+    },
+
+    // ---- Retrato (imagem 9:16 da personagem; só estética) ----
+    // O dono troca/remove; o Mestre só lê (Fichas Ativas ou pendentes da própria Mesa).
+    definirRetrato(mesaId, usuario, fichaId, mime, buffer) {
+      const r = verificarAcesso(mesaId, usuario);
+      if (r.falha) return r.falha;
+      if (r.papel === 'mestre') return erro(403, 'O Mestre não altera o retrato das personagens.');
+      const f = achar(mesaId, fichaId);
+      if (!f) return erro(404, 'Ficha não encontrada.');
+      if (!mesmo(f.usuario, usuario)) return erro(403, 'Esta ficha não é sua.');
+      const s = retratos.salvar(mesaId, fichaId, mime, buffer);
+      if (!s.ok) return erro(s.status, s.erro);
+      f.retrato = { versao: Date.now(), mime: s.mime };
+      gravar();
+      return { ok: true, status: 200, id: fichaId, retrato: f.retrato.versao, avisar: [r.info.mestre] };
+    },
+
+    removerRetrato(mesaId, usuario, fichaId) {
+      const r = verificarAcesso(mesaId, usuario);
+      if (r.falha) return r.falha;
+      if (r.papel === 'mestre') return erro(403, 'O Mestre não altera o retrato das personagens.');
+      const f = achar(mesaId, fichaId);
+      if (!f) return erro(404, 'Ficha não encontrada.');
+      if (!mesmo(f.usuario, usuario)) return erro(403, 'Esta ficha não é sua.');
+      retratos.apagar(mesaId, fichaId);
+      delete f.retrato;
+      gravar();
+      return { ok: true, status: 200, id: fichaId, retrato: null, avisar: [r.info.mestre] };
+    },
+
+    lerRetrato(mesaId, usuario, fichaId) {
+      const r = verificarAcesso(mesaId, usuario);
+      if (r.falha) return r.falha;
+      const f = achar(mesaId, fichaId);
+      if (!f || !f.retrato) return erro(404, 'Esta personagem não tem retrato.');
+      const dono = mesmo(f.usuario, usuario);
+      const mestreVendo = r.papel === 'mestre' && (f.estado === 'ativa' || f.estado === 'pendente');
+      if (!dono && !mestreVendo) return erro(403, 'Você não pode ver este retrato.');
+      const arq = retratos.ler(mesaId, fichaId);
+      if (!arq) return erro(404, 'Retrato não encontrado.');
+      return { ok: true, status: 200, arquivo: arq };
     },
 
     // ---- Fluxo de aprovação ----
@@ -630,6 +681,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
             historico: { ...(o.historico || {}), ...REGRAS.historicoDoNivel(f.dados, f.base) },
           });
           delete fichas[mesaId][antiga.id];
+        if (retratos) retratos.apagar(mesaId, antiga.id);
         }
         delete f.substitui;
         delete f.base;
@@ -646,6 +698,7 @@ function criarFichas({ carregar, salvar, infoMesa }) {
 
     // Limpa todas as fichas de uma Mesa encerrada.
     purgar(mesaId) {
+      if (retratos) retratos.apagarMesa(mesaId);
       if (fichas[mesaId]) {
         delete fichas[mesaId];
         gravar();

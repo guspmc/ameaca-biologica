@@ -51,7 +51,7 @@ O Mestre **não abre as Fichas** dos Jogadores. No Painel ele só vê, em modo s
 - Barra superior fixa com PV, SA e BI (com + e −) e uma faixa de **Bio-Infecção**; barra inferior com atalhos (Identificação, Atributos, Combate, Inventário).
 - **Arsenal** do capítulo 3 do livro: armas, proteções, Peças Extras, munição, consumíveis, Receitas, cartões de ataque (Disparo Cadenciado, Rajada, Mirar etc.).
 - **Inventário em blocos** (um bloco por Espaço), **Baú Compartilhado** e **Troca entre Jogadores**.
-- **Subir de Nível** na própria Ficha Ativa, Descansos (Parcial e Completo), **Reanimação** e **Morte** conforme o livro, Duplicar e **Exportar/Importar** a Ficha em arquivo `.json`, **Exportar PDF** para leitura e impressão.
+- **Subir de Nível** na própria Ficha Ativa, Descansos (Parcial e Completo), **Reanimação** e **Morte** conforme o livro, Duplicar e **Exportar/Importar** a Ficha em arquivo `.json`, **Exportar PDF** para leitura e impressão. Cada Ficha pode ter uma **imagem da personagem** (9:16, na Identificação); o Mestre a vê como miniatura, só leitura.
 
 **Painel do Mestre** (6 páginas, com barra de atalhos)
 - **Mesa**: convite (código e QR Code), pedidos e jogadores, configurações e **progressão** (Missões e Marco Narrativo liberam o Nível).
@@ -123,11 +123,12 @@ Tudo fica no computador do Mestre, na pasta `servidor/dados/` (não vai para o G
 | `bau.json` | Baú Compartilhado |
 | `painel-mestre.json`, `painel-mestre-conteudo.json` | Combate e conteúdo do Painel do Mestre |
 | `arquivos-mesas/` | Imagens e anexos enviados pelo Mestre |
+| `retratos/` | Imagens das personagens (uma por Ficha, em `retratos/<mesa>/<ficha>`) |
 | `logs/` | Histórico completo do Baú, um arquivo por Mesa e por login do Mestre |
 
 - **Backup completo:** com o servidor fechado, copie a pasta `servidor/dados/`.
 - **Backup da Mesa:** o Mestre usa **Exportar Mesa** no Painel (conteúdo, anexos, Baú e progressão; **não** leva as Fichas nem o combate em andamento) e **Importar Mesa** para restaurar.
-- **Ficha:** cada Jogador pode **Exportar arquivo** (`.json`, volta com Importar) e **Exportar PDF**.
+- **Ficha:** cada Jogador pode **Exportar arquivo** (`.json`, volta com Importar; **não** leva a imagem da personagem) e **Exportar PDF** (leva a imagem).
 - Guardado só no aparelho: modo Manual/Auto, seções abertas do Painel, o Perseguidor escolhido e o último lugar aberto. Trocar de aparelho começa do zero nesses itens.
 
 ## Estrutura do projeto

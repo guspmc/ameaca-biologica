@@ -5,7 +5,7 @@
  * Carregado depois de ficha.js. O visual da folha está em estilo.css (bloco "Folha de impressão").
  */
 
-function montarFolhaDaFicha(d) {
+function montarFolhaDaFicha(d, retratoUrl) {
   const c = REGRAS.calcular(d);
   const origem = REGRAS.origemPorId(d.origem);
   const classe = REGRAS.classePorId(d.classe);
@@ -32,8 +32,11 @@ function montarFolhaDaFicha(d) {
   const bloco = (titulo, ...filhos) => h('section', { class: 'folha-bloco' }, h('h2', {}, titulo), ...filhos);
 
   return h('div', { id: 'folha-impressao' },
-    h('h1', {}, d.nome || 'Personagem'),
-    h('p', {}, [d.conceito, origem && `Origem: ${origem.nome}`, classe && `Classe: ${classe.nome}`, `Nível ${d.nivel}`].filter(Boolean).join(' · ')),
+    h('div', { class: 'folha-topo' },
+      h('div', {},
+        h('h1', {}, d.nome || 'Personagem'),
+        h('p', {}, [d.conceito, origem && `Origem: ${origem.nome}`, classe && `Classe: ${classe.nome}`, `Nível ${d.nivel}`].filter(Boolean).join(' · '))),
+      retratoUrl ? h('img', { class: 'folha-retrato', src: retratoUrl, alt: 'Retrato de ' + (d.nome || 'personagem') }) : null),
     bloco('Valores', tabela([
       ['PV máximo', c.pvMax], ['SA máximo', c.saMax], ['BI máxima', c.biMax],
       ['Defesa', c.defesa + (c.rd ? ` (RD ${c.rd})` : '')], ['Iniciativa', c.iniciativa], ['Deslocamento', c.movimento + ' m'],
@@ -52,10 +55,13 @@ const textoCritFolha = (m) => (m.crit < 20 ? `${m.crit}–20` : '20') + ` ×${m.
 
 async function exportarPDF() {
   await gravarPendencias();
-  const folha = montarFolhaDaFicha(fichaAtual.dados);
+  const retratoUrl = fichaAtual.retrato && typeof rtCarregar === 'function' ? await rtCarregar(fichaAtual.id, fichaAtual.retrato) : null;
+  const folha = montarFolhaDaFicha(fichaAtual.dados, retratoUrl);
   const tituloAntes = document.title;
   document.title = 'Ficha - ' + (fichaAtual.dados.nome || 'personagem'); // vira o nome sugerido do PDF
   document.body.append(folha);
+  const imgFolha = folha.querySelector('.folha-retrato');
+  if (imgFolha && imgFolha.decode) { try { await imgFolha.decode(); } catch { /* imprime mesmo sem a imagem */ } }
   document.body.classList.add('imprimindo');
   const limpar = () => {
     folha.remove();

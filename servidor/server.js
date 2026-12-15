@@ -25,6 +25,7 @@ const { criarPainelMestre } = require('./painel-mestre');
 const { criarConteudoMestre } = require('./painel-mestre-conteudo');
 const { criarResumoFichasMestre } = require('./painel-mestre-fichas');
 const { criarArquivosMestre } = require('./arquivos-mestre');
+const { criarRetratos } = require('./retratos');
 
 const NOME_DO_JOGO = 'Ameaça Biológica';
 // Porta preferida. Se estiver ocupada, o servidor tenta as seguintes (até 11 portas: 3000 a 3010).
@@ -388,10 +389,13 @@ async function rotasMesas(req, res, url) {
 
 /* ---------- Fichas ---------- */
 
+const retratos = criarRetratos({ pasta: path.join(PASTA_DADOS, 'retratos') });
+
 const fichas = criarFichas({
   carregar: () => lerDados('fichas.json', {}),
   salvar: (dados) => salvarDados('fichas.json', dados),
   infoMesa: (mesaId) => mesas.info(mesaId),
+  retratos,
 });
 
 // Log do Baú: um arquivo por Mesa e por login do Mestre (dados/logs/bau-<mesa>-<AAAAMMDD-HHMMSS>.log), com todas as movimentações.
@@ -548,7 +552,20 @@ async function rotasFichas(req, res, url) {
       else if (metodo === 'PUT') r = fichas.salvar(mesaId, usuario, fichaId, await lerCorpo(req));
       else if (metodo === 'DELETE') r = fichas.excluir(mesaId, usuario, fichaId);
     } else {
-      if (metodo === 'POST') {
+      if (acao === 'retrato') {
+        // Retrato 9:16 da personagem: PUT (corpo = a imagem) e DELETE só do dono; GET do dono e do Mestre (somente leitura).
+        if (metodo === 'PUT') {
+          if (Number(req.headers['content-length'] || 0) > retratos.MAX_BYTES) { req.resume(); return json(res, 413, { erro: 'A imagem é grande demais (máximo 1,5 MB depois da redução).' }); }
+          const dados = await lerArquivoUpload(req, retratos.MAX_BYTES);
+          r = fichas.definirRetrato(mesaId, usuario, fichaId, req.headers['content-type'], dados);
+        } else if (metodo === 'DELETE') r = fichas.removerRetrato(mesaId, usuario, fichaId);
+        else if (metodo === 'GET') {
+          const lido = fichas.lerRetrato(mesaId, usuario, fichaId);
+          if (!lido.ok) return json(res, lido.status, { erro: lido.erro });
+          res.writeHead(200, { 'Content-Type': lido.arquivo.mime, 'Content-Length': lido.arquivo.dados.length, 'Cache-Control': 'private, max-age=300', 'X-Content-Type-Options': 'nosniff', ...CORS });
+          return res.end(lido.arquivo.dados);
+        }
+      } else if (metodo === 'POST') {
         if (acao === 'solicitar') r = fichas.solicitar(mesaId, usuario, fichaId);
         else if (acao === 'retirar') r = fichas.retirar(mesaId, usuario, fichaId);
         else if (acao === 'desativar') r = fichas.desativar(mesaId, usuario, fichaId);

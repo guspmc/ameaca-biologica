@@ -96,6 +96,7 @@ O Painel é dividido em 6 páginas. A barra de baixo leva a cada uma.
 1. Na Mesa, toque em **Ver Fichas** e em **+ Nova ficha**. Você pode ter até **5 rascunhos**.
 2. Preencha a Ficha: **Identificação** (nome, Origem, Classe), **Atributos**, **Perícias** e **Habilidades**. O app só libera o que o Nível permite e avisa o que ainda está errado.
 3. Escolha o **equipamento inicial** (A, B ou C).
+   - Se quiser, abra **Identificação** e toque em **Anexar Imagem da Personagem**. O app corta a foto no formato 9:16 e a reduz sozinho. Depois, tocar na imagem abre **Ver em tamanho maior**, **Trocar Imagem** e **Remover Imagem**. O Mestre vê uma miniatura ao lado do nome da personagem, mas não pode alterar.
 4. Toque em **Enviar para aprovação**. Se mudar de ideia, **Retirar pedido**.
 5. O Mestre aprova e a Ficha vira **Ativa**. Você pode ter até **3 Fichas Ativas**.
 
@@ -107,7 +108,7 @@ O Painel é dividido em 6 páginas. A barra de baixo leva a cada uma.
 - No **Inventário**, cada Espaço é um bloco. Toque num bloco para ler a descrição.
 - O **Baú Compartilhado** e a **Troca** (botões abaixo do Inventário) deixam passar itens entre Jogadores: o Mestre precisa liberar o Baú, e na Troca os dois confirmam.
 - **Subir de Nível:** quando o Mestre liberar, a Ficha Ativa mostra o botão **Subir de Nível**. Escolha o que o novo Nível concede e toque em **Salvar Alterações**.
-- No fim, dá para **Exportar PDF** (para ler ou imprimir) ou **Exportar arquivo** (para guardar uma cópia).
+- No fim, dá para **Exportar PDF** (para ler ou imprimir) ou **Exportar arquivo** (para guardar uma cópia; o PDF leva a imagem da personagem, o arquivo não).
 
 ### Manual ou Auto?
 

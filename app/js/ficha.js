@@ -357,7 +357,8 @@ function secaoIdentificacao(d) {
       oninput: (e) => mudou('historia', e.target.value) }, d.historia));
 
   return h('div', { id: 'secao-identificacao', class: 'secao' },
-    recolher('identificacao', 'Identificação' + (d.nome ? ` · ${d.nome}` : ''), travar(campos), emEdicaoLivre() && !emEvolucao()));
+    recolher('identificacao', 'Identificação' + (d.nome ? ` · ${d.nome}` : ''),
+      h('div', {}, typeof rtBlocoFicha === 'function' ? rtBlocoFicha() : null, travar(campos)), emEdicaoLivre() && !emEvolucao()));
 }
 
 /* ---------- Seção: Atributos e Perícias ---------- */

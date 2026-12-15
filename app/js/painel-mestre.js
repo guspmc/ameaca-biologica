@@ -409,7 +409,8 @@ function desenharCombateMestre(){
     const {card:cartao,corpo:conteudoCard}=criarCartaoMestreExpansivel({
       nome:p.nome,subtitulo:(p.tipo==='criatura'?'Criatura':'Personagem'+(fichaDoPersonagem?' · '+fichaDoPersonagem.jogador:'')+rotuloMorteMestre(fichaDoPersonagem))+(p.entradaTardia?' · entrou após o início':''),
       classe:'combate-card-compartilhado '+(p.id===combateMestre.turnoAtual?'turno-atual':'') ,
-      aberto:Boolean(combateMestre.combateAtivo&&p.id===combateMestre.turnoAtual),resumo:resumoCabecalho,chaveEstado:'combate:'+String(p.id)
+      aberto:Boolean(combateMestre.combateAtivo&&p.id===combateMestre.turnoAtual),resumo:resumoCabecalho,chaveEstado:'combate:'+String(p.id),
+      retrato:p.tipo==='personagem'&&fichaDoPersonagem?{fichaId:fichaDoPersonagem.id,versao:fichaDoPersonagem.retrato}:null
     });
     const identidade=document.createElement('div');identidade.className='combate-identidade';
     const nome=document.createElement('strong');nome.textContent=p.nome;
@@ -628,7 +629,7 @@ function rotuloMorteMestre(ficha) {
 }
 /* Cartão operacional compartilhado: usado na página Fichas e em Combate. */
 const estadoExpansaoCartoesMestre = new Map();
-function criarCartaoMestreExpansivel({nome,subtitulo='',classe='',aberto=false,resumo=[],chaveEstado=''}) {
+function criarCartaoMestreExpansivel({nome,subtitulo='',classe='',aberto=false,resumo=[],chaveEstado='',retrato=null}) {
   const card=document.createElement('details');
   card.className='ficha-mestre-card '+classe;
   const chave=String(chaveEstado||'');
@@ -648,7 +649,7 @@ function criarCartaoMestreExpansivel({nome,subtitulo='',classe='',aberto=false,r
     item.append(label,val);recursos.append(item);
   }
   const seta=document.createElement('span');seta.className='ficha-mestre-seta';seta.textContent='⌄';
-  cabecalho.append(identificacao,recursos,seta);
+  cabecalho.append(...(retrato&&retrato.versao&&typeof rtMiniatura==='function'?[rtMiniatura(retrato.fichaId,retrato.versao,nome)]:[]),identificacao,recursos,seta);
   const corpo=document.createElement('div');corpo.className='ficha-mestre-corpo';
   card.append(cabecalho,corpo);
   return {card,corpo};
@@ -731,7 +732,7 @@ function montarResumoFichasMestre() {
     const {card,corpo}=criarCartaoMestreExpansivel({
       nome:ficha.personagem,subtitulo:'Jogador: '+ficha.jogador+rotuloMorteMestre(ficha),
       resumo:[['PV',ficha.pv?.atual+'/'+ficha.pv?.maximo],['SA',ficha.sa?.atual+'/'+ficha.sa?.maximo],['BI',ficha.bi?.atual+'/'+ficha.bi?.maximo]],
-      chaveEstado:'ficha:'+String(ficha.id)
+      chaveEstado:'ficha:'+String(ficha.id),retrato:{fichaId:ficha.id,versao:ficha.retrato}
     });
     preencherResumoOperacionalFicha(corpo,ficha);
     fila.append(card);

@@ -33,6 +33,7 @@ function criarResumoFichasMestre({ carregar, infoMesa, calcular, condicoesCatalo
             id: String(f.id || ''),
             jogador: String(f.usuario || ''),
             personagem: String(dados.nome || ''),
+            retrato: (f.retrato && Number(f.retrato.versao)) || null, // só a versão: o Mestre baixa a imagem (somente leitura) pela rota do retrato
             pv: { atual: calculados.pv, maximo: calculados.pvMax },
             sa: { atual: calculados.sa, maximo: calculados.saMax },
             bi: { atual: calculados.bi, maximo: calculados.biMax },

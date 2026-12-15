@@ -566,3 +566,23 @@ button.cr-teste:hover, button.cr-teste:focus-visible { border-color: var(--acent
 .pg-titulo { margin: 10px 0 4px; }
 @media (min-width: 700px) { .barra-bi { left: calc(50% - 272px); right: calc(50% - 272px); } }
 @media (min-width: 980px) { .barra-bi { left: calc(50% - 552px); right: calc(50% - 552px); } }
+
+/* ---------- Retrato da personagem (imagem 9:16, só estética) ---------- */
+.retrato-bloco { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0 14px; max-width: 100%; }
+.retrato-area { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; }
+.retrato-moldura { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: min(9rem, 56vw); aspect-ratio: 9 / 16; max-width: 100%; padding: 0; overflow: hidden;
+  border: 1px solid var(--borda); border-radius: 6px; background: var(--painel-2); color: inherit; cursor: pointer; }
+.retrato-moldura.vazia { border-style: dashed; padding: 8px; cursor: default; }
+.retrato-moldura.vazia .botao { white-space: normal; text-align: center; }
+.retrato-moldura:disabled { opacity: 0.6; cursor: wait; }
+.retrato-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.retrato-menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.retrato-mini { flex: 0 0 auto; box-sizing: border-box; width: 34px; aspect-ratio: 9 / 16; padding: 0; overflow: hidden; border: 1px solid var(--borda); border-radius: 4px; background: var(--painel-2); cursor: zoom-in; }
+.retrato-mini-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.retrato-grande { width: min(22rem, 100%); }
+.retrato-grande-imagem { display: block; width: auto; max-width: 100%; max-height: 75vh; aspect-ratio: 9 / 16; margin: 10px auto 0; object-fit: contain; border-radius: 4px; }
+@media (min-width: 700px) { .retrato-moldura { width: 10rem; } }
+@media print {
+  #folha-impressao .folha-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12pt; }
+  #folha-impressao .folha-retrato { flex: 0 0 auto; width: 3.4cm; aspect-ratio: 9 / 16; object-fit: cover; border: 1px solid #000; }
+}
